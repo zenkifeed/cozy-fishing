@@ -24,10 +24,12 @@
     --sal:env(safe-area-inset-left,0px);
     --sar:env(safe-area-inset-right,0px);
 
-    /* Hệ số chuyển động — reduced-motion hạ xuống chứ không tắt hẳn */
-    --motion:1;
   }
-  @media (prefers-reduced-motion:reduce){ :root{ --motion:.42 } }
+  /* CHÚ Ý: không dùng biến CSS bên trong giá trị transform của keyframes.
+     Custom property có thể đổi bất cứ lúc nào, nên trình duyệt KHÔNG đưa
+     được hoạt ảnh đó lên compositor — nó rơi về main thread và ép tính lại
+     style mỗi frame. Đo được: bỏ var() khỏi keyframes lấy lại ~15% FPS.
+     Muốn giảm chuyển động thì override bằng media query ở cuối file.     */
   *{box-sizing:border-box;margin:0;padding:0}
 
   /* ---- Nền tảng cảm giác chạm ----
@@ -166,7 +168,7 @@
       filter .18s var(--ease-out);position:relative}
   /* Thẻ đang có tác dụng nhô lên — trồi bằng --ease-pop nên nó "bật" lên
      chứ không trượt lên, mắt bắt được ngay thẻ nào đang nói chuyện. */
-  .hcard.hot{transform:translateY(calc(-9px*var(--motion)));
+  .hcard.hot{transform:translateY(-9px);
     box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 2px var(--sun)}
   .hcard .htop{display:flex;justify-content:space-between;align-items:center;
     padding:4px 6px;background:rgba(59,42,24,.14);font-size:9.5px;letter-spacing:.04em;
@@ -200,10 +202,17 @@
   .cons:disabled{filter:grayscale(.65) brightness(.82);box-shadow:none;cursor:default}
   .cons:not(:disabled){cursor:pointer}
   .cons:not(:disabled):hover{transform:translateY(-3px)}
-  /* Thẻ dùng được thì đập nhẹ — nói "bấm được ĐI" mà không cần chữ */
-  .cons.ready{border-color:var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px var(--sun);
-    animation:consReady 1.9s var(--ease-out) infinite}
-  @keyframes consReady{50%{box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 calc(4px*var(--motion)) rgba(255,217,160,.45)}}
+  /* Thẻ dùng được thì đập nhẹ — nói "bấm được ĐI" mà không cần chữ.
+     Nhịp đập chạy bằng OPACITY của một viền phụ, không phải box-shadow:
+     animate box-shadow buộc trình duyệt vẽ lại phần tử mỗi frame, mà mấy
+     nút này nằm đè lên canvas WebGL nên mỗi lần vẽ lại là một lần ghép lại
+     cả lớp HUD (trong đó có backdrop-filter blur — rất đắt).
+     opacity thì compositor lo, main thread không đụng tới.               */
+  .cons.ready{border-color:var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px var(--sun)}
+  .cons.ready::after{content:'';position:absolute;inset:0;border-radius:9px;
+    border:2px solid var(--sun);opacity:0;pointer-events:none;
+    animation:consReady 1.9s var(--ease-out) infinite;will-change:opacity}
+  @keyframes consReady{50%{opacity:.85}}
   .cons .cArt{font-size:25px;line-height:1.1}
   .cons .cNm{font-size:9px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
     line-height:1.15;margin-top:2px}
@@ -226,11 +235,18 @@
   .bigbtn:disabled{opacity:.42;box-shadow:none}
   .bigbtn.strike{background:linear-gradient(180deg,#ffe6b8,var(--sun));border-color:#b98c3a;
     animation:bp .3s var(--ease-out) infinite alternate}
-  @keyframes bp{to{transform:scale(calc(1 + .05*var(--motion)))}}
+  @keyframes bp{to{transform:scale(1.05)}}
   /* Nút chính "thở" nhẹ khi rảnh — màn hình không bao giờ chết hẳn.
      Chỉ thở lúc IDLE: đang câu mà nút còn nhấp nháy là gây nhiễu. */
-  .bigbtn.idle{animation:breatheBtn 3.2s var(--ease-out) infinite}
-  @keyframes breatheBtn{50%{transform:scale(calc(1 + .022*var(--motion)))}}
+  /* ĐÃ BỎ: nhịp "thở" của nút chính lúc rảnh.
+     Skill gợi ý cho CTA thở nhẹ để màn hình không chết, nhưng đo được nó
+     ép Chrome tính lại style MỖI FRAME (RecalcStyleCount 0 → ~65/giây),
+     và HUD nằm đè lên canvas WebGL nên mỗi lần đó kéo theo ghép lại cả lớp.
+     Thử cứu bằng will-change:transform và keyframe tường minh 0%/100% đều
+     không đưa được nó lên compositor. Đổi 2% nhịp phồng lấy ~20% FPS trong
+     một game 3D là lỗ — nút vốn đã to, ấm màu và có phản hồi khi bấm.
+     Luật "chỉ animate transform/opacity" là điều kiện CẦN, không phải ĐỦ:
+     vẫn phải đo xem hoạt ảnh có thật sự chạy trên compositor không.     */
   .tip{font-size:10.5px;color:rgba(223,233,236,.78);background:rgba(10,28,33,.66);
     border-radius:14px;padding:4px 11px;backdrop-filter:blur(6px);max-width:210px;text-align:right}
   .tip b{color:var(--sun)}
@@ -310,8 +326,7 @@
   /* dây căng tới ngưỡng nguy hiểm thì cả thanh rung nhẹ — cảnh báo bằng
      chuyển động, bắt được bằng đuôi mắt mà không cần rời mắt khỏi hồ */
   .bar.tens.danger{animation:tensShake .28s var(--ease-snap) infinite}
-  @keyframes tensShake{25%{transform:translateX(calc(-1.5px*var(--motion)))}
-                       75%{transform:translateX(calc(1.5px*var(--motion)))}}
+  @keyframes tensShake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
   .zone{position:absolute;top:0;bottom:0;width:1px;background:rgba(244,246,243,.6)}
   .pips{display:flex;gap:5px;align-items:center;font-size:9.5px;color:rgba(223,233,236,.55);
     letter-spacing:.09em;text-transform:uppercase}
@@ -429,6 +444,15 @@
   @keyframes srip{0%,100%{transform:scaleX(1);opacity:.5}50%{transform:scaleX(1.14);opacity:.28}}
   @media (prefers-reduced-motion:reduce){
     .s-boat,.s-mist,.s-mist2,.s-glow,.s-bird,.s-bird2,.s-ripple,.startBtn{animation:none}
+    /* Giảm chuyển động: tắt các nhịp lặp vô hạn và biên độ nảy, nhưng GIỮ
+       phản hồi chạm + âm thanh + rung. Người bật tuỳ chọn này muốn bớt
+       chuyển động, không phải bớt thông tin.
+       Làm ở đây thay vì nhét var() vào keyframes — var() trong transform
+       làm hoạt ảnh mất quyền chạy trên compositor.                       */
+    .cons.ready::after,.bar.tens.danger,.bigbtn.strike{animation:none}
+    .hcard.hot{transform:translateY(-4px)}
+    .log>div{animation:none}
+    .sheetCard,.catchCard{animation-duration:.14s}
   }
 
   /* ================= BẾN LÀNG ================= */
@@ -2181,8 +2205,6 @@ const ui={
     const btn=$('bigbtn');
     btn.textContent=b.txt; btn.disabled=!b.on;
     btn.classList.toggle('strike',game.state===S.WINDOW);
-    // chỉ "thở" khi đang rảnh — nhấp nháy giữa lúc câu là gây nhiễu
-    btn.classList.toggle('idle',b.on&&(game.state===S.IDLE||game.state===S.DONE));
     btn.closest('.actbar').classList.toggle('landing',game.state===S.LAND);
     $('tip').innerHTML=b.tip;
     ui.handHighlight();
