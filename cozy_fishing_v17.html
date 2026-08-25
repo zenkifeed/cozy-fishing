@@ -7,8 +7,41 @@
     --deep:#123038; --sun:#ffd9a0; --gold:#f0c063; --ink:#0d2126; --paper:#f4f6f3;
     --alert:#e0745c; --safe:#6fbfa5; --warn:#e8c25e;
     --wood:#c9a875; --wood2:#8a6a44;
+
+    /* ---- Easing tokens: KHÔNG dùng linear ở bất cứ đâu ----
+       Chuyển động tuyến tính đọc như máy móc; game cozy vẫn cần nảy, chỉ là
+       nảy dịu. --ease-pop có overshoot (xuất hiện, phần thưởng), --ease-out
+       để lắng xuống (chuyển màn), --ease-snap cho công tắc.                */
+    --ease-pop:cubic-bezier(.34,1.56,.64,1);
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease-snap:cubic-bezier(.5,0,.1,1);
+
+    /* ---- Safe-area: máy tai thỏ + thanh home ----
+       Game portrait một tay, HUD dán sát mép — không trừ inset thì nút bị
+       nuốt mất trên iPhone và Android cử chỉ.                              */
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);
+    --sar:env(safe-area-inset-right,0px);
+
+    /* Hệ số chuyển động — reduced-motion hạ xuống chứ không tắt hẳn */
+    --motion:1;
   }
+  @media (prefers-reduced-motion:reduce){ :root{ --motion:.42 } }
   *{box-sizing:border-box;margin:0;padding:0}
+
+  /* ---- Nền tảng cảm giác chạm ----
+     Trước bản này mọi phản hồi đều nằm ở :hover — mà điện thoại KHÔNG có
+     hover. Game định vị chơi một tay trên mobile nên đây là lỗ hổng lớn
+     nhất: bấm mà không thấy gì phản hồi thì đọc như nút chết.
+     :active áp cho mọi thứ bấm được, lùi về bằng --ease-pop nên nút nảy
+     lại chứ không trượt về.                                              */
+  button,[data-use],.bld,.hcard,.dcItem{transition:transform .13s var(--ease-pop),
+    filter .13s var(--ease-out),box-shadow .16s var(--ease-out)}
+  button:active:not(:disabled),[data-use]:active,.bld:active{
+    transform:scale(.94);filter:brightness(1.06)}
+  .bigbtn:active:not(:disabled){transform:scale(.955) translateY(2px)}
+  .orb:active{transform:scale(.9)}
   html,body{height:100%;overflow:hidden;background:var(--deep);
     touch-action:none;overscroll-behavior:none;
     font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -26,29 +59,68 @@
   .hud{position:fixed;inset:0;pointer-events:none}
 
   /* nút tròn góc trên trái, như ảnh tham chiếu */
-  .orbs{position:absolute;left:14px;top:14px;display:flex;gap:9px;pointer-events:auto}
+  .orbs{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));
+    display:flex;gap:8px;pointer-events:auto}
+  /* 50px: trên sàn 44px, và bốn orb + bảng ví 172px phải cùng vừa một màn
+     360–430px. Đây là nút điều hướng thỉnh thoảng mới bấm — nút bấm MỖI
+     vòng lặp (.bigbtn) mới là cái được phóng to cho ngón cái.            */
   .orb{width:50px;height:50px;border-radius:50%;border:2px solid var(--wood2);
     background:radial-gradient(circle at 35% 30%,#d8bb8e,var(--wood));color:#3b2a18;
-    display:grid;place-items:center;font-size:9px;font-weight:800;letter-spacing:.04em;
-    text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:center;line-height:1.1}
+    display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.03em;
+    text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:center;line-height:1.12}
   .orb:hover{filter:brightness(1.08)}
   .orb:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
 
-  /* thống kê góc trên phải */
-  .topright{position:absolute;right:12px;top:12px;width:158px;pointer-events:auto}
-  .fishlog{display:flex;gap:4px;margin-top:3px}
-  .flItem{flex:1;text-align:center;padding:4px 2px;border-radius:7px;background:rgba(223,233,236,.07);
-    border:1px solid transparent}
+  /* ---- thống kê góc trên phải ----
+     Trước: 6 dòng nhãn+số cỡ 12px xếp dọc — đọc như bảng tính, mắt phải
+     quét từng dòng mới biết mình có bao nhiêu tiền. Giờ phân cấp:
+       Coin  = yếu tố CHỦ ĐẠO, vẽ to, đọc được bằng liếc mắt
+       Giỏ   = thanh lấp đầy, vì đây là thứ ép người chơi về bến
+       còn lại = chip nhỏ, chỉ liếc khi cần
+     Đúng luật "mỗi ô một yếu tố lớn, nhãn nhỏ gọn ở góc".               */
+  .topright{position:absolute;right:calc(12px + var(--sar));top:calc(12px + var(--sat));
+    width:172px;pointer-events:auto;display:flex;flex-direction:column;gap:6px}
+  .purse{background:rgba(10,28,33,.74);backdrop-filter:blur(10px);
+    border:1px solid rgba(223,233,236,.16);border-radius:12px;padding:10px 12px}
+  .coinBig{display:flex;align-items:baseline;justify-content:flex-end;gap:6px}
+  .coinBig b{font-size:27px;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .coinBig span{font-size:11px;color:rgba(223,233,236,.5)}
+  .basket{margin-top:8px}
+  .basketTop{display:flex;justify-content:space-between;font-size:10.5px;
+    color:rgba(223,233,236,.62);margin-bottom:4px}
+  .basketTop b{color:var(--paper);font-weight:600;font-variant-numeric:tabular-nums}
+  .bFill{height:6px;border-radius:3px;background:rgba(223,233,236,.14);overflow:hidden}
+  /* scaleX chứ không width: width làm reflow mỗi frame, transform thì không */
+  .bFill i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);
+    background:linear-gradient(90deg,var(--safe),var(--gold));
+    transition:transform .3s var(--ease-out)}
+  .bFill.full i{background:linear-gradient(90deg,var(--warn),var(--alert))}
+  .miniChips{display:flex;gap:5px;margin-top:9px}
+  .mChip{flex:1;text-align:center;padding:5px 2px;border-radius:8px;
+    background:rgba(223,233,236,.07);font-variant-numeric:tabular-nums}
+  .mChip b{display:block;font-size:14px;font-weight:700;color:var(--sun);line-height:1.1}
+  .mChip span{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(223,233,236,.48)}
+
+  .fishlog{display:flex;gap:4px;margin-top:4px}
+  .flItem{flex:1;text-align:center;padding:5px 2px;border-radius:7px;background:rgba(223,233,236,.07);
+    border:1px solid transparent;transition:background .25s var(--ease-out),
+    border-color .25s var(--ease-out)}
   .flItem.has{background:rgba(255,217,160,.14);border-color:rgba(255,217,160,.34)}
-  .flDot{width:14px;height:7px;border-radius:50% 40% 40% 50%;margin:0 auto 3px;opacity:.28}
+  .flDot{width:15px;height:8px;border-radius:50% 40% 40% 50%;margin:0 auto 3px;opacity:.28}
   .flItem.has .flDot{opacity:1}
-  .flN{font-size:10px;font-weight:700;color:rgba(223,233,236,.45)}
+  .flN{font-size:11px;font-weight:700;color:rgba(223,233,236,.45)}
   .flItem.has .flN{color:var(--sun)}
-  .flL{font-size:7.5px;color:rgba(223,233,236,.42)}
-  .log{font-size:10.5px;line-height:1.55;max-height:76px;overflow:hidden;text-align:right;
-    color:rgba(223,233,236,.6);margin-top:7px}
+  /* 9.5px thay vì 7.5px — dưới 9px là không đọc nổi trên điện thoại */
+  .flL{font-size:9.5px;color:rgba(223,233,236,.5)}
+  .log{font-size:11px;line-height:1.55;max-height:64px;overflow:hidden;text-align:right;
+    color:rgba(223,233,236,.6)}
   .log b{color:var(--paper);font-weight:500}
   .log .hit{color:var(--sun)} .log .bad{color:var(--alert)}
+  /* dòng log mới trượt vào, không nhảy cụp */
+  .log>div{animation:logIn .32s var(--ease-out) both}
+  @keyframes logIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 
   /* minimap tròn góc dưới trái */
   .mapwrap{position:absolute;left:14px;bottom:112px;width:132px;height:132px;pointer-events:none}
@@ -57,65 +129,86 @@
   .mapLbl{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font-size:9px;
     letter-spacing:.12em;text-transform:uppercase;color:rgba(223,233,236,.6)}
 
-  /* nhãn vùng đang đứng */
-  .zonebar{position:absolute;left:50%;top:16px;transform:translateX(-50%);pointer-events:none;
-    background:rgba(10,28,33,.72);backdrop-filter:blur(8px);border-radius:20px;padding:6px 15px;
-    font-size:11.5px;border:1px solid rgba(223,233,236,.16);text-align:center;max-width:70vw}
+  /* ---- Cột thông tin bối cảnh: vùng câu + thời tiết ----
+     Trước đây hai bảng này đều position:absolute và .wbar cắm cứng top:74px,
+     tức là ngầm giả định .zonebar luôn cao đúng một dòng. Trên màn hẹp tên
+     vùng xuống hai dòng là hai bảng đè lên nhau.
+     Giờ xếp trong một cột flex — bảng dưới luôn nằm dưới bảng trên, dù bảng
+     trên cao bao nhiêu. Cột đặt DƯỚI hàng orb và chừa chỗ cho bảng ví bên
+     phải, nên không phần tử nào của HUD trên tranh giành chỗ nữa.        */
+  .topmid{position:absolute;top:calc(70px + var(--sat));
+    left:calc(12px + var(--sal));right:calc(190px + var(--sar));
+    display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+  .zonebar,.wbar{background:rgba(10,28,33,.72);backdrop-filter:blur(8px);
+    border-radius:14px;padding:7px 13px;font-size:11.5px;
+    border:1px solid rgba(223,233,236,.16);text-align:left;max-width:100%}
   .zonebar b{color:var(--sun)}
   .zonebar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
-
-  /* bảng thời tiết — ngay dưới bảng vùng câu, cùng ngôn ngữ hình ảnh */
-  .wbar{position:absolute;left:50%;top:74px;transform:translateX(-50%);pointer-events:none;
-    background:rgba(10,28,33,.72);backdrop-filter:blur(8px);border-radius:20px;padding:6px 15px;
-    font-size:11.5px;border:1px solid rgba(223,233,236,.16);text-align:center;max-width:78vw}
   .wbar.special{border-color:rgba(240,192,99,.5);background:rgba(38,30,18,.78)}
   .wbar b{color:var(--sun)}
   .wbar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
-  .wbar .wfx{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .wbar .wfx{display:flex;gap:5px;justify-content:flex-start;flex-wrap:wrap;margin-top:4px}
   .wbar .wfx i{font-style:normal;font-size:9px;letter-spacing:.03em;padding:1px 7px;border-radius:9px;
     background:rgba(240,192,99,.18);color:var(--gold);border:1px solid rgba(240,192,99,.3)}
   .wbar .wfx:empty{display:none}
 
   /* ============ BỘ THẺ Ở ĐÁY MÀN HÌNH ============ */
   .hand{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
-    display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px 8px}
-  .handWhy{font-size:10px;color:var(--sun);letter-spacing:.02em;min-height:13px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:0 calc(8px + var(--sal)) calc(8px + var(--sab)) calc(8px + var(--sar))}
+  .handWhy{font-size:11px;color:var(--sun);letter-spacing:.02em;min-height:14px;
     text-shadow:0 2px 8px rgba(6,20,24,.9)}
   .handRow{display:flex;gap:5px;justify-content:center;width:100%;max-width:660px}
-  .hcard{flex:1 1 0;min-width:0;max-width:112px;border-radius:8px;overflow:hidden;
+  .hcard{flex:1 1 0;min-width:0;max-width:112px;border-radius:9px;overflow:hidden;
     background:linear-gradient(180deg,#efe2c8,#d9c39c);color:#3b2a18;
     border:2px solid var(--wood2);box-shadow:0 4px 12px rgba(0,0,0,.4);
-    transition:transform .16s,box-shadow .16s,filter .16s;position:relative}
-  .hcard.hot{transform:translateY(-9px);box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 2px var(--sun)}
+    transition:transform .18s var(--ease-pop),box-shadow .18s var(--ease-out),
+      filter .18s var(--ease-out);position:relative}
+  /* Thẻ đang có tác dụng nhô lên — trồi bằng --ease-pop nên nó "bật" lên
+     chứ không trượt lên, mắt bắt được ngay thẻ nào đang nói chuyện. */
+  .hcard.hot{transform:translateY(calc(-9px*var(--motion)));
+    box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 2px var(--sun)}
   .hcard .htop{display:flex;justify-content:space-between;align-items:center;
-    padding:3px 5px;background:rgba(59,42,24,.14);font-size:8px;letter-spacing:.06em;
+    padding:4px 6px;background:rgba(59,42,24,.14);font-size:9.5px;letter-spacing:.04em;
     text-transform:uppercase;font-weight:800}
   .hcard .hval{color:#1f4a3c;font-weight:800}
-  .hcard .hart{height:34px;display:grid;place-items:center;font-size:19px;line-height:1}
-  .hcard .hname{font-size:8.5px;font-weight:700;text-align:center;padding:0 3px 4px;
-    line-height:1.15;height:23px;overflow:hidden;
+  /* Nghệ thuật thẻ là yếu tố chủ đạo của ô — vẽ to, nhãn nhỏ gọn bên dưới */
+  .hcard .hart{height:38px;display:grid;place-items:center;font-size:23px;line-height:1}
+  .hcard .hname{font-size:10px;font-weight:700;text-align:center;padding:0 4px 5px;
+    line-height:1.15;height:25px;overflow:hidden;
     font-family:"Iowan Old Style",Palatino,Georgia,serif}
   .hcard .tierbar{height:3px}
 
-  /* nút hành động chính */
-  .actbar{position:absolute;right:14px;bottom:126px;pointer-events:auto;display:flex;
-    flex-direction:column;gap:7px;align-items:flex-end}
+  /* nút hành động chính — nằm trong tầm ngón cái, trừ safe-area đáy */
+  .actbar{position:absolute;right:calc(14px + var(--sar));bottom:calc(126px + var(--sab));
+    pointer-events:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  /* Pha kéo: thẻ .land đã nói đúng câu "Giữ để cuốn" và chiếm gần hết bề
+     ngang, nên nút chính vừa thừa vừa thò ra sau thẻ. Giấu nút + dòng gợi ý,
+     giữ lại đồng hồ buff vì nó vẫn đang có tác dụng.                      */
+  .actbar.landing .bigbtn,.actbar.landing .tip{display:none}
 
   /* --- thẻ tức thời --- */
   .consumRow{display:flex;gap:6px;align-items:flex-end}
-  .cons{position:relative;width:60px;border-radius:10px;overflow:hidden;
+  /* 68px + cao 68px: đây là nút bấm GIỮA lúc chờ cá cắn, một tay — dưới
+     ngưỡng này là bấm trượt. Sàn 44px chỉ là mức tối thiểu, không phải đích. */
+  .cons{position:relative;width:68px;min-height:68px;border-radius:12px;overflow:hidden;
     border:2px solid #8a6a44;background:linear-gradient(180deg,#f6e8cc,#e0c79b);
-    color:#3b2a18;padding:4px 3px 5px;text-align:center;
-    box-shadow:0 4px 12px rgba(0,0,0,.4);transition:transform .14s,filter .14s,box-shadow .14s}
+    color:#3b2a18;padding:6px 4px 7px;text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.4);
+    transition:transform .14s var(--ease-pop),filter .14s var(--ease-out),
+      box-shadow .14s var(--ease-out)}
   .cons:disabled{filter:grayscale(.65) brightness(.82);box-shadow:none;cursor:default}
   .cons:not(:disabled){cursor:pointer}
   .cons:not(:disabled):hover{transform:translateY(-3px)}
-  .cons.ready{border-color:var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px var(--sun)}
-  .cons .cArt{font-size:20px;line-height:1.1}
-  .cons .cNm{font-size:7.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
-    line-height:1.15;margin-top:1px}
-  .cons .cQty{position:absolute;top:2px;right:3px;font-size:9px;font-weight:800;
-    background:#4a3220;color:var(--sun);border-radius:6px;padding:0 4px;line-height:1.5}
+  /* Thẻ dùng được thì đập nhẹ — nói "bấm được ĐI" mà không cần chữ */
+  .cons.ready{border-color:var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px var(--sun);
+    animation:consReady 1.9s var(--ease-out) infinite}
+  @keyframes consReady{50%{box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 calc(4px*var(--motion)) rgba(255,217,160,.45)}}
+  .cons .cArt{font-size:25px;line-height:1.1}
+  .cons .cNm{font-size:9px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+    line-height:1.15;margin-top:2px}
+  .cons .cQty{position:absolute;top:3px;right:4px;font-size:10.5px;font-weight:800;
+    background:#4a3220;color:var(--sun);border-radius:6px;padding:0 5px;line-height:1.5}
   /* đồng hồ đếm ngược khi buff đang bật */
   .consActive{display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;
     background:linear-gradient(180deg,rgba(255,217,160,.95),rgba(240,192,99,.92));
@@ -123,14 +216,21 @@
     box-shadow:0 4px 14px rgba(240,192,99,.4)}
   .consActive .cbar{width:52px;height:5px;border-radius:3px;background:rgba(59,42,24,.25);
     overflow:hidden}
-  .consActive .cbar i{display:block;height:100%;background:#3b2a18;transition:width .1s linear}
-  .bigbtn{border:2px solid var(--wood2);border-radius:12px;padding:11px 20px;font-size:14px;
+  .consActive .cbar i{display:block;height:100%;width:100%;background:#3b2a18;
+    transform-origin:left;transform:scaleX(1)}
+  /* Hành động bấm mỗi vòng lặp = phần tử lớn nhất, thấp nhất trên màn hình.
+     18px dọc / 30px ngang cho ngón cái người lớn, không phải bút cảm ứng. */
+  .bigbtn{border:2px solid var(--wood2);border-radius:14px;padding:18px 30px;font-size:16px;
     font-weight:800;letter-spacing:.03em;background:linear-gradient(180deg,#efe2c8,#d9c39c);
-    color:#3b2a18;box-shadow:0 5px 16px rgba(0,0,0,.42)}
+    color:#3b2a18;box-shadow:0 5px 16px rgba(0,0,0,.42);min-width:148px;min-height:56px}
   .bigbtn:disabled{opacity:.42;box-shadow:none}
   .bigbtn.strike{background:linear-gradient(180deg,#ffe6b8,var(--sun));border-color:#b98c3a;
-    animation:bp .3s ease-out infinite alternate}
-  @keyframes bp{to{transform:scale(1.05)}}
+    animation:bp .3s var(--ease-out) infinite alternate}
+  @keyframes bp{to{transform:scale(calc(1 + .05*var(--motion)))}}
+  /* Nút chính "thở" nhẹ khi rảnh — màn hình không bao giờ chết hẳn.
+     Chỉ thở lúc IDLE: đang câu mà nút còn nhấp nháy là gây nhiễu. */
+  .bigbtn.idle{animation:breatheBtn 3.2s var(--ease-out) infinite}
+  @keyframes breatheBtn{50%{transform:scale(calc(1 + .022*var(--motion)))}}
   .tip{font-size:10.5px;color:rgba(223,233,236,.78);background:rgba(10,28,33,.66);
     border-radius:14px;padding:4px 11px;backdrop-filter:blur(6px);max-width:210px;text-align:right}
   .tip b{color:var(--sun)}
@@ -155,8 +255,15 @@
     letter-spacing:.1em;text-transform:uppercase;color:var(--sun);text-shadow:0 2px 8px rgba(6,20,24,.9)}
 
   /* ---- Ô nhìn dưới nước + thanh target ---- */
-  .uw{position:absolute;right:12px;top:76px;width:min(230px,32vw);pointer-events:none;
-    opacity:0;transform:translateX(14px);transition:opacity .3s,transform .3s}
+  /* Ô nhìn dưới nước chuyển sang cạnh TRÁI.
+     Trước đây nó ở right:12px/top:76px — tức nằm chồng lên bảng ví góc phải,
+     và bảng ví thì cao ~200px nên hai thứ luôn đè nhau mỗi khi ô này bật.
+     Bên trái từ dưới cột vùng/thời tiết xuống tới minimap là khoảng trống,
+     và đặt cạnh minimap cũng hợp lý hơn: cả hai đều là thông tin không gian. */
+  .uw{position:absolute;left:calc(12px + var(--sal));top:calc(196px + var(--sat));
+    width:min(230px,34vw);pointer-events:none;
+    opacity:0;transform:translateX(-14px);
+    transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
   .uw.on{opacity:1;transform:none}
   .uwFrame{border:4px solid var(--wood2);border-radius:14px;overflow:hidden;
     box-shadow:0 8px 26px rgba(0,0,0,.5);background:#1a5670}
@@ -190,10 +297,21 @@
   .barwrap{margin-bottom:8px}
   .barlab{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.11em;
     text-transform:uppercase;color:rgba(223,233,236,.55);margin-bottom:3px}
-  .bar{position:relative;height:12px;border-radius:6px;background:rgba(223,233,236,.13);overflow:hidden}
-  .bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;transition:width .05s linear}
+  /* 14px thay vì 12px — đây là hai thanh người chơi phải đọc GIỮA lúc căng
+     thẳng nhất, bằng thị giác ngoại vi. Mảnh quá thì phải nhìn chằm chằm. */
+  .bar{position:relative;height:14px;border-radius:7px;background:rgba(223,233,236,.13);overflow:hidden}
+  /* transform:scaleX chứ không width — width buộc trình duyệt tính lại layout
+     mỗi frame; transform chạy thẳng trên GPU. Pha kéo cập nhật ~60 lần/giây
+     nên đây là chỗ khác biệt thật, không phải sạch code cho vui.          */
+  .bar i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:7px;
+    transform-origin:left;transform:scaleX(0)}
   .bar.prog i{background:linear-gradient(90deg,var(--gold),var(--sun))}
   .bar.tens i{background:linear-gradient(90deg,var(--safe),var(--warn) 78%,var(--alert))}
+  /* dây căng tới ngưỡng nguy hiểm thì cả thanh rung nhẹ — cảnh báo bằng
+     chuyển động, bắt được bằng đuôi mắt mà không cần rời mắt khỏi hồ */
+  .bar.tens.danger{animation:tensShake .28s var(--ease-snap) infinite}
+  @keyframes tensShake{25%{transform:translateX(calc(-1.5px*var(--motion)))}
+                       75%{transform:translateX(calc(1.5px*var(--motion)))}}
   .zone{position:absolute;top:0;bottom:0;width:1px;background:rgba(244,246,243,.6)}
   .pips{display:flex;gap:5px;align-items:center;font-size:9.5px;color:rgba(223,233,236,.55);
     letter-spacing:.09em;text-transform:uppercase}
@@ -377,6 +495,43 @@
   .dcName{font-size:11.5px;margin:3px 0 6px}
   .dcName em{display:block;font-style:normal;font-size:9px;color:rgba(223,233,236,.45)}
 
+  /* ================= SHEET — vỏ modal DÙNG CHUNG =================
+     Skill: "một vỏ modal, đừng phân mảnh". Trước bản này mỗi popup tự dựng
+     nền + card riêng (.tut, .catch, .prep), nên thêm màn mới là lại chép
+     một bộ style nữa và ba cái trôi dần khỏi nhau. Cài đặt dùng vỏ này. */
+  .sheet{position:fixed;inset:0;z-index:22;background:rgba(6,20,24,.9);
+    backdrop-filter:blur(8px);display:none;place-items:center;
+    padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab))}
+  .sheet.on{display:grid}
+  .sheetCard{width:min(400px,92vw);max-height:82vh;overflow-y:auto;
+    background:rgba(13,33,38,.97);border:1px solid rgba(223,233,236,.2);
+    border-radius:18px;padding:20px;animation:sheetIn .3s var(--ease-pop) both}
+  @keyframes sheetIn{from{opacity:0;transform:scale(.86) translateY(14px)}to{opacity:1;transform:none}}
+  .sheetHead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  .sheetHead h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;
+    font-size:22px;font-weight:500;flex:1}
+  .sheetX{width:38px;height:38px;border-radius:50%;border:1px solid rgba(223,233,236,.26);
+    background:transparent;color:var(--paper);font-size:17px;line-height:1;flex:0 0 38px}
+  .sheetSub{font-size:11.5px;color:rgba(223,233,236,.55);margin-bottom:15px}
+  .setGroup{margin-bottom:16px}
+  .setGroup>.label{margin-bottom:7px}
+  /* Hàng gạt: cả hàng là vùng chạm (không chỉ cái công tắc bé) — 56px cao */
+  .setRow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;
+    padding:9px 12px;border-radius:11px;background:rgba(223,233,236,.055);
+    border:1px solid transparent;margin-bottom:7px;text-align:left;color:var(--paper)}
+  .setRow:disabled{opacity:.4}
+  .setRow .sTxt{flex:1;font-size:13px;font-weight:600;line-height:1.3}
+  .setRow .sTxt small{display:block;font-weight:400;font-size:10.5px;
+    color:rgba(223,233,236,.55);margin-top:2px}
+  .sw{flex:0 0 46px;width:46px;height:27px;border-radius:14px;position:relative;
+    background:rgba(223,233,236,.16);transition:background .2s var(--ease-snap)}
+  .sw::after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;
+    border-radius:50%;background:var(--paper);
+    transition:transform .22s var(--ease-pop)}
+  .setRow[aria-pressed="true"]{border-color:rgba(255,217,160,.3);background:rgba(255,217,160,.1)}
+  .setRow[aria-pressed="true"] .sw{background:var(--sun)}
+  .setRow[aria-pressed="true"] .sw::after{transform:translateX(19px);background:#3b2a18}
+
   /* hướng dẫn */
   .tut{position:fixed;inset:0;background:rgba(6,20,24,.9);backdrop-filter:blur(6px);z-index:20;
     display:grid;place-items:center;padding:22px}
@@ -391,6 +546,17 @@
   .tutstep b{color:var(--sun)}
   .tutcard button{width:100%;margin-top:6px;font-size:13px;font-weight:700;padding:11px;
     border:0;border-radius:10px;background:var(--sun);color:var(--ink)}
+
+  /* ---- Màn hẹp (iPhone SE, phần lớn Android ở 360–414px) ----
+     Bốn orb (224px) + bảng ví (172px) + lề = 420px, KHÔNG vừa một hàng ở
+     360px: đo được hàng orb kết thúc ở 236 trong khi bảng ví bắt đầu ở 212,
+     tức đè nhau 24px. Thu nhỏ không cứu được — tổng vẫn vượt. Nên xếp tầng:
+     hàng orb giữ nguyên trên cùng, bảng ví tụt xuống dưới nó.            */
+  @media(max-width:449px){
+    .topright{top:calc(68px + var(--sat))}
+    .topmid{top:calc(68px + var(--sat));right:calc(184px + var(--sar))}
+    .uw{top:calc(252px + var(--sat))}
+  }
 
   @media(max-width:560px){
     .mapwrap{width:104px;height:104px;bottom:118px}
@@ -407,24 +573,34 @@
     <button class="orb" id="orbDeck" title="Xem / đổi deck">Bộ<br>thẻ</button>
     <button class="orb" id="orbMap" title="Danh sách vùng câu">Vùng<br>câu</button>
     <button class="orb" id="btnHub" title="Về bến">Về<br>bến</button>
+    <button class="orb" id="orbSet" title="Cài đặt" aria-label="Cài đặt">Cài<br>đặt</button>
   </div>
 
   <div class="topright">
-    <div class="panel">
-      <div class="kv"><span>Coin</span><b id="sCoin">0</b></div>
-      <div class="kv"><span>Trophy</span><b id="sTrophy">0</b></div>
-      <div class="kv"><span>Scrap</span><b id="sScrap">0</b></div>
-      <div class="kv"><span>Giỏ cá</span><b id="sBasket">0/24</b></div>
-      <div class="kv"><span>Bắt được</span><b id="sCaught">0</b></div>
-      <div class="kv"><span>Mất vì dây yếu</span><b id="sGate">0</b></div>
-      <div class="label" style="margin-top:8px">Sổ cá <span id="flCount">0/4</span></div>
+    <div class="purse">
+      <div class="coinBig"><b id="sCoin">0</b><span>🪙</span></div>
+
+      <div class="basket">
+        <div class="basketTop"><span>Giỏ cá</span><b id="sBasket">0/24</b></div>
+        <div class="bFill" id="bFill"><i id="bFillBar"></i></div>
+      </div>
+
+      <div class="miniChips">
+        <div class="mChip"><b id="sTrophy">0</b><span>Cúp</span></div>
+        <div class="mChip"><b id="sScrap">0</b><span>Scrap</span></div>
+        <div class="mChip"><b id="sCaught">0</b><span>Bắt</span></div>
+      </div>
+
+      <div class="label" style="margin-top:9px">Sổ cá <span id="flCount">0/4</span></div>
       <div class="fishlog" id="fishlog"></div>
     </div>
     <div class="log" id="log"></div>
   </div>
 
-  <div class="zonebar" id="zonebar"></div>
-  <div class="wbar" id="wbar"></div>
+  <div class="topmid">
+    <div class="zonebar" id="zonebar"></div>
+    <div class="wbar" id="wbar"></div>
+  </div>
 
   <div class="uw" id="uw">
     <div class="uwFrame"><canvas id="uwc" width="440" height="620"></canvas></div>
@@ -510,14 +686,9 @@
   <div class="reach" id="prepReach"></div>
   <button class="prepGo" id="prepGo">Ra hồ câu</button>
   <div class="opts">
-    <div class="label">Tuỳ chọn thử nghiệm</div>
-    <div class="seg">
-      <button id="btnRelaxed" aria-pressed="false">Relaxed</button>
-      <button id="btnOversize" aria-pressed="false">Cá quá cỡ không cắn</button>
-      <button id="btnPull" aria-pressed="false">Pha kéo: đề xuất mới</button>
-      <button id="btnSound" aria-pressed="true">Âm thanh</button>
-      <button id="btnHaptic" aria-pressed="true">Rung</button>
-    </div>
+    <button class="setRow" id="prepSettings" style="margin-top:4px">
+      <div class="sTxt">Cài đặt<small>Âm thanh, rung, chế độ Relaxed</small></div>
+      <span style="color:rgba(223,233,236,.5);font-size:18px">›</span></button>
   </div>
 </div></div>
 
@@ -630,6 +801,45 @@
     <button class="startBtn" id="splashGo">Bắt đầu</button>
   </div>
   <div class="credit">Bản thử cơ chế · Hồ Stillwater</div>
+</div>
+
+<!-- ===== CÀI ĐẶT — màn riêng, mở được từ hồ lẫn màn Chuẩn bị =====
+     Trước đây năm tuỳ chọn này nằm lọt trong màn Chuẩn bị, nghĩa là muốn
+     tắt tiếng giữa lúc đang câu thì phải bỏ dở phiên. Âm thanh và rung là
+     thứ người chơi đụng tới nhiều nhất — phải với tới được mọi lúc. -->
+<div class="sheet" id="settings">
+  <div class="sheetCard">
+    <div class="sheetHead">
+      <h2>Cài đặt</h2>
+      <button class="sheetX" id="setClose" aria-label="Đóng">✕</button>
+    </div>
+    <p class="sheetSub">Lựa chọn được lưu lại cho lần chơi sau</p>
+
+    <div class="setGroup">
+      <div class="label">Phản hồi</div>
+      <button class="setRow" id="btnSound" aria-pressed="true">
+        <div class="sTxt">Âm thanh<small>Tiếng cá cắn báo trước cửa sổ giật</small></div>
+        <span class="sw"></span></button>
+      <button class="setRow" id="btnHaptic" aria-pressed="true">
+        <div class="sTxt">Rung<small>Kênh quan trọng nhất khi chơi không nhìn màn hình</small></div>
+        <span class="sw"></span></button>
+    </div>
+
+    <div class="setGroup">
+      <div class="label">Trợ giúp &amp; thử nghiệm</div>
+      <button class="setRow" id="btnRelaxed" aria-pressed="false">
+        <div class="sTxt">Chế độ Relaxed<small>Tự giật hộ — chơi thư giãn, không cần canh nhịp</small></div>
+        <span class="sw"></span></button>
+      <button class="setRow" id="btnOversize" aria-pressed="false">
+        <div class="sTxt">Cá quá cỡ không cắn<small>Bỏ hẳn cú sổng do dây yếu</small></div>
+        <span class="sw"></span></button>
+      <button class="setRow" id="btnPull" aria-pressed="false">
+        <div class="sTxt">Pha kéo: đề xuất mới<small>Bản thử nhịp cuốn dây khác</small></div>
+        <span class="sw"></span></button>
+    </div>
+
+    <button class="prepGo" id="setDone">Xong</button>
+  </div>
 </div>
 
 <div class="tut" id="tut"><div class="tutcard">
@@ -1923,9 +2133,14 @@ const ui={
     let html='';
     if(b.t>0){
       html+=`<div class="consActive" id="consActive"><span id="consT">${b.name} ${b.t.toFixed(1)}s</span>
-               <span class="cbar"><i id="consBar" style="width:100%"></i></span></div>`;
+               <span class="cbar"><i id="consBar"></i></span></div>`;
     }
-    html+=CONSUMABLES.map(c=>{
+    /* Trong pha kéo thì KHÔNG dựng kho thẻ.
+       canUseConsum() vốn đã chặn dùng thẻ ở LAND, nên trước đây chúng chỉ
+       nằm đó xám xịt — chiếm đúng chỗ mà thẻ "pha kéo" cần, và đè lên nhau
+       trên màn hẹp. Bỏ hẳn khỏi khoảnh khắc căng nhất, giữ lại đồng hồ buff
+       vì đó vẫn là thông tin đang có tác dụng.                             */
+    html+=(game.state===S.LAND?[]:CONSUMABLES).map(c=>{
       const q=game.consum[c.id]||0;
       if(!q) return '';
       const usable=canUseConsum();
@@ -1945,9 +2160,12 @@ const ui={
   consumTick(){
     const b=game.buff, t=$('consT'), bar=$('consBar');
     if(!t||!bar) return;
-    const c=consumById('golden_hour');
     t.textContent=`${b.name} ${b.t.toFixed(1)}s`;
-    bar.style.width=clamp(b.t/c.dur*100,0,100)+'%';
+    /* Dùng b.dur — thời lượng của CHÍNH thẻ đang bật.
+       Trước đây lấy cứng consumById('golden_hour').dur, nên thẻ nào có thời
+       lượng khác golden_hour đều vẽ sai: thẻ ngắn hơn thì thanh không bao giờ
+       cạn hết, thẻ dài hơn thì cạn sạch khi buff vẫn còn.                  */
+    bar.style.transform='scaleX('+clamp(b.dur?b.t/b.dur:0,0,1)+')';
   },
 
   handHighlight(){
@@ -1963,6 +2181,9 @@ const ui={
     const btn=$('bigbtn');
     btn.textContent=b.txt; btn.disabled=!b.on;
     btn.classList.toggle('strike',game.state===S.WINDOW);
+    // chỉ "thở" khi đang rảnh — nhấp nháy giữa lúc câu là gây nhiễu
+    btn.classList.toggle('idle',b.on&&(game.state===S.IDLE||game.state===S.DONE));
+    btn.closest('.actbar').classList.toggle('landing',game.state===S.LAND);
     $('tip').innerHTML=b.tip;
     ui.handHighlight();
     ui.consumBar();
@@ -2004,11 +2225,12 @@ const ui={
   },
   landUI(on){ $('landUI').classList.toggle('on',on); if(!on) ui.landBars(0,0,0,false); },
   landBars(p,tn,thrash,holding){
-    $('progBar').style.width=clamp(p,0,100)+'%';
-    $('tensBar').style.width=clamp(tn,0,100)+'%';
+    $('progBar').style.transform='scaleX('+clamp(p,0,100)/100+')';
+    $('tensBar').style.transform='scaleX('+clamp(tn,0,100)/100+')';
     $('progTxt').textContent=Math.round(clamp(p,0,100))+'%';
     $('tensTxt').textContent=Math.round(clamp(tn,0,100))+'%';
     const danger=tn>=CFG.TENSION_WARN, dot=$('actDot'), txt=$('actTxt');
+    $('tensBar').parentElement.classList.toggle('danger',danger);
     if(danger){
       dot.className='actionDot release'; dot.textContent='NHẢ';
       txt.innerHTML='Nhả ngón ra ngay<small>Chạm 100% là cá quẫy</small>';
@@ -2062,13 +2284,45 @@ const ui={
     });
     $('flCount').textContent=seen+'/'+FISH.length;
   },
+  /* Số chạy dần thay vì nhảy cụp.
+     Một con số đổi tức thì thì mắt không bắt được là nó đã đổi — người chơi
+     nhận tiền mà không "thấy" mình nhận. Cuộn số trong ~0.4s là đủ để mắt
+     bám theo, vẫn nhanh hơn nhịp bấm nên không cản trò chơi.
+     rAF bị bóp khi tab chạy nền → luôn chốt giá trị cuối ở lần gọi sau.   */
+  tweenNum(el,to,ms){
+    if(!el) return;
+    const from=el._v==null?to:el._v;          // lần đầu: đặt thẳng, không chạy từ 0
+    el._v=to;
+    if(from===to) { el.textContent=to; return; }
+    if(REDUCED.matches||ms===0){ el.textContent=to; return; }
+    cancelAnimationFrame(el._raf);
+    /* Ghi thẳng giá trị ĐÍCH trước khi chạy hoạt ảnh.
+       rAF bị bóp khi tab chạy nền — nếu chỉ ghi bên trong vòng lặp thì tab
+       nền sẽ giữ nguyên con số cũ mãi mãi, người chơi quay lại thấy sai tiền.
+       Ghi trước rồi mới tween đè lên: hoạt ảnh không chạy thì vẫn đúng số. */
+    el.textContent=to;
+    const t0=performance.now(), dur=ms||420, d=to-from;
+    const run=now=>{
+      // kẹp cả hai đầu: nếu đồng hồ nhảy lùi (tab ngủ dậy, máy đổi giờ) thì
+      // k âm → số chạy ngược thành giá trị âm ngay trên HUD
+      const k=Math.max(0,Math.min(1,(now-t0)/dur));
+      const e=1-Math.pow(1-k,3);              // ease-out cubic
+      el.textContent=Math.round(from+d*e);
+      if(k<1) el._raf=requestAnimationFrame(run); else el.textContent=to;
+    };
+    el._raf=requestAnimationFrame(run);
+  },
   stats(){
-    $('sCoin').textContent=game.coin;
-    $('sTrophy').textContent=game.trophy;
-    $('sScrap').textContent=game.scrap;
-    $('sCaught').textContent=game.caught;
-    $('sGate').textContent=game.gateLoss;
-    $('sBasket').textContent=basketCount()+'/'+game.basketMax;
+    ui.tweenNum($('sCoin'),game.coin);
+    ui.tweenNum($('sTrophy'),game.trophy);
+    ui.tweenNum($('sScrap'),game.scrap);
+    ui.tweenNum($('sCaught'),game.caught,260);
+
+    const n=basketCount(), max=game.basketMax;
+    $('sBasket').textContent=n+'/'+max;
+    const bar=$('bFillBar'), wrap=$('bFill');
+    if(bar) bar.style.transform='scaleX('+clamp(n/max,0,1)+')';
+    if(wrap) wrap.classList.toggle('full',n>=max);
   },
   deck(){ ui.hand(); }
 };
@@ -2140,18 +2394,61 @@ $('splashGo').onclick=()=>{
   $('splash').classList.add('gone');
 };
 
-$('btnRelaxed').onclick=e=>{ game.relaxed=!game.relaxed; e.currentTarget.setAttribute('aria-pressed',game.relaxed); };
-$('btnOversize').onclick=e=>{ game.oversizeNoBite=!game.oversizeNoBite; e.currentTarget.setAttribute('aria-pressed',game.oversizeNoBite); };
-$('btnPull').onclick=e=>{ game.strongPull=!game.strongPull; e.currentTarget.setAttribute('aria-pressed',game.strongPull); };
-$('btnSound').onclick=e=>{ game.sound=!game.sound; e.currentTarget.setAttribute('aria-pressed',game.sound); };
-$('btnHaptic').onclick=e=>{
-  game.haptic=!game.haptic; e.currentTarget.setAttribute('aria-pressed',game.haptic);
-  if(game.haptic) haptic(HAPTIC.bite);           // rung thử ngay để người chơi biết máy có hỗ trợ không
-};
-if(!navigator.vibrate){                          // desktop / iOS Safari không có API này
-  $('btnHaptic').disabled=true;
-  $('btnHaptic').title='Thiết bị này không hỗ trợ rung';
+/* ---------------- CÀI ĐẶT: lưu lại giữa các phiên ----------------
+   Trước bản này không có dòng localStorage nào, nên người tắt tiếng phải
+   tắt lại mỗi lần mở game. Với một game định vị "chơi lúc nằm", bật tiếng
+   ngoài ý muốn là đủ để người ta đóng tab.
+   Chỉ lưu TUỲ CHỌN, không lưu tiến trình — tiến trình là việc khác, còn
+   đang prototype, lưu nửa vời sẽ khoá cứng cấu trúc save quá sớm.       */
+const SET_KEY='cozyfishing.settings.v1';
+const SETTINGS=[
+  ['btnRelaxed', 'relaxed'],
+  ['btnOversize','oversizeNoBite'],
+  ['btnPull',    'strongPull'],
+  ['btnSound',   'sound'],
+  ['btnHaptic',  'haptic']
+];
+function saveSettings(){
+  try{
+    const o={}; SETTINGS.forEach(([,k])=>o[k]=game[k]);
+    localStorage.setItem(SET_KEY,JSON.stringify(o));
+  }catch(e){}                       // chế độ riêng tư / storage đầy: bỏ qua, đừng chết
 }
+function loadSettings(){
+  let o={};
+  try{ o=JSON.parse(localStorage.getItem(SET_KEY)||'{}')||{}; }catch(e){}
+  SETTINGS.forEach(([id,k])=>{
+    if(typeof o[k]==='boolean') game[k]=o[k];
+    const el=$(id); if(el) el.setAttribute('aria-pressed',String(game[k]));
+  });
+}
+SETTINGS.forEach(([id,key])=>{
+  const el=$(id); if(!el) return;
+  el.onclick=e=>{
+    game[key]=!game[key];
+    e.currentTarget.setAttribute('aria-pressed',String(game[key]));
+    saveSettings();
+    // rung thử ngay khi bật, để người chơi biết máy mình có hỗ trợ không
+    if(key==='haptic'&&game.haptic) haptic(HAPTIC.bite);
+    if(key==='sound'&&game.sound)   sfx.bite();
+  };
+});
+if(!navigator.vibrate){                          // desktop / iOS Safari không có API này
+  const h=$('btnHaptic');
+  h.disabled=true; h.title='Thiết bị này không hỗ trợ rung';
+  h.querySelector('small').textContent='Thiết bị này không hỗ trợ rung';
+}
+loadSettings();
+
+const openSettings =()=>$('settings').classList.add('on');
+const closeSettings=()=>$('settings').classList.remove('on');
+$('orbSet').onclick=openSettings;
+$('prepSettings').onclick=openSettings;
+$('setClose').onclick=closeSettings;
+$('setDone').onclick=closeSettings;
+// chạm ra ngoài thẻ cũng đóng — không bao giờ để người chơi kẹt trong màn
+$('settings').onpointerdown=e=>{ if(e.target===$('settings')) closeSettings(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeSettings(); });
 
 /* ---------------- input ---------------- */
 $('bigbtn').onpointerdown=e=>{
