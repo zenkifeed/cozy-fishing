@@ -1,0 +1,19 @@
+{
+  "appId": "com.yourco.yourgame",
+  "appName": "Slapstick",
+  "webDir": "game",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0307"
+  },
+  "backgroundColor": "#0a0307",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0a0307",
+      "showSpinner": false,
+      "iosSpinnerStyle": "small"
+    }
+  }
+}

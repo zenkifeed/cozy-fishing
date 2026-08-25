@@ -1,0 +1,25 @@
+{
+  "name": "slapstick-meshy-gen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generate 3D hero models from the 2D art pack via the Meshy Image-to-3D API.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "meshy-gen": "generate3d.js"
+  },
+  "scripts": {
+    "list": "node generate3d.js --list",
+    "gen": "node generate3d.js"
+  },
+  "comment": "Zero-dependency (Node 18+ global fetch). Reads game/js/data.js + game/assets/manifest.json.",
+  "dependencies": {
+    "@gltf-transform/core": "^4.4.0",
+    "@gltf-transform/extensions": "^4.4.0",
+    "@gltf-transform/functions": "^4.4.0",
+    "draco3dgltf": "^1.5.7",
+    "sharp": "^0.35.1"
+  }
+}

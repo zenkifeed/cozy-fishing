@@ -1,0 +1,56 @@
+{
+  "game_working_title": "Ideation round — May 2026",
+  "model_lens": "f2p-midcore-pvp",
+  "metric_bar": { "cpi_max": 1.5, "d7_min": 0.20, "d14_min": 0.15, "daily_min_minutes": 30, "winrate_band": [0.60, 0.80] },
+  "candidates": [
+    {
+      "id": "draft-showdown",
+      "name": "Draft Showdown",
+      "toy": { "name": "tap-to-draft (Mob Control)", "downloads": "~1B", "feel": "kéo/tap để gom quân, mob effect thỏa mãn, đáng xem" },
+      "rules": { "from": "Autochess / Team Fight Tactics", "mode": "1v1 auto-battle", "kept": "economy + draft tempo + positioning synergy", "dropped": "bàn cờ 8 người, micro thủ công" },
+      "pitch": "Draft Showdown = tap-to-draft + Autochess",
+      "first_impression": "hai đám quân khổng lồ lao vào nhau sau 3 giây draft điên cuồng",
+      "pillars": ["economy/draft tempo", "positioning", "synergy timing"],
+      "starter_roster": [
+        { "unit": "Pikemen", "pillar": ["positioning"] },
+        { "unit": "Bomber", "pillar": ["synergy timing"] },
+        { "unit": "Gold Goblin", "pillar": ["economy/draft tempo"] }
+      ],
+      "sweet_spot": "3–4 draft lines đọc được; legible 1–2 vòng trước",
+      "scores": { "mass_market": 4, "unique": 5, "competitive": 4, "monetizable": 4, "sweet_spot": 4 },
+      "notes": "first-pass. Rủi ro: chiều sâu autochess có sống sót khi cắt còn 1v1 không?"
+    },
+    {
+      "id": "castle-clashers",
+      "name": "Castle Clashers",
+      "toy": { "name": "slingshot (Tank Stars)", "downloads": "~1.5B", "feel": "kéo-thả bắn, cung đạn vật lý, watchable" },
+      "rules": { "from": "Worms + Battleship", "mode": "squad seek-and-destroy 1v1", "kept": "chọn unit + bố trí + đoán vị trí địch", "dropped": "lượt dài, terrain phức tạp" },
+      "pitch": "Castle Clashers = Tank-Stars slingshot + Worms squad-destroy",
+      "first_impression": "một phát slingshot làm sập cả tháp, quân địch văng tung tóe",
+      "pillars": ["aim/placement", "unit selection", "tempo"],
+      "starter_roster": [
+        { "unit": "Cannon Knight", "pillar": ["aim/placement"] },
+        { "unit": "Healer Mage", "pillar": ["unit selection"] }
+      ],
+      "sweet_spot": "đọc được nhưng có upset từ aim — cần chặn trần luck",
+      "scores": { "mass_market": 5, "unique": 4, "competitive": 3, "monetizable": 4, "sweet_spot": 3 },
+      "notes": "Mass-market rất mạnh; Competitive là điểm yếu — aim có thể tụt về out-click."
+    },
+    {
+      "id": "hex-warrior",
+      "name": "Hex Warrior",
+      "toy": { "name": "flip-the-tile (Hex Takeover)", "downloads": "~1B (thể loại maze/flip)", "feel": "lật ô lan vùng, phản hồi tức thì" },
+      "rules": { "from": "Warcraft III (RTS)", "mode": "1v1 territory control", "kept": "spawn/econ + kiểm soát lãnh thổ", "dropped": "đa lane, micro APM cao" },
+      "pitch": "Hex Warrior = flip-the-tile + RTS",
+      "first_impression": "bản đồ lục giác đổi màu lan như sóng khi chiếm vùng",
+      "pillars": ["territory control", "spawn economy"],
+      "starter_roster": [
+        { "unit": "Footman", "pillar": ["territory control"] },
+        { "unit": "Harvester", "pillar": ["spawn economy"] }
+      ],
+      "sweet_spot": "ổn nhưng cần thêm counter để tránh một chiến thuật thắng mãi",
+      "scores": { "mass_market": 3, "unique": 4, "competitive": 4, "monetizable": 3, "sweet_spot": 3 },
+      "notes": "Toy ít iconic hơn; cần làm power visual hơn để monetize."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# secrets — never commit real keys
+.env
+**/.env
+!**/.env.example
+
+# os / editor
+.DS_Store
+**/.DS_Store
+*.log
+*.swp
+
+# generated account-skill upload bundles
+account-zips/

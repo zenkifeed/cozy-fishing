@@ -1,0 +1,70 @@
+{
+  "_note": "Affix / mutator library example (from Slapstick's improvement-proposals C1). Each affix is a RULE that hooks a game mechanic, NOT a flat number buff. English keys/ids; display strings localize separately. Run through your economy audit. tag=cosmetic only touches the render layer (balance-safe). Symmetric affixes (applied to both sides) are ranked-safe; asymmetric ones (e.g. enemyHpMult) are PvE-only.",
+
+  "_hooks": {
+    "onHit": "fires when a side lands a hit — e.g. addBleed, lifestealPct",
+    "everyTurn": "fires each turn — e.g. shiftPerfectWindow:'random'",
+    "afterTurn": "fires once a turn index is passed — e.g. dmgMultRamp after turn 6",
+    "startShield": "grants shield at match start (+ optional shieldRegenPerTurn)",
+    "rageGainMult": "scales special/rage charge rate",
+    "shiftPerfectWindow": "moves the PERFECT timing zone — pure skill pressure, no number change",
+    "slip": "chance a hit downgrades one precision step (PERFECT->HIT, HIT->graze)",
+    "fx": "cosmetic only — names a scene effect, never touches numbers"
+  },
+
+  "modifiers": [
+    { "id": "greasy_floor", "name": "Greasy Floor", "icon": "🧈",
+      "tag": "chaos", "weight": 3, "symmetric": true,
+      "rule": { "everyTurn": { "shiftPerfectWindow": "random" } },
+      "blurb": "The PERFECT zone drifts every turn — re-read the rhythm." },
+
+    { "id": "slip_floor", "name": "Slippery", "icon": "🧊",
+      "tag": "chaos", "weight": 2, "symmetric": true,
+      "rule": { "onHit": { "slip": 0.30 } },
+      "blurb": "~30% of hits slip one precision step down — cleaner timing wins." },
+
+    { "id": "bleed_arena", "name": "Spike Floor", "icon": "🩸",
+      "tag": "dot", "weight": 2, "symmetric": true,
+      "rule": { "onHit": { "addBleed": 1 } },
+      "blurb": "Every hit adds 1 Bleed — fast, vicious matches." },
+
+    { "id": "double_rage", "name": "Double Charge", "icon": "⚡",
+      "tag": "tempo", "weight": 2, "symmetric": true,
+      "rule": { "rageGainMult": 2 },
+      "blurb": "Rage charges twice as fast → Specials fly, climax comes early." },
+
+    { "id": "iron_skin", "name": "Iron Skin", "icon": "🛡️",
+      "tag": "tank", "weight": 2, "symmetric": true,
+      "rule": { "startShield": 20, "shieldRegenPerTurn": 5 },
+      "blurb": "Everyone has a self-healing shield → favor Armor-Break / PERFECT-pierce." },
+
+    { "id": "sudden_death", "name": "Sudden Death", "icon": "💥",
+      "tag": "tempo", "weight": 1, "symmetric": true,
+      "rule": { "afterTurn": 6, "dmgMultRamp": 1.15 },
+      "blurb": "After turn 6 damage ramps — no turtling to a draw." },
+
+    { "id": "low_gravity", "name": "Low Gravity", "icon": "🎈",
+      "tag": "cosmetic", "weight": 1, "symmetric": true,
+      "rule": { "fx": "floaty_ragdoll" },
+      "blurb": "KOs float, ragdolls flop harder (visual only)." },
+
+    { "id": "boss_armored", "name": "Armored Boss", "icon": "🦾",
+      "tag": "tank", "weight": 1, "symmetric": false, "pveOnly": true,
+      "rule": { "startShield": 40, "armor": 0.4, "needArmorBreak": true },
+      "blurb": "Boss-only: chip it only via Armor-Break / PERFECT-pierce (phase puzzle)." }
+  ],
+
+  "boons": {
+    "_note": "Run-only boons for the roguelite mode. Each hooks an EXISTING per-side field so no new engine hook is needed and nothing is flat damage. Boons live only inside a run (never permanent, never sold for premium currency).",
+    "list": [
+      { "id": "claws", "name": "Claws", "field": "perfectAddBleed", "value": 1, "synergy": ["bleed kits"] },
+      { "id": "reflect", "name": "Reflect", "field": "shieldReflectPct", "value": 0.20, "synergy": ["shield kits"] },
+      { "id": "bloodthirst", "name": "Bloodthirst", "field": "lifestealBelow50", "value": 0.15, "synergy": ["comeback kits"] },
+      { "id": "overload", "name": "Overload", "field": "specialChargeHits", "value": -1, "synergy": ["fast specials"] },
+      { "id": "breaker", "name": "Armor Breaker", "field": "armorBreakStripsBuff", "value": 1, "synergy": ["vs tank/boss"] },
+      { "id": "second_wind", "name": "Second Wind", "field": "healEveryNFights", "value": 3, "amount": 0.25, "synergy": ["survivability"] },
+      { "id": "double_tap", "name": "Double Tap", "field": "doubleHitChance", "value": 0.12, "synergy": ["tempo kits"] },
+      { "id": "execute", "name": "Execute", "field": "executeThreshold", "value": 0.12, "synergy": ["finisher kits"] }
+    ]
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "domain": "economy",
+    "source": "design-bible-v1.2",
+    "version": 1,
+    "note": "first-pass placeholder"
+  },
+  "currencies": [
+    {
+      "id": "coin",
+      "name": "Coin",
+      "icon": "🪙",
+      "type": "soft",
+      "sources": [
+        "match_win",
+        "match_loss",
+        "daily_bonus",
+        "quest",
+        "event"
+      ],
+      "sinks": [
+        "hero_upgrade_atk_hp_def",
+        "craft_basic"
+      ]
+    },
+    {
+      "id": "gem",
+      "name": "Gem",
+      "icon": "💎",
+      "type": "hard",
+      "sources": [
+        "iap_purchase",
+        "rewarded_ad",
+        "season_pass_reward",
+        "quest_reward",
+        "event_reward",
+        "early_win_milestone",
+        "ftue_reward",
+        "daily_login",
+        "starter_grant",
+        "vip_daily"
+      ],
+      "sinks": [
+        "skip_box_timer",
+        "limited_shop_box",
+        "box_slot_expand",
+        "cosmetic_purchase"
+      ]
+    },
+    {
+      "id": "trophy",
+      "name": "Trophy",
+      "icon": "🏆",
+      "type": "rank",
+      "sources": [
+        "match_win"
+      ],
+      "sinks": [
+        "league_gate",
+        "season_reward_threshold"
+      ]
+    },
+    {
+      "id": "crown",
+      "name": "Vương Miện",
+      "icon": "👑",
+      "type": "meter",
+      "sources": [
+        "match_win",
+        "match_loss"
+      ],
+      "sinks": [
+        "crown_chest_unlock"
+      ]
+    },
+    {
+      "id": "shard",
+      "name": "Shard",
+      "icon": "🧩",
+      "type": "progression",
+      "sources": [
+        "lootbox_drop",
+        "event_shop",
+        "event_reward",
+        "dungeon_clear"
+      ],
+      "sinks": [
+        "hero_unlock"
+      ]
+    },
+    {
+      "id": "dust",
+      "name": "Dust",
+      "icon": "✨",
+      "type": "endgame",
+      "sources": [
+        "recycle_equipment"
+      ],
+      "sinks": [
+        "craft_affix",
+        "reroll_affix"
+      ]
+    },
+    {
+      "id": "event_token",
+      "name": "Event Token",
+      "icon": "🎟️",
+      "type": "event",
+      "sources": [
+        "play_during_event",
+        "event_quest_complete"
+      ],
+      "sinks": [
+        "event_shop_skin",
+        "event_shop_shard",
+        "event_shop_coin_bundle",
+        "event_shop_premium_hero"
+      ]
+    },
+    {
+      "id": "clan_coin",
+      "name": "Clan Coin",
+      "icon": "🛡️",
+      "type": "social",
+      "sources": [
+        "clan_war_participation",
+        "clan_war_win",
+        "clan_quest_complete"
+      ],
+      "sinks": [
+        "clan_shop_equipment",
+        "clan_shop_shard",
+        "clan_level_up"
+      ]
+    },
+    {
+      "id": "sweat",
+      "name": "Mồ Hôi",
+      "icon": "💦",
+      "type": "prestige",
+      "sources": [
+        "prestige_reset"
+      ],
+      "sinks": [
+        "trophy_gacha",
+        "training_tree_unlock"
+      ]
+    }
+  ],
+  "matchRewards": [
+    {
+      "result": "win",
+      "coin": 50,
+      "trophy": 30
+    },
+    {
+      "result": "loss",
+      "coin": 15,
+      "trophy": -25
+    },
+    {
+      "result": "first_win_daily",
+      "coin": 200,
+      "trophy": 0
+    },
+    {
+      "result": "ad_double",
+      "coin": 50,
+      "trophy": 0
+    },
+    {
+      "result": "fatality_finish",
+      "coin": 10,
+      "trophy": 0
+    }
+  ],
+  "lootboxRarities": [
+    {
+      "tier": "common",
+      "rate": 0.7,
+      "guarantee": "every_box"
+    },
+    {
+      "tier": "rare",
+      "rate": 0.25,
+      "guarantee": "gold_plus"
+    },
+    {
+      "tier": "epic",
+      "rate": 0.045,
+      "guarantee": "epic_plus"
+    },
+    {
+      "tier": "legendary",
+      "rate": 0.005,
+      "guarantee": "legendary_box"
+    }
+  ],
+  "boxTypes": [
+    {
+      "id": "silver",
+      "name": "Silver",
+      "rarity": "common",
+      "timeHours": 0.5,
+      "contents": "Equipment thường + ít gold"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "rarity": "rare",
+      "timeHours": 1.5,
+      "contents": "Equipment + mảnh hero + gold"
+    },
+    {
+      "id": "magical",
+      "name": "Magical",
+      "rarity": "epic",
+      "timeHours": 4,
+      "contents": "Nhiều hơn, cơ hội Epic"
+    },
+    {
+      "id": "legendary",
+      "name": "Legendary",
+      "rarity": "legendary",
+      "timeHours": 8,
+      "contents": "Đảm bảo Legendary equipment hoặc mảnh hiếm"
+    }
+  ],
+  "boxSlots": 5,
+  "openSimultaneous": 1,
+  "chestSources": [
+    {
+      "source": "match_win",
+      "mechanic": "Thắng trận → rương KẾ TIẾP trong chu kỳ cố định (xem chestCycle). Nguồn chính."
+    },
+    {
+      "source": "crown_chest",
+      "mechanic": "Đủ 10 vương miện → rương free, không chiếm slot (xem crownChest)."
+    },
+    {
+      "source": "dungeon_boss",
+      "mechanic": "Boss Tháp Vả mỗi 10 tầng → Hộp Vàng."
+    },
+    {
+      "source": "battle_pass",
+      "mechanic": "Mốc pass → Hộp (mốc premium ×12 = Huyền Thoại)."
+    },
+    {
+      "source": "limited_shop",
+      "mechanic": "Cửa hàng giới hạn — coin/gem, refresh ngày (phụ, KHÔNG phải nút quay vô hạn)."
+    }
+  ],
+  "chestCycle": {
+    "note": "Kiểu Clash Royale: THẮNG trận → rương KẾ TIẾP trong chuỗi CỐ ĐỊNH (KHÔNG random). Slot đầy 5/5 → không nhận & con trỏ chu kỳ KHÔNG tiến. CR thật dùng chu kỳ 240 ô (180 Bạc/52 Vàng/4 Khổng Lồ/4 Phép); prototype nén còn 24 ô giữ ĐÚNG tỉ lệ + onboarding có nhịp.",
+    "length": 24,
+    "distribution": {
+      "silver": 16,
+      "gold": 6,
+      "magical": 1,
+      "legendary": 1
+    },
+    "fixedWinPositions": {
+      "gold": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        22
+      ],
+      "magical": [
+        14
+      ],
+      "legendary": [
+        24
+      ]
+    },
+    "sequence": [
+      "silver",
+      "silver",
+      "silver",
+      "gold",
+      "silver",
+      "silver",
+      "silver",
+      "gold",
+      "silver",
+      "silver",
+      "silver",
+      "gold",
+      "silver",
+      "magical",
+      "silver",
+      "gold",
+      "silver",
+      "silver",
+      "silver",
+      "gold",
+      "silver",
+      "gold",
+      "silver",
+      "legendary"
+    ]
+  },
+  "crownChest": {
+    "note": "Crown Chest Clash Royale: thắng/thua đều +vương miện. Đủ 10 → rương MIỄN PHÍ, mở NGAY, KHÔNG chiếm slot, tối đa 1 lần/ngày (~24h cooldown). Giữ phần crown dư sau khi nhận.",
+    "goal": 10,
+    "crownsPerWin": "1–3 (cơ bản 1 · HP còn ≥50% +1 · kết liễu Fatality +1)",
+    "crownsPerLoss": 1,
+    "reward": "Tương đương Hộp Vàng (equipment + mảnh hero + coin)",
+    "cooldown": "1 lần / ngày"
+  },
+  "earlyGem": {
+    "note": "EARLY-GAME GEM SEEDING: bơm nhiều nguồn 💎 ở những trận đầu để người mới luôn có gem để TIÊU (skip rương, mua Hộp Vàng) → hình thành thói quen dùng hard-currency TRƯỚC paywall. Chỉ early — KHÔNG ảnh hưởng kinh tế late.",
+    "startGrant": 90,
+    "winMilestones": [
+      { "wins": 1,  "gem": 10, "label": "Thắng trận đầu tiên" },
+      { "wins": 3,  "gem": 12, "label": "Thắng 3 trận" },
+      { "wins": 5,  "gem": 14, "label": "Thắng 5 trận" },
+      { "wins": 8,  "gem": 18, "label": "Thắng 8 trận" },
+      { "wins": 12, "gem": 22, "label": "Thắng 12 trận" }
+    ],
+    "ftueGem": [
+      { "id": "perfect", "gem": 12, "label": "Tung 1 cú PERFECT" },
+      { "id": "box",     "gem": 12, "label": "Mở rương đầu tiên" },
+      { "id": "skipbox", "gem": 18, "label": "Dùng 💎 mở nhanh 1 rương (dạy spend loop)" }
+    ],
+    "firstSink": "Cửa Hàng mở ở trận 5 → Hộp Vàng 💎60: người mới đã đủ gem để TIÊU ngay (90 start + mốc thắng)."
+  },
+  "ads": {
+    "note": "QUẢNG CÁO AppLovin MAX. Triết lý: REWARDED là trục chính (người chơi TỰ CHỌN xem để nhận lợi) → doanh thu cao + thiện cảm. INTERSTITIAL chỉ chen ở điểm nghỉ (sau trận), có trần tần suất + ân hạn tân thủ. BANNER chỉ ở màn menu. Mua 'Gỡ QC' (IAP) tắt banner + interstitial; rewarded vẫn xem được. Key + ad unit id: docs/09-ads-iap-store-setup.md + game/js/monetize.js.",
+    "network": "applovin_max",
+    "sdkKeyRef": "monetize.js > MAX.sdkKey",
+    "formats": ["rewarded", "interstitial", "banner"],
+    "interstitial": {
+      "trigger": "RỜI màn kết quả về Home/Đấu Tiếp",
+      "minMatchGap": 3,
+      "minSecondsGap": 90,
+      "graceMatches": 4,
+      "afterRewardedCooldownSec": 45,
+      "disabledBy": "iap_remove_ads"
+    },
+    "banner": {
+      "placement": "đáy màn TRẬN (battle) — UI trận đẩy lên chừa chỗ banner",
+      "unlockAtMatch": 5,
+      "excluded": ["home", "menu", "result", "cutscene"],
+      "disabledBy": "iap_remove_ads"
+    },
+    "rewarded": [
+      { "id": "double_match_coin", "placement": "Màn kết quả (thắng)", "reward": "×2 coin trận", "cap": "không giới hạn (chỉ khi thắng & có coin)" },
+      { "id": "free_skip_box",     "placement": "Home — rương đang đếm giờ", "reward": "mở nhanh rương (thay gem)", "cap": "3 lần/ngày" },
+      { "id": "daily_gem",         "placement": "Home — strip quà", "reward": "+15 gem", "cap": "3 lần/ngày" },
+      { "id": "survival_revive",   "placement": "Sống Còn — khi gục (PLANNED)", "reward": "hồi sinh tiếp sóng", "cap": "1 lần/lượt" }
+    ]
+  },
+  "iap": {
+    "note": "IAP setup lên App Store Connect / Google Play. product id reverse-DNS dưới com.yourco.yourgame. priceUSD = bậc giá đề xuất (set lại theo App Store Tier). Catalog đầy đủ + grant: game/js/monetize.js > IAP_PRODUCTS/IAP_SUBS. Hướng dẫn store: docs/09-ads-iap-store-setup.md.",
+    "bundleId": "com.yourco.yourgame",
+    "gemPacks": [
+      { "id": "com.yourco.yourgame.gems.tier1", "gem": 80,    "priceUSD": 0.99,  "bonusPct": 0 },
+      { "id": "com.yourco.yourgame.gems.tier2", "gem": 500,   "priceUSD": 4.99,  "bonusPct": 25 },
+      { "id": "com.yourco.yourgame.gems.tier3", "gem": 1200,  "priceUSD": 9.99,  "bonusPct": 50 },
+      { "id": "com.yourco.yourgame.gems.tier4", "gem": 2800,  "priceUSD": 19.99, "bonusPct": 75 },
+      { "id": "com.yourco.yourgame.gems.tier5", "gem": 7500,  "priceUSD": 49.99, "bonusPct": 100 },
+      { "id": "com.yourco.yourgame.gems.tier6", "gem": 16000, "priceUSD": 99.99, "bonusPct": 120 }
+    ],
+    "offers": [
+      { "id": "com.yourco.yourgame.removeads",         "kind": "nonconsumable", "priceUSD": 2.99, "grant": "tắt banner+inter + 100 gem" },
+      { "id": "com.yourco.yourgame.starterpack",       "kind": "consumable_onetime", "priceUSD": 2.99, "grant": "300 gem + 3000 coin + Hộp Vàng" },
+      { "id": "com.yourco.yourgame.battlepass.premium","kind": "consumable_seasonal", "priceUSD": 4.99, "grant": "mở track Premium Battle Pass mùa này" }
+    ],
+    "subscriptions": [
+      { "id": "com.yourco.yourgame.vip.monthly", "group": "slapstick_vip", "period": "P1M", "priceUSD": 4.99, "grant": "gỡ QC + 50 gem/ngày + 10% coin" }
+    ]
+  },
+  "segmentation": {
+    "note": "PHÂN KHÚC + ƯU ĐÃI GIỚI HẠN. Triết lý casual hybrid (IAA+IAP): KHÔNG bày cả catalog cùng lúc — lọc offer theo phân khúc chi tiêu × giai đoạn tiến trình × cửa sổ FOMO. Luật (ngưỡng) ở game/js/monetize.js > OFFER_GATING/SPEND_TIERS/GEM_FOCUS; resolver đọc state người chơi ở game/js/engine.js > Meta.offerState; UI dựng ở game/js/ui.js > renderIAP. Docs: docs/03-economy-monetization.md.",
+    "spendTiers": [
+      { "id": "free",    "rangeUSD": "0",        "goal": "Phá băng lần đầu — push rewarded ad (IAA) + starter rẻ + gỡ QC." },
+      { "id": "minnow",  "rangeUSD": "0–10",     "goal": "Tạo thói quen chi — Premium Pass + value bundle + VIP." },
+      { "id": "dolphin", "rangeUSD": "10–50",    "goal": "Gắn kết sâu — VIP + hero rotation + mở Xem-tất-cả gói đấu thủ." },
+      { "id": "whale",   "rangeUSD": "≥50",      "goal": "Tối đa hoá — Gói Sưu Tập + apex + gói gem lớn." }
+    ],
+    "offerGating": [
+      { "class": "starter",   "segments": ["free"],                                   "minMatch": 3,  "windowH": 72, "note": "Gói Tân Thủ: chỉ F2P, 1 lần, đồng hồ 72h kể từ firstSeen rồi BIẾN MẤT (FOMO)." },
+      { "class": "removeads", "segments": ["free", "minnow"],                          "minMatch": 10, "note": "Gỡ QC: hiện khi người chơi ĐÃ nếm banner/interstitial (~trận 10)." },
+      { "class": "pass",      "segments": ["free", "minnow", "dolphin", "whale"],      "minMatch": 12, "note": "Premium Pass: mở đúng lúc Battle Pass mở (trận 12)." },
+      { "class": "vip",       "segments": ["minnow", "dolphin", "whale"],              "minMatch": 20, "note": "VIP sub: chỉ mời người đã có thói quen chi, khi chơi đều (trận 20)." },
+      { "class": "hero",      "segments": ["free", "minnow", "dolphin", "whale"],      "minMatch": 25, "featuredOnly": true, "allTo": ["dolphin", "whale"], "note": "Gói hero: chỉ HERO TUẦN NÀY (xoay vòng); full roster 'Xem tất cả' chỉ mở cho dolphin/whale." },
+      { "class": "collector", "segments": ["dolphin", "whale"],                        "minMatch": 30, "needPremium": 2, "note": "Gói Sưu Tập $49.99: late-game + đã sở hữu ≥2 hero premium." },
+      { "class": "gem",       "segments": ["free", "minnow", "dolphin", "whale"],      "minMatch": 5,  "note": "Nạp gem: hiện đủ bậc từ khi mở Cửa Hàng; UI nhấn đúng bậc hợp phân khúc (gemFocus)." }
+    ],
+    "gemFocus": {
+      "free":    "com.yourco.yourgame.gems.tier1",
+      "minnow":  "com.yourco.yourgame.gems.tier2",
+      "dolphin": "com.yourco.yourgame.gems.tier3",
+      "whale":   "com.yourco.yourgame.gems.tier5"
+    },
+    "featuredSlot": "1 card 'dành riêng cho bạn' = offer eligible có weight cao nhất (ưu tiên loại có đồng hồ FOMO). Phần còn lại xuống lưới đã lọc. Featured weight: starter 100 > pass 70 > removeads 60 > vip 55 > hero 50 > collector 40 > gem 10."
+  }
+}

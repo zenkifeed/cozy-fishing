@@ -1,0 +1,43 @@
+{
+  "_meta": { "code": "en", "name": "English", "native": "English" },
+
+  "menu": {
+    "play": "Play",
+    "settings": "Settings",
+    "shop": "Shop",
+    "quit": "Quit"
+  },
+
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "sound": "Sound",
+    "music": "Music",
+    "haptics": "Vibration",
+    "back": "Back"
+  },
+
+  "hud": {
+    "score": "Score: {score}",
+    "level": "Level {level}",
+    "greeting": "Welcome back, {name}!"
+  },
+
+  "reward": {
+    "coins": {
+      "one": "You earned {count} coin",
+      "other": "You earned {count} coins"
+    },
+    "lives": {
+      "one": "{count} life left",
+      "other": "{count} lives left"
+    }
+  },
+
+  "result": {
+    "win": "Victory!",
+    "lose": "Defeat",
+    "newRecord": "New record: {score}",
+    "playAgain": "Play again"
+  }
+}

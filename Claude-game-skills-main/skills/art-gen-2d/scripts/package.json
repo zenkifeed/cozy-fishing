@@ -1,0 +1,25 @@
+{
+  "name": "prototype-asset-gen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generate a game's art asset pack with the Google Gemini image API (reusable prototype tooling).",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "asset-gen": "generate.js"
+  },
+  "scripts": {
+    "list": "node generate.js --list",
+    "gen": "node generate.js",
+    "force": "node generate.js --force",
+    "cutout": "node cutout.js",
+    "anim": "node spritesheet.js",
+    "optimize": "node optimize.js"
+  },
+  "comment": "generate.js + gemini.js are zero-dependency (Node 18+ global fetch). cutout.js, spritesheet.js & optimize.js need sharp (devDependency).",
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

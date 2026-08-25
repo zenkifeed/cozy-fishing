@@ -1,0 +1,16 @@
+{
+  "name": "Slapstick — Đấu Tát",
+  "short_name": "Slapstick",
+  "description": "PvP đấu tát turn-based — vỏ skill game, lõi hard RPG. Chơi dọc trên di động.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0307",
+  "theme_color": "#0a0307",
+  "icons": [
+    { "src": "/icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

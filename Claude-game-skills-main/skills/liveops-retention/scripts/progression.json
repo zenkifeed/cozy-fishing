@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "domain": "progression",
+    "source": "design-bible-v1.2",
+    "version": 1,
+    "note": "first-pass placeholder"
+  },
+  "triangle": [
+    {
+      "phase": "onboarding",
+      "matches": "1-15",
+      "label": "Làm quen",
+      "desc": "Trận đầu dễ bắt nhịp, luck che đỡ sai lầm, stats gần như không đáng kể",
+      "skill": 75,
+      "stats": 5,
+      "luck": 20
+    },
+    {
+      "phase": "mid",
+      "matches": "16+",
+      "label": "Mở equipment",
+      "desc": "Equipment mở dần, stats bắt đầu kéo gap, luck giữ nguyên để không ai bị thua oan liên tiếp",
+      "skill": 50,
+      "stats": 30,
+      "luck": 20
+    },
+    {
+      "phase": "late",
+      "matches": "endgame",
+      "label": "Equipment / Hero / Trophy",
+      "desc": "Đỉnh hệ thống, stats nặng tay hơn, luck dồn vào cứu nguy và kết liễu (aha moment)",
+      "skill": 35,
+      "stats": 40,
+      "luck": 25
+    }
+  ],
+  "leagues": [
+    {
+      "id": "bronze",
+      "name": "Đồng",
+      "minTrophy": 0,
+      "icon": "🥉",
+      "desc": "Hạng Đồng — sân tập cho người mới, bot nương tay để thắng nhiều"
+    },
+    {
+      "id": "silver",
+      "name": "Bạc",
+      "minTrophy": 400,
+      "icon": "🥈",
+      "desc": "Hạng Bạc — cân bằng hơn, stats bắt đầu ảnh hưởng rõ"
+    },
+    {
+      "id": "gold",
+      "name": "Vàng",
+      "minTrophy": 1000,
+      "icon": "🥇",
+      "desc": "Hạng Vàng — thị trường PvP chính, matchmaking cứng hơn"
+    },
+    {
+      "id": "master",
+      "name": "Cao thủ",
+      "minTrophy": 3000,
+      "icon": "💎",
+      "desc": "Hạng Cao thủ — bot canh perfect & né chuẩn, thử thách thật sự"
+    },
+    {
+      "id": "champion",
+      "name": "Vô địch",
+      "minTrophy": 6000,
+      "icon": "👑",
+      "desc": "Hạng Vô địch — elite, xếp hạng leaderboard thật, không khoan nhượng"
+    }
+  ],
+  "hardCaps": [
+    {
+      "trophy": 1000,
+      "capBonus": 0.05,
+      "desc": "Hạng Vàng vào — stat bonus tối đa 5% từ trophy cap"
+    },
+    {
+      "trophy": 5000,
+      "capBonus": 0.12,
+      "desc": "Cao thủ sâu — stat bonus tối đa 12%"
+    },
+    {
+      "trophy": 20000,
+      "capBonus": 0.25,
+      "desc": "Vô địch tầm giữa — stat bonus tối đa 25%"
+    },
+    {
+      "trophy": 50000,
+      "capBonus": 0.40,
+      "desc": "Đỉnh leaderboard — stat bonus tối đa 40%, dành cho top tuyệt đối"
+    }
+  ],
+  "botTiers": [
+    {
+      "tier": "bronze",
+      "leagueRef": "bronze",
+      "label": "Đồng (mới)",
+      "accuracy": "Hay miss/good, né hụt",
+      "behavior": "delay 1-3s giả ngắm, thỉnh thoảng thua oan, emote sau lượt",
+      "targetWinrate": [0.60, 0.65],
+      "note": "Bot nương để người mới thắng, giữ chân giai đoạn dính"
+    },
+    {
+      "tier": "silver_gold",
+      "leagueRef": "silver",
+      "label": "Bạc / Vàng",
+      "accuracy": "Cân bằng, đôi khi perfect",
+      "behavior": "xen kẽ perfect và miss, né đúng khoảng 50% lần",
+      "targetWinrate": [0.50, 0.50],
+      "note": "Đấu sòng phẳng, người chơi cảm giác trận 50/50"
+    },
+    {
+      "tier": "master",
+      "leagueRef": "master",
+      "label": "Cao thủ",
+      "accuracy": "Perfect & né chuẩn cao",
+      "behavior": "phản xạ gần lý tưởng, canh perfect liên tiếp, rất ít miss",
+      "targetWinrate": [0.40, 0.45],
+      "note": "Thử thách thật sự, người chơi phải skill cao mới thắng bot"
+    }
+  ],
+  "kpi": {
+    "newbieWinrate": 0.60,
+    "longTermStrongWinrate": [0.65, 0.70],
+    "skillUpsetMargin": [0.10, 0.15],
+    "fatalitySeconds": [2, 4],
+    "queueTimeSec": 8,
+    "notes": {
+      "newbieWinrate": "Người mới cần thắng ~60% trận onboarding để không bỏ cuộc",
+      "longTermStrongWinrate": "Người chơi lâu dài có skill+stats cao hơn thắng 65-70%",
+      "skillUpsetMargin": "Skill cao hơn có thể lật kèo dù stats thua 10-15%",
+      "fatalitySeconds": "Hoạt ảnh kết liễu 2-4s (hoặc cho phép skip)",
+      "queueTimeSec": "Backfill bot nếu không ghép được người trong 5-8s, mục tiêu queue < 8s"
+    }
+  }
+}

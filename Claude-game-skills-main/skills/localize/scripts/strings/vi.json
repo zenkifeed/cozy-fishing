@@ -1,0 +1,41 @@
+{
+  "_meta": { "code": "vi", "name": "Vietnamese", "native": "Tiếng Việt" },
+
+  "menu": {
+    "play": "Chơi",
+    "settings": "Cài đặt",
+    "shop": "Cửa hàng",
+    "quit": "Thoát"
+  },
+
+  "settings": {
+    "title": "Cài đặt",
+    "language": "Ngôn ngữ",
+    "sound": "Âm thanh",
+    "music": "Nhạc",
+    "haptics": "Rung",
+    "back": "Quay lại"
+  },
+
+  "hud": {
+    "score": "Điểm: {score}",
+    "level": "Màn {level}",
+    "greeting": "Chào mừng trở lại, {name}!"
+  },
+
+  "reward": {
+    "coins": {
+      "other": "Bạn nhận được {count} xu"
+    },
+    "lives": {
+      "other": "Còn {count} mạng"
+    }
+  },
+
+  "result": {
+    "win": "Chiến thắng!",
+    "lose": "Thất bại",
+    "newRecord": "Kỷ lục mới: {score}",
+    "playAgain": "Chơi lại"
+  }
+}

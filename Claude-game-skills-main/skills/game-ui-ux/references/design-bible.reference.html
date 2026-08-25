@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLAPSTICK — Design Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=Inter:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b070f;--maroon:#3a0c1c;--slap:#ff3b30;--pow:#ffcb1f;
+    --cream:#fff3e2;--blush:#ff7a9c;--line:#16060b;--mint:#7CFF9B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;background:var(--ink);color:var(--cream);line-height:1.55;overflow-x:hidden}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--pow);display:inline-block;margin-bottom:14px}
+  h2{font-family:'Bungee',sans-serif;font-size:clamp(1.6rem,4.5vw,2.7rem);line-height:1.04;text-transform:uppercase;margin-bottom:8px}
+  h2 .accent{color:var(--slap)}
+  .lead{font-size:1.05rem;max-width:64ch;color:#ffe9d4;opacity:.92}
+  .mono{font-family:'Space Mono',monospace}
+  section{padding:72px 0;position:relative;scroll-margin-top:64px}
+  .num{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.2em;color:var(--blush);opacity:.85;display:block;margin-bottom:6px}
+  .divider{height:5px;background:repeating-linear-gradient(90deg,var(--slap) 0 28px,var(--pow) 28px 56px,var(--cream) 56px 84px)}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:50;background:rgba(22,6,11,.95);backdrop-filter:blur(8px);border-bottom:3px solid var(--line)}
+  .navinner{display:flex;align-items:center;gap:18px;max-width:1080px;margin:0 auto;padding:11px 18px;overflow-x:auto;scrollbar-width:none}
+  .navinner::-webkit-scrollbar{display:none}
+  .navlogo{font-family:'Bungee',sans-serif;font-size:.95rem;color:var(--slap);white-space:nowrap;text-shadow:2px 2px 0 var(--line)}
+  .navinner a{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--cream);text-decoration:none;white-space:nowrap;opacity:.75;transition:opacity .2s,color .2s}
+  .navinner a:hover{opacity:1;color:var(--pow)}
+
+  /* HERO */
+  .hero{min-height:90vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
+    padding:70px 24px;position:relative;overflow:hidden;
+    background:radial-gradient(circle at 50% 40%,#5a1226 0%,var(--maroon) 44%,var(--ink) 80%)}
+  .halftone{position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.1px,transparent 1.3px);background-size:9px 9px;opacity:.18;pointer-events:none}
+  .kicker{font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.4em;text-transform:uppercase;color:var(--pow);margin-bottom:24px;z-index:2}
+  .htitle{z-index:2;position:relative}
+  .burst{position:absolute;top:-46px;right:-4px;width:130px;height:130px;z-index:1;animation:spin 18s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .htitle .main{font-family:'Bungee',sans-serif;font-size:clamp(3rem,14vw,8.5rem);line-height:.84;text-transform:uppercase;
+    color:var(--cream);text-shadow:5px 5px 0 var(--slap),10px 10px 0 var(--line);transform:rotate(-3deg)}
+  .htitle .pow{display:block;font-family:'Bungee Inline',sans-serif;color:var(--pow);font-size:.3em;letter-spacing:.05em;
+    margin-top:.4em;text-shadow:4px 4px 0 var(--line);transform:rotate(2deg)}
+  .hsub{z-index:2;margin:34px auto 0;max-width:34ch;font-weight:700;font-size:clamp(1rem,3vw,1.35rem);color:#ffe9d4}
+  .hchips{z-index:2;margin:30px auto 0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .chip{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.08em;border:2px solid var(--cream);
+    border-radius:30px;padding:7px 14px;background:rgba(0,0,0,.25)}
+  .scroll-hint{z-index:2;margin-top:42px;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.3em;color:var(--blush);text-transform:uppercase}
+
+  /* CONCEPT */
+  .concept{background:var(--ink)}
+  .formula{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:30px;font-family:'Bungee',sans-serif;text-transform:uppercase;font-size:clamp(.8rem,2.4vw,1.2rem)}
+  .formula .ref{border:3px solid var(--cream);padding:12px 16px;border-radius:8px;line-height:1.1;background:var(--maroon)}
+  .formula .ref small{display:block;font-family:'Space Mono',monospace;font-size:.5em;letter-spacing:.1em;color:var(--pow);margin-top:5px;font-weight:400}
+  .formula .plus{color:var(--slap);font-size:1.5em}
+  .formula .eq{color:var(--pow);font-size:1.3em}
+  .formula .result{color:var(--pow)}
+
+  /* PILLARS */
+  .pillars{background:var(--maroon)}
+  .divider-top{position:absolute;top:0;left:0;right:0}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:36px}
+  .pillar{background:var(--ink);border:3px solid var(--line);border-radius:12px;padding:24px 22px;box-shadow:6px 6px 0 var(--line)}
+  .pillar .pn{font-family:'Bungee',sans-serif;font-size:2.6rem;color:var(--slap);line-height:.9;display:block}
+  .pillar h3{font-family:'Bungee',sans-serif;text-transform:uppercase;font-size:1.05rem;margin:10px 0 8px;color:var(--pow)}
+  .pillar p{font-size:.92rem;color:#ffe9d4;opacity:.9}
+
+  /* COMBAT */
+  .combat{background:var(--ink)}
+  .flow{display:flex;flex-wrap:wrap;margin-top:34px;align-items:stretch}
+  .step{flex:1;min-width:200px;background:var(--maroon);border:3px solid var(--line);padding:20px;position:relative}
+  .step:not(:last-child){border-right:none}
+  .step .sn{font-family:'Space Mono',monospace;color:var(--blush);font-size:.72rem;letter-spacing:.2em}
+  .step h4{font-family:'Bungee',sans-serif;font-size:1rem;text-transform:uppercase;margin:6px 0 8px;color:var(--cream)}
+  .step p{font-size:.88rem;opacity:.9}
+  .step .arrow{position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--pow);font-size:1.6rem;z-index:3;font-family:'Bungee',sans-serif}
+  .step:last-child .arrow{display:none}
+  table.tbl{margin-top:30px;border-collapse:collapse;width:100%;font-size:.86rem}
+  table.tbl th,table.tbl td{border:2px solid var(--line);padding:11px 13px;text-align:left}
+  table.tbl th{background:var(--slap);font-family:'Bungee',sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em}
+  table.tbl td.rowlbl{background:var(--maroon);font-weight:700}
+  .good{color:var(--mint)}.bad{color:var(--slap)}
+  .feint{margin-top:24px;border-left:5px solid var(--pow);padding:14px 18px;background:var(--maroon);border-radius:0 8px 8px 0}
+  .feint b{color:var(--pow);font-family:'Bungee',sans-serif;font-size:.85rem;letter-spacing:.04em}
+
+  /* MOVES (combat spec) */
+  .moves{background:var(--maroon)}
+  .battle-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:32px}
+  .bstat{background:var(--ink);border:3px solid var(--line);border-radius:10px;padding:16px;text-align:center;box-shadow:4px 4px 0 var(--line)}
+  .bstat .v{font-family:'Bungee',sans-serif;font-size:1.5rem;color:var(--pow);line-height:1}
+  .bstat .k{font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.06em;margin-top:8px;display:block;opacity:.85}
+  .movescroll{margin-top:26px;overflow-x:auto;border-radius:10px}
+  table.move{border-collapse:collapse;width:100%;min-width:680px;font-size:.84rem}
+  table.move th,table.move td{border:2px solid var(--line);padding:10px 12px;text-align:center}
+  table.move th{background:var(--ink);font-family:'Bungee',sans-serif;font-size:.66rem;text-transform:uppercase;letter-spacing:.02em;color:var(--pow)}
+  table.move td:first-child{text-align:left;font-family:'Bungee',sans-serif;font-size:.78rem;text-transform:uppercase;background:var(--ink)}
+  table.move tr:nth-child(even) td:not(:first-child){background:rgba(0,0,0,.18)}
+  .jabc{color:var(--mint)}.hookc{color:var(--cream)}.hayc{color:var(--pow)}.feic{color:var(--blush)}.spec{color:var(--slap)}
+  .moves .note-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+  .moves .nc{border:3px solid var(--line);border-radius:10px;padding:18px;background:var(--ink)}
+  .moves .nc h4{font-family:'Bungee',sans-serif;font-size:.9rem;text-transform:uppercase;color:var(--pow);margin-bottom:10px}
+  .moves .nc p{font-size:.86rem;opacity:.92;margin-bottom:8px}
+  .moves .nc b{color:var(--mint)}
+
+  /* TRIANGLE */
+  .triangle-sec{background:var(--ink)}
+  .tri-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:36px}
+  .tri-svg{width:100%;max-width:320px;margin:0 auto;display:block}
+  table.phase{width:100%;border-collapse:collapse;font-size:.88rem}
+  table.phase th,table.phase td{padding:11px 10px;text-align:center;border-bottom:2px solid rgba(255,243,226,.15)}
+  table.phase th{font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pow)}
+  table.phase td:first-child{text-align:left;font-weight:700}
+  .skl{color:var(--blush)}.stt{color:var(--pow)}.lck{color:var(--mint)}
+  .tri-note{margin-top:26px;font-size:.95rem;max-width:66ch}
+  .tri-note strong{color:var(--pow)}
+
+  /* META */
+  .meta{background:var(--maroon)}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:34px}
+  .mcard{border:3px solid var(--line);border-radius:12px;padding:20px;background:var(--ink);box-shadow:5px 5px 0 var(--line)}
+  .tier{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;display:inline-block;margin-bottom:10px}
+  .tier.safe{background:#1c5f33;color:#bfffd1}.tier.cash{background:var(--pow);color:var(--line)}.tier.care{background:var(--slap);color:var(--cream)}
+  .mcard h4{font-family:'Bungee',sans-serif;font-size:.96rem;text-transform:uppercase;margin-bottom:7px;color:var(--cream)}
+  .mcard p{font-size:.86rem;opacity:.9}
+  .guard{margin-top:26px;border:3px dashed var(--pow);border-radius:12px;padding:18px 20px}
+  .guard b{color:var(--pow);font-family:'Bungee',sans-serif;font-size:.85rem;letter-spacing:.03em}
+
+  /* ECONOMY */
+  .economy{background:var(--ink)}
+  .cur-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:32px}
+  .cur{border:3px solid var(--line);border-radius:12px;padding:18px;background:var(--maroon);box-shadow:4px 4px 0 var(--line)}
+  .cur .ico{font-size:1.7rem;line-height:1}
+  .cur h4{font-family:'Bungee',sans-serif;font-size:.86rem;text-transform:uppercase;color:var(--pow);margin:8px 0 4px}
+  .cur .typ{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blush);display:block;margin-bottom:7px}
+  .cur p{font-size:.82rem;opacity:.9}
+  .econ-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+  .econ-two h3,.curve-wrap h3,.timeline-wrap h3{font-family:'Bungee',sans-serif;font-size:1rem;text-transform:uppercase;color:var(--cream);margin-bottom:14px}
+  table.eco{border-collapse:collapse;width:100%;font-size:.85rem}
+  table.eco th,table.eco td{border:2px solid var(--line);padding:9px 11px;text-align:left}
+  table.eco th{background:var(--maroon);font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--pow)}
+  table.eco td.pos{color:var(--mint);font-family:'Space Mono',monospace}
+  table.eco td.neg{color:var(--slap);font-family:'Space Mono',monospace}
+  table.eco td.amt{font-family:'Space Mono',monospace;color:var(--pow)}
+  .curve-wrap{margin-top:34px}
+  .timeline-wrap{margin-top:34px}
+  .timeline{display:grid;gap:0;margin-top:10px}
+  .tl{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 0;border-bottom:2px solid rgba(255,243,226,.12);align-items:start}
+  .tl .when{font-family:'Bungee',sans-serif;font-size:.8rem;text-transform:uppercase;color:var(--slap);line-height:1.1}
+  .tl .what b{color:var(--pow)}
+  .tl .what{font-size:.9rem;opacity:.92}
+  .econ-guard{margin-top:28px;border-left:5px solid var(--mint);background:var(--maroon);padding:14px 18px;border-radius:0 8px 8px 0}
+  .econ-guard b{font-family:'Bungee',sans-serif;font-size:.82rem;color:var(--mint);text-transform:uppercase}
+
+  /* ART */
+  .art-star{background:var(--maroon)}
+  .star-box{margin-top:30px;border:3px solid var(--pow);border-radius:14px;padding:28px 26px;background:var(--ink);box-shadow:7px 7px 0 var(--line)}
+  .star-box .big{font-family:'Bungee',sans-serif;font-size:clamp(1.3rem,4vw,2rem);text-transform:uppercase;line-height:1.05;color:var(--cream)}
+  .star-box .big em{color:var(--pow);font-style:normal}
+  .star-box p{margin-top:14px;font-size:.98rem;opacity:.92}
+  .vibe-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .vibe{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.06em;border:2px solid var(--cream);border-radius:30px;padding:7px 14px;background:rgba(0,0,0,.25)}
+  .vibe.no{border-color:var(--slap);color:var(--slap);text-decoration:line-through}
+
+  .refs{background:var(--ink)}
+  .refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
+  .ref{background:var(--maroon);border:3px solid var(--line);border-radius:12px;padding:20px;box-shadow:5px 5px 0 var(--line)}
+  .ref .plat{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blush);display:block;margin-bottom:6px}
+  .ref h3{font-family:'Bungee',sans-serif;font-size:1.05rem;text-transform:uppercase;color:var(--pow);margin-bottom:4px;line-height:1}
+  .ref .role{font-size:.76rem;font-weight:700;color:var(--mint);margin-bottom:9px;display:block}
+  .ref p{font-size:.85rem;opacity:.9}
+  .ref.primary{border-color:var(--pow)}.ref.primary h3{color:var(--cream)}
+
+  .chars{background:var(--maroon)}
+  .clist{margin-top:30px;display:grid;gap:0}
+  .crow{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:18px 0;border-bottom:2px solid rgba(255,243,226,.12);align-items:start}
+  .crow .ci{font-family:'Bungee',sans-serif;font-size:1.7rem;color:var(--slap);line-height:1}
+  .crow h4{font-family:'Bungee',sans-serif;font-size:.98rem;text-transform:uppercase;color:var(--cream);margin-bottom:5px}
+  .crow p{font-size:.9rem;opacity:.92}
+  .crow p b{color:var(--pow)}
+
+  .palette{background:var(--ink)}
+  .swatches{display:flex;flex-wrap:wrap;margin-top:30px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .sw{flex:1;min-width:120px;height:130px;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;font-family:'Space Mono',monospace;font-size:.66rem}
+  .sw span{font-weight:700;letter-spacing:.04em}
+  .sw small{opacity:.8;font-size:.6rem}
+  .render-note{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rn{border-left:5px solid var(--pow);padding:12px 16px;background:var(--maroon);border-radius:0 8px 8px 0}
+  .rn b{font-family:'Bungee',sans-serif;font-size:.76rem;letter-spacing:.03em;color:var(--pow);display:block;margin-bottom:5px;text-transform:uppercase}
+  .rn p{font-size:.85rem;opacity:.9}
+
+  .juice{background:var(--maroon)}
+  .jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:32px}
+  .jcard{border:3px solid var(--line);border-radius:12px;padding:20px;background:var(--ink);box-shadow:5px 5px 0 var(--line)}
+  .jcard .ji{font-size:1.7rem;line-height:1;margin-bottom:8px}
+  .jcard h4{font-family:'Bungee',sans-serif;font-size:.92rem;text-transform:uppercase;color:var(--pow);margin-bottom:6px}
+  .jcard p{font-size:.85rem;opacity:.9}
+  .jcard .ms{font-family:'Space Mono',monospace;font-size:.64rem;color:var(--blush);margin-top:9px;letter-spacing:.06em}
+
+  .uivfx{background:var(--ink)}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:32px}
+  .twocol h3{font-family:'Bungee',sans-serif;font-size:1.05rem;text-transform:uppercase;color:var(--cream);margin-bottom:14px}
+  .twocol ul{list-style:none}
+  .twocol li{font-size:.88rem;padding:8px 0 8px 22px;position:relative;border-bottom:1px solid rgba(255,243,226,.1)}
+  .twocol li::before{content:"›";position:absolute;left:0;color:var(--pow);font-weight:700}
+
+  .dodont{background:var(--maroon)}
+  .ddgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:32px}
+  .dd{border:3px solid var(--line);border-radius:12px;padding:22px;box-shadow:5px 5px 0 var(--line)}
+  .dd.do{background:#13351f}.dd.dont{background:#3a0c1c}
+  .dd h3{font-family:'Bungee',sans-serif;font-size:1.15rem;text-transform:uppercase;margin-bottom:14px}
+  .dd.do h3{color:var(--mint)}.dd.dont h3{color:var(--slap)}
+  .dd ul{list-style:none}
+  .dd li{font-size:.86rem;padding:7px 0 7px 24px;position:relative}
+  .dd.do li::before{content:"\2714";position:absolute;left:0;color:var(--mint)}
+  .dd.dont li::before{content:"\2715";position:absolute;left:0;color:var(--slap)}
+
+  /* KPI */
+  .kpi{background:var(--slap);color:var(--line)}
+  .kpi h2{color:var(--line)}.kpi .eyebrow{color:var(--ink)}.kpi .num{color:var(--ink);opacity:.7}
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-top:30px}
+  .kbox{background:var(--ink);color:var(--cream);border-radius:12px;padding:22px;text-align:center;box-shadow:5px 5px 0 var(--line)}
+  .kbox .big{font-family:'Bungee',sans-serif;font-size:2.3rem;color:var(--pow);line-height:1}
+  .kbox .lbl{font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:.07em;margin-top:10px;display:block;opacity:.9}
+
+  footer{background:var(--ink);padding:50px 24px;text-align:center}
+  footer .ft{font-family:'Bungee',sans-serif;font-size:1.6rem;color:var(--slap);text-shadow:3px 3px 0 var(--line)}
+  footer p{font-size:.85rem;opacity:.72;margin:12px auto 0;max-width:62ch}
+  footer .mono{color:var(--pow);font-size:.72rem;letter-spacing:.12em;margin-top:20px;display:block}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* STYLE FRAME */
+  .styleframe{background:var(--ink)}
+  .sf-frame{margin-top:30px;border:3px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:7px 7px 0 var(--line);background:var(--maroon)}
+  .sf-frame svg{display:block;width:100%;height:auto}
+  .sf-cap{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--blush);text-align:center;padding:10px;background:var(--ink)}
+  .sf-spec{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:28px}
+  .sf-card{border:3px solid var(--line);border-radius:12px;padding:20px;background:var(--maroon)}
+  .sf-card h3{font-family:'Bungee',sans-serif;font-size:1.05rem;text-transform:uppercase;color:var(--pow);margin-bottom:3px}
+  .sf-card .nick{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.08em;color:var(--blush);text-transform:uppercase;display:block;margin-bottom:14px}
+  .sf-row{padding:9px 0;border-bottom:1px solid rgba(255,243,226,.12);font-size:.88rem}
+  .sf-row:last-child{border-bottom:none}
+  .sf-row b{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--pow);display:block;margin-bottom:2px}
+  .sf-pal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 24px}
+  .sf-chip{width:46px;height:46px;border-radius:8px;border:2px solid var(--line);position:relative}
+  .sf-chip small{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:.5rem;color:var(--cream);opacity:.7;white-space:nowrap}
+  .sf-checklist{margin-top:42px;border:3px dashed var(--pow);border-radius:12px;padding:20px}
+  .sf-checklist h4{font-family:'Bungee',sans-serif;font-size:.85rem;text-transform:uppercase;color:var(--pow);margin-bottom:12px}
+  .sf-checklist ul{list-style:none;columns:2;column-gap:24px}
+  .sf-checklist li{font-size:.85rem;padding:5px 0 5px 22px;position:relative;break-inside:avoid}
+  .sf-checklist li::before{content:"\25A1";position:absolute;left:0;color:var(--pow)}
+
+  /* EXPRESSIONS */
+  .expressions{background:var(--maroon)}
+  .ladder{display:flex;flex-wrap:wrap;margin-top:32px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .lstep{flex:1;min-width:130px;padding:18px 14px;text-align:center;border-right:2px solid var(--line);background:var(--ink)}
+  .lstep:last-child{border-right:none}
+  .lstep .em{font-size:2rem;line-height:1}
+  .lstep .lv{font-family:'Bungee',sans-serif;font-size:.74rem;text-transform:uppercase;margin:8px 0 5px;color:var(--pow)}
+  .lstep:first-child .lv{color:var(--mint)}
+  .lstep:last-child .lv{color:var(--slap)}
+  .lstep p{font-size:.76rem;opacity:.88}
+  .exp-group{margin-top:38px}
+  .exp-group h3{font-family:'Bungee',sans-serif;font-size:1rem;text-transform:uppercase;color:var(--cream);margin-bottom:3px}
+  .exp-group .gsub{font-size:.85rem;opacity:.8;margin-bottom:16px}
+  .exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+  .ecard{border:3px solid var(--line);border-radius:10px;padding:14px;background:var(--ink);position:relative}
+  .ecard .em{font-size:1.7rem;line-height:1}
+  .ecard h4{font-family:'Bungee',sans-serif;font-size:.74rem;text-transform:uppercase;color:var(--cream);margin:8px 0 5px;line-height:1.1}
+  .ecard p{font-size:.76rem;opacity:.85}
+  .etag{position:absolute;top:10px;right:10px;font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:.04em;padding:2px 6px;border-radius:12px;text-transform:uppercase}
+  .etag.must{background:var(--slap);color:var(--cream)}
+  .etag.nice{background:rgba(255,243,226,.16);color:var(--cream)}
+  .exp-tech{margin-top:30px;border-left:5px solid var(--mint);background:var(--ink);padding:14px 18px;border-radius:0 8px 8px 0}
+  .exp-tech b{font-family:'Bungee',sans-serif;font-size:.82rem;color:var(--mint);text-transform:uppercase}
+
+  /* SECTION BG (new chapters) */
+  .screenflow{background:var(--ink)}
+  .uistyle{background:var(--maroon)}
+  .animation{background:var(--ink)}
+  .liveops{background:var(--maroon)}
+
+  /* SCREEN FLOW */
+  .flowstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:30px;font-family:'Space Mono',monospace;font-size:.72rem}
+  .fnode{background:var(--maroon);border:2px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--cream);text-transform:uppercase;letter-spacing:.03em}
+  .fnode.key{background:var(--slap);color:var(--cream)}
+  .farr{color:var(--pow);font-weight:700}
+  .floop{color:var(--blush);font-size:.66rem;width:100%;margin-top:2px}
+  .screen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:22px;margin-top:32px}
+  .phone .scr{background:var(--maroon);border:3px solid var(--line);border-radius:20px;aspect-ratio:9/16.5;display:flex;flex-direction:column;padding:9px;gap:6px;overflow:hidden;box-shadow:6px 6px 0 var(--line)}
+  .phone .pname{font-family:'Bungee',sans-serif;font-size:.72rem;text-transform:uppercase;color:var(--pow);text-align:center;margin-top:10px}
+  .phone .pdesc{font-size:.72rem;opacity:.78;text-align:center;margin-top:3px;line-height:1.4}
+  .wb{border-radius:5px;background:rgba(255,243,226,.09);border:1.5px dashed rgba(255,243,226,.22);font-family:'Space Mono',monospace;font-size:.46rem;color:var(--cream);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;line-height:1.25}
+  .wb.bar{height:13px;flex:none}
+  .wb.tall{flex:none;height:30px}
+  .wb.grow{flex:1}
+  .wb.hero{flex:2;background:rgba(255,203,31,.13);border-color:rgba(255,203,31,.4);color:var(--pow)}
+  .wb.cta{flex:none;height:28px;background:var(--slap);border:none;color:var(--cream);font-family:'Bungee',sans-serif;font-size:.5rem}
+  .wb.nav{flex:none;height:19px;background:rgba(0,0,0,.4);border-style:solid;border-color:rgba(255,243,226,.18)}
+  .wb.acc{background:rgba(255,59,48,.18);border-color:rgba(255,59,48,.45);color:#ffb3ad}
+  .wb.mint{background:rgba(124,255,155,.14);border-color:rgba(124,255,155,.4);color:var(--mint)}
+  .wb.win{background:var(--pow);border:none;color:var(--line);font-family:'Bungee',sans-serif;font-size:.6rem;flex:none;height:24px}
+  .rowwb{display:flex;gap:5px;flex:none}
+  .rowwb.grow{flex:1}
+  .screen-list{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+  .screen-list .sl{font-size:.86rem;padding:8px 0;border-bottom:1px solid rgba(255,243,226,.1)}
+  .screen-list .sl b{font-family:'Bungee',sans-serif;font-size:.72rem;text-transform:uppercase;color:var(--pow);display:block;margin-bottom:2px}
+
+  /* UI STYLE SYSTEM */
+  .uih{font-family:'Bungee',sans-serif;font-size:.95rem;text-transform:uppercase;color:var(--cream);margin-top:34px;margin-bottom:2px}
+  .uisub{font-size:.84rem;opacity:.8;margin-bottom:8px}
+  .ui-demo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:22px;background:var(--ink);border:3px solid var(--line);border-radius:12px}
+  .btn{font-family:'Bungee',sans-serif;text-transform:uppercase;border:3px solid var(--line);border-radius:12px;padding:12px 20px;font-size:.78rem;line-height:1}
+  .btn-primary{background:var(--slap);color:var(--cream);box-shadow:0 5px 0 var(--line)}
+  .btn-secondary{background:var(--pow);color:var(--line);box-shadow:0 5px 0 var(--line)}
+  .btn-ghost{background:transparent;color:var(--cream);box-shadow:0 5px 0 var(--line)}
+  .btn-pressed{background:var(--slap);color:var(--cream);box-shadow:0 1px 0 var(--line);transform:translateY(4px)}
+  .btn-disabled{background:#4a3540;color:#8e7a84;box-shadow:0 5px 0 var(--line)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-family:'Space Mono',monospace;font-weight:700;font-size:.8rem;background:var(--maroon);border:2px solid var(--line);border-radius:30px;padding:6px 13px}
+  .type-scale{margin-top:14px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .ts{padding:14px 18px;border-bottom:2px solid var(--line);background:var(--ink);display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .ts:last-child{border-bottom:none}
+  .ts .lbl{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--blush);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+  .demo-hbar{width:100%;max-width:220px;height:22px;background:var(--ink);border:3px solid var(--line);border-radius:30px;overflow:hidden}
+  .demo-hbar > span{display:block;height:100%;width:72%;background:linear-gradient(90deg,#7CFF9B,#5fe07f)}
+  .demo-tbar{width:100%;max-width:260px;height:30px;background:var(--ink);border:3px solid var(--line);border-radius:8px;overflow:hidden;position:relative;display:flex}
+  .demo-tbar .z{height:100%}
+  .demo-tbar .miss{flex:1;background:rgba(255,255,255,.04)}
+  .demo-tbar .gd{flex:1;background:rgba(124,255,155,.22)}
+  .demo-tbar .pf{width:18%;background:var(--pow)}
+  .demo-tbar .needle{position:absolute;top:-3px;bottom:-3px;left:64%;width:3px;background:var(--cream)}
+  .demo-rage{width:100%;max-width:220px;height:16px;background:var(--ink);border:3px solid var(--line);border-radius:30px;overflow:hidden}
+  .demo-rage > span{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--slap),var(--pow))}
+
+  /* ANIMATION */
+  .anim-tl{display:flex;flex-wrap:wrap;margin-top:30px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .ats{flex:1;min-width:118px;padding:16px 10px;text-align:center;border-right:2px solid var(--line);background:var(--maroon)}
+  .ats:last-child{border-right:none}
+  .ats .ms{font-family:'Space Mono',monospace;color:var(--pow);font-size:.64rem;display:block;margin-bottom:5px}
+  .ats b{font-family:'Bungee',sans-serif;font-size:.68rem;text-transform:uppercase;display:block;margin-bottom:5px;color:var(--cream)}
+  .ats p{font-size:.74rem;opacity:.85}
+  .ats.hit{background:var(--slap)}.ats.hit b,.ats.hit .ms{color:var(--cream)}
+
+  /* LIVEOPS */
+  .season-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:30px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .week{padding:16px 13px;border-right:2px solid var(--line);background:var(--ink)}
+  .week:last-child{border-right:none}
+  .week .wk{font-family:'Bungee',sans-serif;font-size:.66rem;color:var(--slap);text-transform:uppercase}
+  .week p{font-size:.76rem;opacity:.88;margin-top:6px}
+  .bot-box{margin-top:34px;border:3px solid var(--pow);border-radius:14px;padding:22px;background:var(--ink);box-shadow:7px 7px 0 var(--line)}
+  .bot-box h3{font-family:'Bungee',sans-serif;font-size:1.05rem;text-transform:uppercase;color:var(--pow);margin-bottom:6px}
+  .bot-box .botlead{font-size:.92rem;opacity:.92;margin-bottom:16px}
+  .botpoints{list-style:none;margin-bottom:18px}
+  .botpoints li{font-size:.88rem;padding:7px 0 7px 26px;position:relative;border-bottom:1px solid rgba(255,243,226,.12)}
+  .botpoints li::before{content:"\1F916";position:absolute;left:0;font-size:.82rem}
+  .metric-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .metric{font-family:'Space Mono',monospace;font-size:.74rem;background:var(--ink);border:2px solid var(--line);border-radius:8px;padding:9px 13px}
+  .metric b{color:var(--pow)}
+
+  /* FEATURE MAP */
+  .featuremap{background:var(--ink)}
+  .fgroup{margin-top:32px}
+  .fghead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px;border-bottom:3px solid var(--line);padding-bottom:8px}
+  .fghead h3{font-family:'Bungee',sans-serif;font-size:1.05rem;text-transform:uppercase;color:var(--pow)}
+  .fghead .goal{font-size:.82rem;opacity:.78}
+  .featgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px}
+  .feat{font-size:.85rem;padding:7px 0;border-bottom:1px solid rgba(255,243,226,.1)}
+  .feat b{font-family:'Space Mono',monospace;font-size:.74rem;color:var(--cream);display:block;letter-spacing:.02em;margin-bottom:1px}
+  .feat span{opacity:.78}
+  .feat.core b{color:var(--mint)}
+  .feat.cash b{color:var(--pow)}
+
+  /* ECONOMY FLOW */
+  .ecoflow{background:var(--maroon)}
+  .layers{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+  .layer{border:3px solid var(--line);border-radius:12px;padding:16px 18px}
+  .layer .lnum{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--blush);letter-spacing:.1em;text-transform:uppercase}
+  .layer h4{font-family:'Bungee',sans-serif;font-size:.92rem;text-transform:uppercase;margin:3px 0 5px}
+  .layer p{font-size:.86rem;opacity:.9}
+  .layer.l1{background:rgba(124,255,155,.10);border-color:rgba(124,255,155,.4)}
+  .layer.l1 h4{color:var(--mint)}
+  .layer.l2{background:rgba(255,203,31,.10);border-color:rgba(255,203,31,.4)}
+  .layer.l2 h4{color:var(--pow)}
+  .layer.l3{background:rgba(255,59,48,.10);border-color:rgba(255,59,48,.4)}
+  .layer.l3 h4{color:var(--slap)}
+  td.src{color:var(--mint);font-size:.82rem}
+  td.snk{color:var(--slap);font-size:.82rem}
+
+  /* EVENTS */
+  .events{background:var(--ink)}
+  .evt{border:3px solid var(--line);border-radius:14px;padding:22px;background:var(--maroon);box-shadow:6px 6px 0 var(--line);margin-top:18px}
+  .evt .etype{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--blush)}
+  .evt h3{font-family:'Bungee',sans-serif;font-size:1.15rem;text-transform:uppercase;color:var(--pow);margin:4px 0 8px}
+  .evt .ebody{font-size:.9rem;opacity:.92;margin-bottom:12px}
+  .evt .erow{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:.85rem}
+  .evt .erow b{font-family:'Space Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--pow);white-space:nowrap;padding-top:2px}
+  .evt-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .evt-examples span{font-family:'Space Mono',monospace;font-size:.68rem;background:var(--ink);border:2px solid var(--line);border-radius:8px;padding:6px 10px}
+
+  /* LAYOUTS */
+  .layouts{background:var(--maroon)}
+
+  /* POWER SYSTEMS */
+  .power{background:var(--ink)}
+  .formula-box{margin-top:24px;border:3px solid var(--pow);border-radius:12px;padding:18px 20px;background:var(--maroon)}
+  .formula-box .ftitle{font-family:'Bungee',sans-serif;font-size:.78rem;text-transform:uppercase;color:var(--pow);margin-bottom:10px}
+  .formula-box code{font-family:'Space Mono',monospace;color:var(--cream);font-size:.82rem;line-height:1.9;display:block;white-space:pre-wrap}
+  .formula-box code .hl{color:var(--mint)}
+  .formula-box code .hl2{color:var(--blush)}
+  .affix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:18px}
+  .affix{border:2px solid var(--line);border-radius:9px;padding:12px;background:var(--maroon);font-size:.82rem}
+  .affix b{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--pow);display:block;margin-bottom:3px}
+  .rar{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .rar.c{background:#b9c4cc}.rar.m{background:#5b8cff}.rar.r{background:#ffcb1f}.rar.e{background:#c45bff}.rar.l{background:#ff7a3b}
+  .skillfloor{margin-top:30px;border:3px dashed var(--mint);border-radius:12px;padding:18px 20px;background:rgba(124,255,155,.06)}
+  .skillfloor b{font-family:'Bungee',sans-serif;font-size:.82rem;color:var(--mint);text-transform:uppercase}
+
+  /* CLAN */
+  .clan{background:var(--maroon)}
+  .war-cycle{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:26px;border:3px solid var(--line);border-radius:12px;overflow:hidden}
+  .wc{padding:16px 14px;border-right:2px solid var(--line);background:var(--ink)}
+  .wc:last-child{border-right:none}
+  .wc .wcd{font-family:'Bungee',sans-serif;font-size:.64rem;color:var(--slap);text-transform:uppercase}
+  .wc p{font-size:.78rem;opacity:.88;margin-top:6px}
+
+  /* LIVEOPS CALENDAR */
+  .calendar{background:var(--ink)}
+  .modes{background:var(--maroon)}
+  .lootbox{background:var(--ink)}
+  .prestige{background:var(--maroon)}
+  .cal-layers{margin-top:28px;border:3px solid var(--line);border-radius:12px;padding:14px;background:var(--maroon)}
+  .cal-row{display:grid;grid-template-columns:74px 1fr;gap:10px;align-items:center;margin-bottom:8px}
+  .cal-lbl{font-family:'Bungee',sans-serif;font-size:.55rem;text-transform:uppercase;color:var(--pow);line-height:1.15}
+  .cal-track{display:flex;gap:4px;height:36px}
+  .cal-block{border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Space Mono',monospace;font-size:.48rem;color:var(--cream);padding:2px;line-height:1.1;overflow:hidden}
+  .cal-block.season{flex:1;background:rgba(255,59,48,.22)}
+  .cal-block.month{flex:1;background:rgba(255,203,31,.20)}
+  .cal-block.week{background:rgba(124,255,155,.18)}
+  .cal-block.rush{background:rgba(255,122,156,.20)}
+  .cal-axis{display:grid;grid-template-columns:74px 1fr;gap:10px;margin-top:2px}
+  .cal-axis .ax{display:flex;font-family:'Space Mono',monospace;font-size:.54rem;opacity:.55}
+  .cal-axis .ax span{flex:1;text-align:center}
+
+  /* HEROES / SETS / TROPHIES */
+  .heroes{background:var(--ink)}
+  .sets{background:var(--maroon)}
+  .trophies{background:var(--ink)}
+  .hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:26px}
+  .hero-card{border:3px solid var(--line);border-radius:14px;padding:18px;background:var(--maroon);box-shadow:5px 5px 0 var(--line)}
+  .hero-card .hh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .hero-card h3{font-family:'Bungee',sans-serif;font-size:1rem;text-transform:uppercase;color:var(--pow)}
+  .hero-card .htag{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mint);border:2px solid var(--line);border-radius:20px;padding:2px 8px;background:var(--ink)}
+  .hero-card .joke{font-size:.82rem;opacity:.85;font-style:italic;margin:6px 0 10px}
+  .hero-card .hrow{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:.83rem}
+  .hero-card .hrow b{font-family:'Space Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.04em;color:var(--pow);white-space:nowrap;padding-top:2px}
+  .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:26px}
+  .set-block{border:3px solid var(--line);border-radius:14px;padding:18px;background:var(--ink);box-shadow:5px 5px 0 var(--line)}
+  .set-block .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .set-block h3{font-family:'Bungee',sans-serif;font-size:.95rem;text-transform:uppercase;color:var(--pow)}
+  .set-block .stag{font-size:.74rem;opacity:.78}
+  .item-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin:6px 0 10px}
+  .item-grid .it{font-size:.78rem;padding:4px 0;border-bottom:1px solid rgba(255,243,226,.1)}
+  .item-grid .it b{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--blush);letter-spacing:.03em;display:block}
+  .set-bonus{border-left:4px solid var(--pow);padding:8px 12px;background:var(--maroon);border-radius:0 8px 8px 0;font-size:.82rem;line-height:1.7}
+  .set-bonus b{color:var(--pow);font-family:'Space Mono',monospace;font-size:.62rem}
+
+  @media(max-width:760px){
+    .tri-layout,.render-note,.twocol,.ddgrid,.econ-two,.moves .note-cols,.sf-spec,.screen-list,.featgrid,.item-grid{grid-template-columns:1fr}
+    .step:not(:last-child){border-right:3px solid var(--line)}
+    .step .arrow{display:none}
+    .tl{grid-template-columns:90px 1fr;gap:12px}
+    .crow{grid-template-columns:44px 1fr;gap:12px}
+    .sf-checklist ul{columns:1}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.burst{animation:none}.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navinner">
+    <span class="navlogo">SLAPSTICK</span>
+    <a href="#concept">Concept</a>
+    <a href="#pillars">Pillars</a>
+    <a href="#combat">Combat</a>
+    <a href="#moves">Moves</a>
+    <a href="#triangle">Triangle</a>
+    <a href="#meta">Money</a>
+    <a href="#economy">Economy</a>
+    <a href="#art">Art</a>
+    <a href="#styleframe">Frame</a>
+    <a href="#expressions">Faces</a>
+    <a href="#screens">Screens</a>
+    <a href="#ui">UI</a>
+    <a href="#motion">Motion</a>
+    <a href="#liveops">LiveOps</a>
+    <a href="#features">Features</a>
+    <a href="#flow">Flow</a>
+    <a href="#events">Events</a>
+    <a href="#layouts">Layouts</a>
+    <a href="#power">Power</a>
+    <a href="#clan">Clan</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#modes">Modes</a>
+    <a href="#lootbox">Lootbox</a>
+    <a href="#prestige">Prestige</a>
+    <a href="#heroes">Heroes</a>
+    <a href="#sets">Sets</a>
+    <a href="#trophies">Trophies</a>
+    <a href="#kpi">Targets</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="halftone"></div>
+  <div class="kicker">// Design Bible · Working Title</div>
+  <div class="htitle">
+    <svg class="burst" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 2 L58 28 L84 16 L70 40 L98 50 L70 60 L84 84 L58 72 L50 98 L42 72 L16 84 L30 60 L2 50 L30 40 L16 16 L42 28 Z" fill="#ffcb1f" stroke="#16060b" stroke-width="3"/>
+      <text x="50" y="58" text-anchor="middle" font-family="Bungee" font-size="20" fill="#16060b">KO!</text>
+    </svg>
+    <div class="main">SLAP<span class="pow">stick</span></div>
+  </div>
+  <p class="hsub">Đấu tát PvP turn-based — đã tay, lầy lội, và sâu hơn vẻ ngoài rất nhiều.</p>
+  <div class="hchips">
+    <span class="chip">PvP DUEL</span><span class="chip">MOBILE</span><span class="chip">TURN-BASED</span><span class="chip">F2P + IAP</span>
+  </div>
+  <div class="scroll-hint">↓ cuộn xuống</div>
+</header>
+<div class="divider"></div>
+
+<!-- CONCEPT -->
+<section class="concept" id="concept">
+  <div class="wrap reveal">
+    <span class="num">01 — HIGH CONCEPT</span>
+    <span class="eyebrow">The one-liner</span>
+    <h2>Vỏ <span class="accent">skill game</span>,<br>lõi <span class="accent">hard RPG</span>.</h2>
+    <p class="lead">Ai cũng thắng được vài trận nhờ phản xạ — đó là cái câu người ta vào. Nhưng để leo top thì phải cày chỉ số, săn trang bị và nạp. Skill là <em>onboarding</em>; RPG là <em>retention &amp; monetization</em>.</p>
+    <div class="formula">
+      <span class="ref">Slap Kings<small>cách vào game</small></span>
+      <span class="plus">+</span>
+      <span class="ref">Mortal Kombat<small>đòn kết liễu</small></span>
+      <span class="plus">+</span>
+      <span class="ref">Diablo<small>loot &amp; affix</small></span>
+      <span class="eq">=</span>
+      <span class="ref result">SLAPSTICK</span>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="pillars" id="pillars">
+  <div class="divider divider-top"></div>
+  <div class="wrap reveal">
+    <span class="num">02 — CORE PILLARS</span>
+    <span class="eyebrow">4 trụ cột</span>
+    <h2>Game đứng trên bốn cái <span class="accent">chân</span> này.</h2>
+    <div class="pgrid">
+      <div class="pillar"><span class="pn">01</span><h3>Đã tay &amp; hài</h3><p>Mỗi cú tát phải sướng và buồn cười: slow-mo, camera giật, rung, mặt méo cartoon, KO bay xoay 360°. Cỗ máy viral — mỗi frame là một clip gửi nhau.</p></div>
+      <div class="pillar"><span class="pn">02</span><h3>Dễ vào, khó tột</h3><p>Combat một chạm: canh timing. 15 trận đầu thắng hoàn toàn nhờ tay. Nhưng skill ceiling là thật — feint, đọc nhịp đòn, perfect-timing luôn cứu kèo.</p></div>
+      <div class="pillar"><span class="pn">03</span><h3>RPG ẩn</h3><p>Equipment lootbox, set bonus, sưu tập &amp; lên sao hero. Cày và nạp đều có ý nghĩa. Mở dần từng tầng để không làm choáng người mới.</p></div>
+      <div class="pillar"><span class="pn">04</span><h3>Flex &amp; sỉ nhục</h3><p>Fatality, emote ăn mừng, skin lầy. Thắng để được khoe và "nhục" đối thủ. Động cơ xã hội kéo người chơi quay lại.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMBAT -->
+<section class="combat" id="combat">
+  <div class="wrap reveal">
+    <span class="num">03 — COMBAT MODEL</span>
+    <span class="eyebrow">Record &amp; resolve · chỉ timing · mặc định tát má</span>
+    <h2>Ghi lại hai phase, rồi <span class="accent">diễn</span>.</h2>
+    <p class="lead">Không real-time, không lo lag. Attacker đánh và được ghi lại; defender xem replay và canh né; hệ thống tổng hợp hai kết quả rồi diễn hoạt cảnh.</p>
+    <div class="flow">
+      <div class="step"><span class="sn">PHASE A</span><h4>Attacker</h4><p>Chọn loại đòn + canh power bar: Perfect / Good / Miss. Có thể feint.</p><span class="arrow">→</span></div>
+      <div class="step"><span class="sn">PHASE B</span><h4>Defender</h4><p>Xem replay telegraph, canh đúng nhịp để né. Chỉ có đúng timing hoặc sai timing.</p><span class="arrow">→</span></div>
+      <div class="step"><span class="sn">RESOLVE</span><h4>Tổng hợp &amp; diễn</h4><p>Ghép kết quả tấn công × phòng thủ → ra hoạt cảnh tát/né/KO tương ứng.</p></div>
+    </div>
+    <table class="tbl">
+      <tr><th>Tấn công \ Né</th><th>Né đúng timing</th><th>Né sai / đứng yên</th></tr>
+      <tr><td class="rowlbl">Perfect (crit)</td><td class="good">Giảm mạnh, ăn ~25%</td><td class="bad">Full crit + choáng</td></tr>
+      <tr><td class="rowlbl">Good (thường)</td><td class="good">Né sạch, 0 dame</td><td class="bad">Full dame thường</td></tr>
+      <tr><td class="rowlbl">Miss (hụt lực)</td><td>Né hụt, nhưng attacker mất đà → bị phản đòn</td><td>0 dame</td></tr>
+    </table>
+    <div class="feint"><b>FEINT = linh hồn mind game.</b> Attacker giả nhịp đòn để dụ defender né sai. Tốn stamina, dame thấp hơn, lạm dụng thì bị bắt bài — vòng đoán bất tận.</div>
+  </div>
+</section>
+
+<!-- MOVES (combat spec) -->
+<section class="moves" id="moves">
+  <div class="wrap reveal">
+    <span class="num">04 — COMBAT SPEC</span>
+    <span class="eyebrow">Số liệu để tune · tất cả là placeholder khởi điểm</span>
+    <h2>Bảng <span class="accent">đòn đánh</span>.</h2>
+    <p class="lead">Chiều sâu nằm ở việc các đòn có <em>nhịp khác nhau rõ rệt</em>: telegraph nhanh/chậm và thời điểm đòn tới sớm/muộn buộc defender phải đọc loại đòn mới canh né đúng.</p>
+
+    <div class="battle-stats">
+      <div class="bstat"><span class="v">100</span><span class="k">HP mỗi đấu thủ</span></div>
+      <div class="bstat"><span class="v">6–10</span><span class="k">Lượt / trận điển hình</span></div>
+      <div class="bstat"><span class="v">3</span><span class="k">Lần né (stamina) khởi điểm</span></div>
+      <div class="bstat"><span class="v">+1</span><span class="k">Hồi stamina mỗi 2 lượt</span></div>
+      <div class="bstat"><span class="v">5 hit</span><span class="k">Đầy thanh Rage → Special</span></div>
+    </div>
+
+    <div class="movescroll">
+      <table class="move">
+        <tr>
+          <th>Đòn</th><th>Telegraph</th><th>Đòn tới</th><th>Cửa sổ né</th><th>Base dame</th><th>Crit %</th><th>Stamina</th><th>Vai trò</th>
+        </tr>
+        <tr>
+          <td class="jabc">Jab</td><td>0.20s (chớp)</td><td>Sớm</td><td>0.30s</td><td>8</td><td>5%</td><td>Thấp</td><td>Thăm dò, an toàn, spam được</td>
+        </tr>
+        <tr>
+          <td class="hookc">Hook</td><td>0.45s</td><td>Giữa</td><td>0.42s</td><td>15</td><td>15%</td><td>TB</td><td>Cân bằng, đòn chủ lực</td>
+        </tr>
+        <tr>
+          <td class="hayc">Haymaker</td><td>1.00s (vung lớn)</td><td>Muộn</td><td>0.55s</td><td>28</td><td>35%</td><td>Cao</td><td>Sát thương khủng, dễ né nếu đọc kịp</td>
+        </tr>
+        <tr>
+          <td class="feic">Feint</td><td>Giả (mượn)</td><td>Lệch nhịp</td><td>—</td><td>0–4</td><td>—</td><td>TB</td><td>Dụ né sai; lạm dụng bị bắt bài</td>
+        </tr>
+        <tr>
+          <td class="spec">Special</td><td>Theo nhân vật</td><td>Đặc biệt</td><td>Hẹp</td><td>40+</td><td>—</td><td>Full Rage</td><td>Skill đặc trưng hero, chắc chắn trúng → phá giằng co (Ch.25). Starter chưa mở</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="note-cols">
+      <div class="nc">
+        <h4>Phòng thủ (defender)</h4>
+        <p><b>Né (dodge):</b> tốn 1 stamina. Đúng cửa sổ → tránh/giảm dame theo ma trận. Sai → ăn full.</p>
+        <p><b>Hết stamina:</b> buộc đứng chịu đòn → tạo quyết định "để dành né cho cú haymaker hay xài bừa".</p>
+        <p><b>(Mở rộng) Gồng/parry:</b> tùy chọn nâng cao cho meta sau — chặn crit thành dame thường. Cân nhắc thêm khi cần thêm depth.</p>
+      </div>
+      <div class="nc">
+        <h4>Stat cắm vào timing (không bán dame thô)</h4>
+        <p><b>Reflex:</b> mỗi cấp +0.02s cửa sổ né. Người nạp né dễ hơn — nhưng vẫn phải bấm đúng nhịp, skill còn chỗ.</p>
+        <p><b>Stamina:</b> +1 lần né mỗi trận.</p>
+        <p><b>Equipment effect:</b> lifesteal khi perfect, chain-slap, bleed, thorns, execute &lt;20% HP… móc vào cơ chế, không cộng phẳng sát thương.</p>
+      </div>
+    </div>
+    <div class="feint" style="margin-top:24px"><b>Chống kéo dài trận (anti-stalemate).</b> Nếu hai bên cứ né/hụt hoài, trận sẽ lê thê. Ba van xả: (1) đánh hụt bị phạt tempo, (2) hết stamina buộc đứng chịu đòn, và (3) <strong>Special</strong> (skill đặc trưng hero) — đòn <em>chắc chắn gây dmg</em> sạc bằng rage (Ch.25) phá thế giằng co, đẩy trận về kết thúc.</div>
+  </div>
+</section>
+
+<!-- TRIANGLE -->
+<section class="triangle-sec" id="triangle">
+  <div class="wrap reveal">
+    <span class="num">05 — THE BALANCE TRIANGLE</span>
+    <span class="eyebrow">Khung kiểm soát cả game</span>
+    <h2>Mỗi trận = <span class="accent">100%</span> chia cho ba góc.</h2>
+    <p class="lead">Mọi feature thêm vào chỉ là đang đổ trọng số vào một góc. Kiểm soát tam giác = kiểm soát độ casual và thời điểm "lộ bài".</p>
+    <div class="tri-layout">
+      <div>
+        <svg class="tri-svg" viewBox="0 0 300 270" aria-label="Tam giác Skill Stats Luck">
+          <polygon points="150,20 280,250 20,250" fill="#3a0c1c" opacity=".5"/>
+          <polygon points="150,20 280,250 20,250" fill="none" stroke="#16060b" stroke-width="3"/>
+          <circle cx="150" cy="20" r="6" fill="#ff7a9c" stroke="#16060b" stroke-width="2"/>
+          <circle cx="280" cy="250" r="6" fill="#ffcb1f" stroke="#16060b" stroke-width="2"/>
+          <circle cx="20" cy="250" r="6" fill="#7CFF9B" stroke="#16060b" stroke-width="2"/>
+          <text x="150" y="8" text-anchor="middle" font-family="Bungee" font-size="14" fill="#ff7a9c">SKILL</text>
+          <text x="292" y="268" text-anchor="end" font-family="Bungee" font-size="14" fill="#ffcb1f">STATS</text>
+          <text x="8" y="268" text-anchor="start" font-family="Bungee" font-size="14" fill="#7CFF9B">LUCK</text>
+          <circle cx="150" cy="80" r="5" fill="#fff3e2"/><circle cx="165" cy="140" r="5" fill="#fff3e2"/><circle cx="172" cy="185" r="5" fill="#fff3e2"/>
+          <path d="M150 80 L165 140 L172 185" stroke="#fff3e2" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+        </svg>
+      </div>
+      <div>
+        <table class="phase">
+          <tr><th>Giai đoạn</th><th class="skl">Skill</th><th class="stt">Stats</th><th class="lck">Luck</th></tr>
+          <tr><td>Onboarding<br><span class="mono" style="font-size:.7rem;opacity:.7">trận 1–15</span></td><td class="skl">75</td><td class="stt">5</td><td class="lck">20</td></tr>
+          <tr><td>Mid<br><span class="mono" style="font-size:.7rem;opacity:.7">mở equipment</span></td><td class="skl">50</td><td class="stt">30</td><td class="lck">20</td></tr>
+          <tr><td>Late<br><span class="mono" style="font-size:.7rem;opacity:.7">equipment/hero/trophy</span></td><td class="skl">35</td><td class="stt">40</td><td class="lck">25</td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="tri-note"><strong>Chống lộ bài:</strong> luck dồn về khoảnh khắc <em>cứu nguy</em> &amp; <em>kết liễu</em> (aha moment), không quyết định mở màn — biến nghi ngờ "tao thua vì nó nạp" thành "xui thôi". <strong>Sàn skill không mua được</strong> (perfect-timing luôn bỏ qua một phần defense) giữ cho vỏ skill không bao giờ rơi. Mỗi lần mở meta mới chỉ thêm <em>đúng một</em> trục quyết định.</p>
+  </div>
+</section>
+
+<!-- META -->
+<section class="meta" id="meta">
+  <div class="wrap reveal">
+    <span class="num">06 — META &amp; MONETIZATION</span>
+    <span class="eyebrow">Xếp theo độ "lành"</span>
+    <h2>Bán <span class="accent">lợi thế</span>, không bán chiến thắng.</h2>
+    <div class="mgrid">
+      <div class="mcard"><span class="tier safe">Lành · ổn định</span><h4>Battle Pass</h4><p>Theo mùa, thưởng skin &amp; fatality độc quyền. Động cơ login mỗi ngày, doanh thu đều.</p></div>
+      <div class="mcard"><span class="tier cash">Gacha core</span><h4>Lootbox + Box Shop</h4><p>Box kiếm bằng <em>chơi</em>, mở theo timer hoặc skip bằng gem; limited shop bán box. Gem không quay trực tiếp (Ch.23).</p></div>
+      <div class="mcard"><span class="tier care">Kiếm nhanh · cần kìm</span><h4>Equipment + affix</h4><p>Loot random kiểu Diablo, rarity tiers, set bonus. Cày sâu — nhưng dễ phá balance nhất.</p></div>
+      <div class="mcard"><span class="tier safe">Viral · cực sạch</span><h4>Fatality cosmetic</h4><p>Bán <em>animation</em> kết liễu kiểu Mortal Kombat. Không phá balance, là thứ flex mạnh nhất.</p></div>
+      <div class="mcard"><span class="tier safe">Lành · giữ chân</span><h4>Skin &amp; găng lầy</h4><p>Găng cá hồi, bao tay rửa chén, bà già/gymbro. Giữ F2P ở lại làm "mồi" cho người nạp.</p></div>
+      <div class="mcard"><span class="tier cash">Cấu trúc nền</span><h4>League theo power</h4><p>Chia hạng theo điểm sức mạnh: người nạp đấu người nạp, F2P hạng dưới không bị nghiền.</p></div>
+    </div>
+    <div class="guard"><b>NGUYÊN TẮC VÀNG.</b> Mọi nâng cấp móc vào cơ chế timing (mở rộng cửa sổ né, lifesteal khi perfect…) thay vì +dame thô. Người chơi mua <em>phản xạ dễ hơn</em>, không phải <em>sát thương tuyệt đối</em> — nhờ đó vỏ skill sống, game sống lâu.</div>
+  </div>
+</section>
+
+<!-- ECONOMY -->
+<section class="economy" id="economy">
+  <div class="wrap reveal">
+    <span class="num">07 — ECONOMY &amp; PROGRESSION</span>
+    <span class="eyebrow">Số liệu khởi điểm · tune sau qua liveops</span>
+    <h2>Vòng tiền &amp; <span class="accent">đường cong cày</span>.</h2>
+    <p class="lead">Với game hard-RPG-chỉ-số, đây là thứ quyết định sống chết hơn cả gameplay: tốc độ tam giác dịch về phía Stats chính là tốc độ economy cho phép cày &amp; nạp.</p>
+
+    <h3 style="font-family:'Bungee',sans-serif;font-size:1rem;text-transform:uppercase;color:var(--cream);margin-top:34px">Tiền tệ</h3>
+    <div class="cur-grid">
+      <div class="cur"><div class="ico">🪙</div><h4>Coin</h4><span class="typ">Soft · cày được</span><p>Từ mỗi trận. Nâng cấp găng, level nhân vật. Dư dả ở early, khan ở late.</p></div>
+      <div class="cur"><div class="ico">💎</div><h4>Gem</h4><span class="typ">Hard · premium</span><p>Mua bằng tiền thật (thưởng nhỏ free). Skip timer mở box, mua box ở limited shop, mua nhanh.</p></div>
+      <div class="cur"><div class="ico">🏆</div><h4>Trophy</h4><span class="typ">Rank · không mua</span><p>Lên/xuống theo thắng-thua. Mở league &amp; phần thưởng mùa. Không bán được.</p></div>
+      <div class="cur"><div class="ico">🧩</div><h4>Shard</h4><span class="typ">Mảnh nhân vật</span><p>Unlock &amp; lên sao nhân vật. Rơi từ box, shop, sự kiện.</p></div>
+      <div class="cur"><div class="ico">✨</div><h4>Dust</h4><span class="typ">Craft affix</span><p>Tái chế trang bị thừa → craft/reroll affix. Tầng cày sâu cho hardcore.</p></div>
+    </div>
+
+    <div class="econ-two">
+      <div>
+        <h3>Coin / Trophy mỗi trận</h3>
+        <table class="eco">
+          <tr><th>Kết quả</th><th>Coin</th><th>Trophy</th></tr>
+          <tr><td>Thắng</td><td class="pos">+50</td><td class="pos">+30</td></tr>
+          <tr><td>Thua</td><td class="amt">+15</td><td class="neg">−25</td></tr>
+          <tr><td>Thắng đầu ngày</td><td class="pos">+200</td><td class="amt">—</td></tr>
+          <tr><td>Xem ad ×2 (1 lần/ngày)</td><td class="pos">+50</td><td class="amt">—</td></tr>
+          <tr><td>Kết liễu bằng Fatality</td><td class="pos">+10</td><td class="amt">—</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Lootbox — tỉ lệ &amp; đảm bảo</h3>
+        <table class="eco">
+          <tr><th>Hạng</th><th>Tỉ lệ/box</th><th>Đảm bảo</th></tr>
+          <tr><td>Thường</td><td class="amt">70%</td><td>mỗi box</td></tr>
+          <tr><td>Hiếm</td><td class="amt">25%</td><td>Gold box+</td></tr>
+          <tr><td>Sử thi</td><td class="amt">4.5%</td><td>Epic box+</td></tr>
+          <tr><td>Huyền thoại</td><td class="amt">0.5%</td><td>Legendary box</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="curve-wrap">
+      <h3>Đường cong nâng cấp găng (coin)</h3>
+      <table class="eco">
+        <tr><th>Cấp</th><th>Lv1→2</th><th>Lv2→3</th><th>Lv4→5</th><th>Lv6→7</th><th>Lv8→9</th><th>Lv9→10</th></tr>
+        <tr><td class="amt" style="background:var(--maroon)">Coin</td><td class="amt">100</td><td class="amt">180</td><td class="amt">560</td><td class="amt">1.7K</td><td class="amt">5.3K</td><td class="amt">9.5K</td></tr>
+      </table>
+      <p style="font-size:.82rem;opacity:.8;margin-top:8px" class="mono">Hệ số ~1.75×/cấp. Mỗi cấp tăng nhẹ Reflex/Stamina, KHÔNG tăng dame thô (giữ nguyên tắc vàng).</p>
+    </div>
+
+    <div class="timeline-wrap">
+      <h3>Trần F2P theo thời gian</h3>
+      <div class="timeline">
+        <div class="tl"><div class="when">Tuần 1–2</div><div class="what"><b>Bay bổng nhờ skill.</b> Lên cấp nhanh, coin dư, gần như không chạm trần. Tam giác ~75% skill. Người chơi tin mình giỏi → dính.</div></div>
+        <div class="tl"><div class="when">Tuần 3–4</div><div class="what"><b>Bắt đầu cày.</b> Equipment mở, cần coin nâng găng. Thấy cày có ý nghĩa, chưa bị tường. Tam giác chuyển dần sang Stats.</div></div>
+        <div class="tl"><div class="when">Tháng 2+</div><div class="what"><b>Soft wall.</b> Để theo kịp meta phải grind nhiều hoặc nạp. Đây là điểm chuyển đổi doanh thu — nhưng league giữ cho F2P vẫn có trận công bằng ở hạng của mình.</div></div>
+        <div class="tl"><div class="when">Endgame</div><div class="what"><b>Săn equipment &amp; lên sao.</b> Vòng cày dài hạn (Dust, set bonus, lootbox). Sàn skill ~10–15% vẫn để cao thủ F2P lật kèo whale.</div></div>
+      </div>
+    </div>
+
+    <div class="econ-guard"><b>Mồi sink/source.</b> Mọi currency phải có cả nguồn ra (kiếm) lẫn nguồn tiêu (sink). Coin dư mà không có chỗ tiêu → mất giá trị; tiêu nhanh hơn kiếm quá nhiều → bức bối. Kiểm tra cân bằng từng currency trước mỗi mùa.</div>
+  </div>
+</section>
+
+<!-- ART -->
+<section class="art-star" id="art">
+  <div class="divider divider-top"></div>
+  <div class="wrap reveal">
+    <span class="num">08 — ART DIRECTION</span>
+    <span class="eyebrow">Một câu để cả team bám vào</span>
+    <h2>North <span class="accent">Star</span>.</h2>
+    <div class="star-box">
+      <div class="big">“<em>Brawl Stars</em> × <em>Punch-Out!!</em>”</div>
+      <p>Độ đọc-được &amp; biểu cảm của cartoon mobile kiểu Supercell, cộng ngôn ngữ đối kháng của Punch-Out: <strong style="color:var(--pow)">khung hình bám nửa thân trên &amp; khuôn mặt</strong> — mặt là ngôi sao, mọi biểu cảm phải đọc rõ. Mọi quyết định art phục vụ ba thứ: <strong style="color:var(--pow)">nhận ra ngay trên màn hình nhỏ</strong>, <strong style="color:var(--pow)">buồn cười khi va chạm</strong>, và <strong style="color:var(--pow)">cutscene/fatality phóng tác hài hước để viral</strong>.</p>
+      <div class="vibe-row">
+        <span class="vibe">Cường điệu</span><span class="vibe">Viền đậm</span><span class="vibe">Màu bão hòa</span><span class="vibe">Nửa thân trên + mặt</span><span class="vibe">Telegraph rõ</span><span class="vibe">Cutscene viral</span><span class="vibe no">Realistic</span><span class="vibe no">Anime</span><span class="vibe no">Toàn thân xa</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="refs">
+  <div class="wrap reveal">
+    <span class="eyebrow">References · mỗi game lấy đúng một thứ</span>
+    <h2>Bộ <span class="accent">tham chiếu</span>.</h2>
+    <div class="refgrid">
+      <div class="ref primary"><span class="plat">Mobile · Supercell</span><h3>Brawl Stars</h3><span class="role">→ silhouette đọc-được + archetype</span><p>Chuẩn vàng readability màn hình nhỏ. Nhận ra ngay từ dáng, kể cả khi bé tí.</p></div>
+      <div class="ref primary"><span class="plat">Console · Nintendo</span><h3>Punch-Out!!</h3><span class="role">→ framing nửa thân trên + mặt + telegraph</span><p>Khung hình bám thân trên &amp; mặt, đối thủ cường điệu có cá tính, telegraph rõ để né. Khung mẫu cho combat tát.</p></div>
+      <div class="ref"><span class="plat">Mobile · Supercell</span><h3>Clash Royale</h3><span class="role">→ tỉ lệ chibi + UI sang</span><p>Đầu to thân nhỏ, biểu cảm rõ. UI cartoon mà vẫn cao cấp.</p></div>
+      <div class="ref"><span class="plat">PC/Console · Boneloaf</span><h3>Gang Beasts</h3><span class="role">→ ragdoll &amp; va chạm lầy</span><p>Cảm giác vật lý buồn cười khi bị tát bay. Linh hồn "đã tay".</p></div>
+      <div class="ref"><span class="plat">Mobile</span><h3>Fall / Stumble Guys</h3><span class="role">→ màu kẹo + nảy</span><p>Bảng màu bão hòa, squash-stretch nảy, tinh thần "thua cũng vui".</p></div>
+      <div class="ref"><span class="plat">PC/Console · The Behemoth</span><h3>Castle Crashers</h3><span class="role">→ gross-funny biến dạng</span><p>Viền đậm, mắt lồi, răng văng. Ref cho mặt méo khi ăn tát.</p></div>
+      <div class="ref"><span class="plat">PC/Console · Valve</span><h3>Team Fortress 2</h3><span class="role">→ caricature qua dáng</span><p>Mỗi nhân vật một dáng không thể lẫn. Phân biệt bằng tỉ lệ, không bằng màu áo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="chars">
+  <div class="wrap reveal">
+    <span class="eyebrow">Nguyên tắc dựng nhân vật</span>
+    <h2>Nhận ra trong <span class="accent">0.5 giây</span>.</h2>
+    <div class="clist">
+      <div class="crow"><div class="ci">A</div><div><h4>Silhouette trước tiên</h4><p>Tô đen toàn thân vẫn phải đoán được là ai. <b>Test bóng đen</b> cho mọi nhân vật trước khi vẽ chi tiết.</p></div></div>
+      <div class="crow"><div class="ci">B</div><div><h4>Tỉ lệ cường điệu</h4><p>Đầu to (~1/3 thân), tay/găng <b>phóng đại</b> vì đó là "vũ khí". Mỗi archetype một dáng riêng.</p></div></div>
+      <div class="crow"><div class="ci">C</div><div><h4>Một joke hình ảnh mỗi nhân vật</h4><p>Không nhồi. Mỗi character là <b>một câu joke</b> dẫn cả design lẫn animation.</p></div></div>
+      <div class="crow"><div class="ci">D</div><div><h4>Mặt là sân khấu chính</h4><p>Cần đủ bộ "ăn tát": phồng má, mắt xoáy ốc, răng lung lay. <b>Tiền art nên đổ vào đây.</b></p></div></div>
+      <div class="crow"><div class="ci">E</div><div><h4>Cosmetic không phá silhouette</h4><p>Flex bằng chi tiết &amp; màu, giữ bóng đen gốc nhận ra được.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="palette">
+  <div class="wrap reveal">
+    <span class="eyebrow">Palette &amp; render</span>
+    <h2>Màu &amp; <span class="accent">chất liệu</span>.</h2>
+    <div class="swatches">
+      <div class="sw" style="background:#ff3b30;color:#fff3e2"><span>SLAP RED</span><small>#FF3B30 · impact</small></div>
+      <div class="sw" style="background:#ffcb1f;color:#16060b"><span>POW YELLOW</span><small>#FFCB1F · crit</small></div>
+      <div class="sw" style="background:#ff7a9c;color:#16060b"><span>BLUSH</span><small>#FF7A9C · accent</small></div>
+      <div class="sw" style="background:#7CFF9B;color:#16060b"><span>MINT</span><small>#7CFF9B · né/heal</small></div>
+      <div class="sw" style="background:#3a0c1c;color:#fff3e2"><span>MAROON</span><small>#3A0C1C · nền</small></div>
+      <div class="sw" style="background:#fff3e2;color:#16060b"><span>CREAM</span><small>#FFF3E2 · chữ</small></div>
+    </div>
+    <div class="render-note">
+      <div class="rn"><b>Viền &amp; tô phẳng</b><p>Outline đen dày, cel-shading 1-2 tông. Đọc nhanh, render rẻ, animation mượt.</p></div>
+      <div class="rn"><b>Màu kể trạng thái</b><p>Đỏ = đau, Vàng = crit, Mint = né/heal. Đọc kết quả bằng màu trước cả số.</p></div>
+      <div class="rn"><b>Nền không giành spotlight</b><p>Arena trầm để nhân vật &amp; FX nảy lên.</p></div>
+      <div class="rn"><b>Halftone &amp; comic POW</b><p>Chấm halftone, tia bùng nổ, chữ "CHÁT/POW" văng ra — bản sắc thị giác chủ đạo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="juice">
+  <div class="wrap reveal">
+    <span class="eyebrow">Toàn bộ "cảm giác chơi" nằm ở đây</span>
+    <h2>Mỗi cú tát = <span class="accent">một màn diễn</span>.</h2>
+    <div class="jgrid">
+      <div class="jcard"><div class="ji">💥</div><h4>Impact frame</h4><p>Khựng hình + flash trắng lúc trúng. Cú đánh "ăn" hay không cảm ở đây.</p><div class="ms">~80–120ms freeze</div></div>
+      <div class="jcard"><div class="ji">🎬</div><h4>Slow-mo crit</h4><p>Chậm lại, zoom giật vào mặt, camera rung. Khoảnh khắc flex.</p><div class="ms">~0.3s slow + shake</div></div>
+      <div class="jcard"><div class="ji">🤸</div><h4>Ragdoll KO</h4><p>Xoay 360°, bay, ngã sấp, chim bay vòng đầu. Clip gửi nhau.</p><div class="ms">Gang Beasts ref</div></div>
+      <div class="jcard"><div class="ji">😵</div><h4>Biến dạng mặt</h4><p>Má phồng, mắt lồi, răng văng, nước bọt bay. Cường điệu theo lực.</p><div class="ms">Castle Crashers ref</div></div>
+      <div class="jcard"><div class="ji">📳</div><h4>Haptic + SFX</h4><p>Rung khớp lực đòn, tiếng "CHÁT" thật đã.</p><div class="ms">light/medium/heavy</div></div>
+      <div class="jcard"><div class="ji">🔢</div><h4>Số văng overshoot</h4><p>Damage bật to rồi co lại, bay lên. Crit to gấp đôi, vàng.</p><div class="ms">pop &amp; settle</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="uivfx">
+  <div class="wrap reveal">
+    <span class="eyebrow">HUD đấu trường + hiệu ứng</span>
+    <h2>Giao diện như <span class="accent">đấu đài</span>.</h2>
+    <div class="twocol">
+      <div>
+        <h3>UI / HUD</h3>
+        <ul>
+          <li>Health bar to, dày, 2 góc trên kiểu versus screen.</li>
+          <li>Timing bar là tâm điểm — đậm, vùng "perfect" nổi bật màu vàng.</li>
+          <li>Nút chunky, bo góc, có "độ dày" như nút vật lý.</li>
+          <li>Bungee cho tiêu đề/KO, mono cho số liệu.</li>
+          <li>Panel viền đậm + đổ bóng cứng, không bóng mờ.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>VFX / FX</h3>
+        <ul>
+          <li>Comic burst (POW/CHÁT/BAM) tạo hình, văng ở mỗi cú trúng.</li>
+          <li>Halftone &amp; speed-lines khi sạc lực.</li>
+          <li>Né: lóe mint + "WHIFF" khi tát hụt.</li>
+          <li>Fatality: dàn cảnh riêng, màn tối, logo độc quyền — cosmetic bán được.</li>
+          <li>FX phải đọc-được: không che mất nhân vật.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dodont">
+  <div class="wrap reveal">
+    <span class="eyebrow">La bàn cho artist</span>
+    <h2>Nên &amp; <span class="accent">tránh</span>.</h2>
+    <div class="ddgrid">
+      <div class="dd do"><h3>Nên</h3><ul>
+        <li>Ưu tiên silhouette &amp; biểu cảm trên hết.</li>
+        <li>Một joke hình ảnh rõ mỗi nhân vật.</li>
+        <li>Cường điệu mạnh tay — đây là game hài.</li>
+        <li>Dồn ngân sách vào animation cú đánh &amp; mặt.</li>
+        <li>Màu kể trạng thái (đỏ/vàng/mint).</li>
+        <li>Gross-funny dễ thương, không kinh dị.</li>
+      </ul></div>
+      <div class="dd dont"><h3>Tránh</h3><ul>
+        <li>Realistic / tả thực — phá tông, tốn art.</li>
+        <li>Anime/manga — lệch định hướng Âu Mỹ.</li>
+        <li>Máu me thật — giữ rating thấp, dễ lên store.</li>
+        <li>FX rối che mất nhân vật.</li>
+        <li>Nhồi chi tiết làm mất silhouette.</li>
+        <li>UI phẳng mỏng kiểu app năng suất.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- STYLE FRAME -->
+<section class="styleframe" id="styleframe">
+  <div class="wrap reveal">
+    <span class="num">09 — STYLE FRAME</span>
+    <span class="eyebrow">Một hình để chốt cả tông game</span>
+    <h2>Khung hình <span class="accent">định nghĩa</span>.</h2>
+    <p class="lead">Style frame là <em>một</em> khung hình tĩnh vẽ hoàn chỉnh ở chất lượng cuối: đúng màu, đúng ánh sáng, đúng FX, đúng mức cường điệu. Cả team nhìn vào để gật đầu "đây là game của chúng ta" — <strong style="color:var(--pow)">trước khi</strong> đổ tiền sản xuất hàng loạt. Khác với turnaround (xoay nhân vật) và expression sheet (ngay bên dưới).</p>
+
+    <div class="sf-frame">
+      <svg viewBox="0 0 400 225" aria-label="Style frame blocking: nhân vật neo tung haymaker crit">
+        <defs>
+          <radialGradient id="arena" cx="58%" cy="52%" r="72%">
+            <stop offset="0%" stop-color="#5a1226"/>
+            <stop offset="68%" stop-color="#3a0c1c"/>
+            <stop offset="100%" stop-color="#1b070f"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="225" fill="url(#arena)"/>
+        <!-- health bars -->
+        <rect x="18" y="16" width="150" height="13" rx="6.5" fill="#16060b" stroke="#fff3e2" stroke-width="2"/>
+        <rect x="20" y="18" width="118" height="9" rx="4.5" fill="#7CFF9B"/>
+        <rect x="232" y="16" width="150" height="13" rx="6.5" fill="#16060b" stroke="#fff3e2" stroke-width="2"/>
+        <rect x="234" y="18" width="46" height="9" rx="4.5" fill="#ff3b30"/>
+        <!-- speed lines into impact -->
+        <g stroke="#fff3e2" stroke-width="2" opacity=".3">
+          <line x1="382" y1="58" x2="278" y2="104"/>
+          <line x1="388" y1="150" x2="280" y2="120"/>
+          <line x1="300" y1="205" x2="262" y2="134"/>
+        </g>
+        <!-- CHAD (attacker, left) -->
+        <rect x="100" y="180" width="12" height="38" rx="4" fill="#E8A06A" stroke="#16060b" stroke-width="2"/>
+        <rect x="120" y="180" width="12" height="38" rx="4" fill="#E8A06A" stroke="#16060b" stroke-width="2"/>
+        <polygon points="72,96 162,96 132,186 102,186" fill="#FFF3E2" stroke="#16060b" stroke-width="3"/>
+        <polygon points="158,98 205,90 238,98 240,114 206,120 158,118" fill="#E8A06A" stroke="#16060b" stroke-width="3"/>
+        <circle cx="248" cy="107" r="19" fill="#E8A06A" stroke="#16060b" stroke-width="3"/>
+        <circle cx="115" cy="70" r="24" fill="#E8A06A" stroke="#16060b" stroke-width="3"/>
+        <polygon points="96,60 138,60 147,42 118,53" fill="#FFCB1F" stroke="#16060b" stroke-width="2.5"/>
+        <path d="M104 70 q4 -4 8 0" stroke="#16060b" stroke-width="2" fill="none"/>
+        <path d="M120 70 q4 -4 8 0" stroke="#16060b" stroke-width="2" fill="none"/>
+        <path d="M106 80 q9 7 18 0" stroke="#16060b" stroke-width="2.5" fill="none"/>
+        <!-- impact burst -->
+        <path d="M258 70 L267 96 L295 86 L274 110 L302 119 L272 125 L286 152 L260 133 L254 162 L246 133 L224 152 L234 123 L206 119 L232 110 L213 86 L249 96 Z" fill="#ffcb1f" stroke="#16060b" stroke-width="3"/>
+        <text x="256" y="119" text-anchor="middle" font-family="Bungee" font-size="15" fill="#ff3b30">CHÁT!</text>
+        <!-- defender (hit, right) -->
+        <polygon points="322,122 360,112 372,150 336,160" fill="#7CFF9B" stroke="#16060b" stroke-width="3"/>
+        <ellipse cx="346" cy="96" rx="26" ry="20" fill="#E8A06A" stroke="#16060b" stroke-width="3"/>
+        <g stroke="#16060b" stroke-width="2.5">
+          <line x1="334" y1="90" x2="342" y2="98"/><line x1="342" y1="90" x2="334" y2="98"/>
+          <line x1="350" y1="90" x2="358" y2="98"/><line x1="358" y1="90" x2="350" y2="98"/>
+        </g>
+        <ellipse cx="347" cy="108" rx="5" ry="3.5" fill="#16060b"/>
+        <circle cx="380" cy="84" r="3" fill="#fff3e2" stroke="#16060b" stroke-width="1"/>
+        <rect x="385" y="100" width="5" height="6" rx="1" fill="#fff3e2" stroke="#16060b" stroke-width="1"/>
+        <circle cx="372" cy="122" r="2.5" fill="#bfe6ff"/>
+        <!-- damage number -->
+        <text x="362" y="68" font-family="Bungee" font-size="19" fill="#ffcb1f" stroke="#16060b" stroke-width="1" transform="rotate(-8 362 68)">-28!</text>
+        <text x="10" y="218" font-family="Space Mono, monospace" font-size="8" fill="#fff3e2" opacity=".45">BLOCKING · NOT FINAL ART</text>
+      </svg>
+      <div class="sf-cap">▲ Composition blocking — KHÔNG phải final art. Chỉ định khung hình, vị trí nhân vật, điểm đặt FX &amp; ngôn ngữ camera.</div>
+    </div>
+
+    <div class="sf-spec">
+      <div class="sf-card">
+        <h3>Chad</h3>
+        <span class="nick">Nhân vật neo · Gymbro · working name</span>
+        <div class="sf-row"><b>Joke một câu</b>Yêu bắp tay mình hơn cả ghét đối thủ — tát xong là quay ra flex cơ bắp.</div>
+        <div class="sf-row"><b>Silhouette</b>Tam giác ngược cực đại: vai/ngực khổng lồ, chân tăm, bàn tay (vũ khí) phóng to gấp đôi. Tóc vuốt keo dựng.</div>
+        <div class="sf-row"><b>Tỉ lệ</b>Đầu ~1/4 thân — đủ to để biểu cảm; bàn tay &amp; cẳng tay quá khổ vì đó là tâm điểm của game tát.</div>
+        <div class="sf-row"><b>Chi tiết</b>Tank top trắng, đồng hồ to, gân tay nổi, da bóng mồ hôi, bình protein giắt hông.</div>
+        <div class="sf-row"><b>Pose idle</b>Hôn bắp tay hoặc chống nẹ flex, nhướn mày tự tin.</div>
+        <div class="sf-row"><b>Special move</b>“Bắp Tay Thần Thánh” — flex lóa mắt đối thủ rồi tát kép liên hoàn.</div>
+      </div>
+      <div class="sf-card">
+        <h3>Màu &amp; ánh sáng</h3>
+        <span class="nick">Nằm trong palette game</span>
+        <div class="sf-pal">
+          <div class="sf-chip" style="background:#E8A06A"><small>da rám</small></div>
+          <div class="sf-chip" style="background:#FFF3E2"><small>áo</small></div>
+          <div class="sf-chip" style="background:#FFCB1F"><small>tóc</small></div>
+          <div class="sf-chip" style="background:#FF3B30"><small>shorts</small></div>
+          <div class="sf-chip" style="background:#16060b"><small>outline</small></div>
+        </div>
+        <div class="sf-row"><b>Lighting</b>Rim light hồng/đỏ từ sau cho viền cháy, key light vàng ấm phía trước. Nền arena tối để nhân vật bật lên.</div>
+        <div class="sf-row"><b>Camera</b>Góc thấp (low-angle) nhìn lên cho oai, lệch 3/4 — ngôn ngữ máy của khoảnh khắc "ăn trọn cú tát".</div>
+        <div class="sf-row"><b>Mood</b>Hả hê, cường điệu, vui — không hề hung tợn hay đen tối.</div>
+      </div>
+    </div>
+
+    <div class="sf-checklist">
+      <h4>Style frame phải trả lời được:</h4>
+      <ul>
+        <li>Tông &amp; độ bão hòa màu cuối cùng?</li>
+        <li>Độ dày &amp; màu của outline?</li>
+        <li>Mức cường điệu biểu cảm tới đâu?</li>
+        <li>Comic burst / FX trông thế nào?</li>
+        <li>Lighting &amp; mood (ấm, hả hê)?</li>
+        <li>Ngôn ngữ camera lúc crit?</li>
+        <li>Tỉ lệ chibi chốt ở mức nào?</li>
+        <li>Style của damage number &amp; chữ "CHÁT"?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EXPRESSIONS -->
+<section class="expressions" id="expressions">
+  <div class="wrap reveal">
+    <span class="num">10 — EXPRESSION SHEET</span>
+    <span class="eyebrow">Mặt là sân khấu chính · ưu tiên cao nhất</span>
+    <h2>Bảng <span class="accent">biểu cảm</span>.</h2>
+    <p class="lead">Mỗi nhân vật cần một bộ biểu cảm chuẩn. Quan trọng nhất là <em>chuỗi ăn tát</em> — nó xuất hiện mỗi trận và chính là chất liệu viral. Độ nặng đòn map thẳng vào độ biến dạng khuôn mặt:</p>
+
+    <div class="ladder">
+      <div class="lstep"><div class="em">😬</div><div class="lv">Nhẹ</div><p>Giật mình, má hơi rung, nheo mắt.</p></div>
+      <div class="lstep"><div class="em">😵</div><div class="lv">Vừa</div><p>Méo một bên, mắt lồi, môi bạnh ra.</p></div>
+      <div class="lstep"><div class="em">🤯</div><div class="lv">Mạnh</div><p>Méo cả mặt, răng lung lay, nước bọt bắn.</p></div>
+      <div class="lstep"><div class="em">💫</div><div class="lv">Crit</div><p>Biến dạng cực đại, răng văng, mắt xoáy ốc.</p></div>
+      <div class="lstep"><div class="em">😩</div><div class="lv">KO</div><p>Gục, lưỡi thè, mắt dấu X, chim bay vòng đầu.</p></div>
+    </div>
+
+    <div class="exp-group">
+      <h3>Nhóm A — Tấn công</h3>
+      <p class="gsub">Khi mình là người tát.</p>
+      <div class="exp-grid">
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😏</div><h4>Idle sẵn sàng</h4><p>Tự tin, khẽ cười, vào thế.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😤</div><h4>Lấy đà</h4><p>Nghiến răng, dồn lực, gồng vai.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😡</div><h4>Tung đòn</h4><p>Gào, mắt trợn, dốc hết sức.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😎</div><h4>Perfect / Crit</h4><p>Đắc thắng, nhướn mày, mắt sáng.</p></div>
+        <div class="ecard"><span class="etag nice">Nice</span><div class="em">😅</div><h4>Hụt (miss)</h4><p>Ngượng, mất đà, loạng choạng.</p></div>
+      </div>
+    </div>
+
+    <div class="exp-group">
+      <h3>Nhóm B — Ăn đòn</h3>
+      <p class="gsub">Ưu tiên số 1 — xuất hiện mỗi trận, là thứ người chơi quay clip.</p>
+      <div class="exp-grid">
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😼</div><h4>Né thành công</h4><p>Lanh lợi, cười khẩy đắc ý.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😬</div><h4>Ăn nhẹ</h4><p>Giật, má rung, nheo mắt.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😵</div><h4>Ăn mạnh</h4><p>Mặt méo, mắt lồi, môi bạnh.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">🤯</div><h4>Ăn CRIT</h4><p>Biến dạng cực đại, răng văng, nước bọt.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">💫</div><h4>Choáng / Stun</h4><p>Mắt xoáy ốc, chim bay vòng đầu.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😩</div><h4>KO / Gục</h4><p>Ngất, lưỡi thè, mắt thành dấu X.</p></div>
+      </div>
+    </div>
+
+    <div class="exp-group">
+      <h3>Nhóm C — Emote &amp; Meta</h3>
+      <p class="gsub">Ngoài trận: ăn mừng, khiêu khích, menu — động cơ flex &amp; sỉ nhục.</p>
+      <div class="exp-grid">
+        <div class="ecard"><span class="etag must">Must</span><div class="em">🥳</div><h4>Thắng</h4><p>Nhảy ăn mừng, vỗ ngực.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😭</div><h4>Thua</h4><p>Xụ mặt, mếu, nước mắt.</p></div>
+        <div class="ecard"><span class="etag must">Must</span><div class="em">😝</div><h4>Taunt</h4><p>Lè lưỡi, ngoáy mũi, hôn gió chọc tức.</p></div>
+        <div class="ecard"><span class="etag nice">Nice</span><div class="em">🥱</div><h4>Idle menu</h4><p>Chờ, ngáp, gãi đầu.</p></div>
+        <div class="ecard"><span class="etag nice">Nice</span><div class="em">😲</div><h4>Sốc</h4><p>Cho clutch / replay bất ngờ.</p></div>
+        <div class="ecard"><span class="etag nice">Nice</span><div class="em">😂</div><h4>Cười nhạo</h4><p>Sau khi thắng, chọc đối thủ.</p></div>
+      </div>
+    </div>
+
+    <div class="exp-tech"><b>Mẹo sản xuất.</b> Dựng mặt theo <em>lớp tách rời</em> (mắt / miệng / lông mày riêng) để mix &amp; match — nhân ra nhiều nhân vật &amp; skin rẻ hơn nhiều so với vẽ tay từng frame. Hoàn thiện <em>full bộ Nhóm B trước</em>, vì đó là thứ người chơi thấy nhiều nhất và quay lại nhiều nhất.</div>
+  </div>
+</section>
+
+<!-- SCREEN FLOW -->
+<section class="screenflow" id="screens">
+  <div class="wrap reveal">
+    <span class="num">11 — SCREEN FLOW &amp; LAYOUT</span>
+    <span class="eyebrow">Bản đồ màn hình · wireframe ngón cái</span>
+    <h2>Mọi <span class="accent">màn hình</span>.</h2>
+    <p class="lead">Nguyên tắc xuyên suốt: <strong style="color:var(--pow)">một chạm là vào trận</strong>, currencies luôn thấy, và nút quan trọng nằm ở <em>nửa dưới màn hình</em> (vùng ngón cái). Vòng lặp lõi phải ngắn để quay lại đánh tiếp thật nhanh.</p>
+
+    <div class="flowstrip">
+      <span class="fnode key">Home Hub</span><span class="farr">→</span>
+      <span class="fnode">Tìm trận</span><span class="farr">→</span>
+      <span class="fnode">Loadout</span><span class="farr">→</span>
+      <span class="fnode key">Battle</span><span class="farr">→</span>
+      <span class="fnode">Resolve / KO</span><span class="farr">→</span>
+      <span class="fnode">Victory/Defeat</span><span class="farr">↻</span>
+      <span class="floop">↻ vòng lặp lõi quay về Home (hoặc "Đấu tiếp"). Nhánh phụ từ Home: Shop · Heroes · Equipment · Battle Pass · League · Events.</span>
+    </div>
+
+    <div class="screen-grid">
+      <div class="phone"><div class="scr">
+        <div class="rowwb"><div class="wb bar" style="flex:1">Lv 12</div><div class="wb bar acc" style="flex:1">🪙1.2K</div><div class="wb bar mint" style="flex:1">💎40</div></div>
+        <div class="wb hero">NHÂN VẬT ĐANG CHỌN<br>(idle anim, khoe skin)</div>
+        <div class="wb bar tall">🏆 Hạng: Vàng III</div>
+        <div class="wb cta">CHƠI / PLAY</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Home Hub</div><div class="pdesc">Nút PLAY thống trị. Nhân vật giữa màn để khoe skin. Currencies trên, nav dưới.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="rowwb"><div class="wb bar mint" style="flex:1">HP bạn ▓▓▓░</div><div class="wb bar acc" style="flex:1">HP địch ▓░░░</div></div>
+        <div class="wb grow">ĐẤU TRƯỜNG<br>bạn ⟷ địch</div>
+        <div class="wb bar">⚡●●○ · 🔥Rage▓▓▓░</div>
+        <div class="rowwb"><div class="wb bar" style="flex:1">Jab</div><div class="wb bar" style="flex:1">Hook</div><div class="wb bar acc" style="flex:1">Hay</div><div class="wb bar" style="flex:1">Feint</div></div>
+        <div class="wb cta">⟵ POWER BAR · canh PERFECT ⟶</div>
+      </div><div class="pname">Battle · Attacker</div><div class="pdesc">Chọn đòn (hàng nút) rồi canh power bar. Vùng perfect nổi vàng.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="rowwb"><div class="wb bar mint" style="flex:1">HP ▓▓▓░</div><div class="wb bar acc" style="flex:1">HP ▓░░░</div></div>
+        <div class="wb grow acc">REPLAY ĐÒN ĐỊCH<br>(telegraph chạy)</div>
+        <div class="wb bar">⚡ Stamina ●●○</div>
+        <div class="wb cta" style="height:48px">CHẠM ĐỂ NÉ<br>canh đúng nhịp</div>
+      </div><div class="pname">Battle · Defender</div><div class="pdesc">Xem replay telegraph, chạm né đúng timing. Nút né to, dễ với ngón cái.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb win">VICTORY!</div>
+        <div class="wb hero">KO + FATALITY<br>replay</div>
+        <div class="rowwb"><div class="wb bar mint" style="flex:1">+50🪙</div><div class="wb bar" style="flex:1">+30🏆</div><div class="wb bar" style="flex:1">+XP</div></div>
+        <div class="wb bar tall">Battle Pass +1 ▓▓▓░</div>
+        <div class="wb cta">ĐẤU TIẾP</div>
+      </div><div class="pname">Victory / Rewards</div><div class="pdesc">Đập thẳng vào phần thưởng + tiến trình. "Đấu tiếp" giữ vòng lặp khỏi rơi.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar">← Bộ sưu tập</div>
+        <div class="rowwb grow"><div class="wb" style="flex:1">★★☆</div><div class="wb hero" style="flex:1">CHỌN</div><div class="wb" style="flex:1">★☆☆</div></div>
+        <div class="rowwb"><div class="wb bar" style="flex:1">🧩 mảnh</div><div class="wb bar acc" style="flex:1">NÂNG SAO</div></div>
+        <div class="wb cta">TRANG BỊ / GĂNG</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Hero Collection</div><div class="pdesc">Lưới nhân vật, sao, mảnh ghép. Lối sang màn trang bị từ đây.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar tall">CỬA HÀNG · 💎40</div>
+        <div class="rowwb grow"><div class="wb acc" style="flex:1">Skin<br>lầy</div><div class="wb" style="flex:1;background:rgba(255,203,31,.15)">Fatality</div></div>
+        <div class="rowwb"><div class="wb bar" style="flex:1">Gói Gem</div><div class="wb bar" style="flex:1">Gói Coin</div></div>
+        <div class="wb bar acc tall">⏳ Flash Sale −50%</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Shop</div><div class="pdesc">Cosmetic (skin/fatality) nổi nhất. Flash sale tạo FOMO lành mạnh.</div></div>
+    </div>
+
+    <div class="screen-list">
+      <div class="sl"><b>Splash / Loading</b>Logo nảy, thanh tiến trình, tip xoay vòng.</div>
+      <div class="sl"><b>Matchmaking</b>Avatar 2 bên + "VS", "đang tìm đối thủ…". Queue luôn nhanh nhờ bot backfill.</div>
+      <div class="sl"><b>Pre-match Loadout</b>Xác nhận nhân vật + găng, xem sơ đối thủ, nút SẴN SÀNG.</div>
+      <div class="sl"><b>Equipment / Glove</b>Ô trang bị, affix random, nút Nâng / Craft (Dust).</div>
+      <div class="sl"><b>Battle Pass</b>Hai track (Free / Premium) cuộn ngang theo tier.</div>
+      <div class="sl"><b>Leaderboard / League</b>Bảng xếp hạng của hạng hiện tại + phần thưởng mùa.</div>
+      <div class="sl"><b>Events</b>Thẻ sự kiện giới hạn thời gian + đồng hồ đếm ngược.</div>
+      <div class="sl"><b>Daily Reward (popup)</b>Lịch 7 ngày, ngày hôm nay sáng, mốc lớn cuối tuần.</div>
+      <div class="sl"><b>Settings</b>Âm thanh, haptic, ngôn ngữ, tài khoản, hỗ trợ.</div>
+      <div class="sl"><b>Profile</b>Thống kê, thành tích, lịch sử đấu, khung avatar.</div>
+    </div>
+  </div>
+</section>
+
+<!-- UI STYLE SYSTEM -->
+<section class="uistyle" id="ui">
+  <div class="wrap reveal">
+    <span class="num">12 — UI STYLE SYSTEM</span>
+    <span class="eyebrow">Component thật · không phẳng, không mỏng</span>
+    <h2>Bộ <span class="accent">giao diện</span>.</h2>
+    <p class="lead">Triết lý: UI phải <em>chunky &amp; sờ được</em> như nút bấm vật lý — viền đậm, bóng cứng (không bóng mờ), bo góc. Màu luôn kể trạng thái. Đây là các component dựng sẵn (render thật bên dưới).</p>
+
+    <div class="uih">Type scale</div>
+    <div class="uisub">Bungee = display/impact · Inter = body · Space Mono = số liệu &amp; nhãn.</div>
+    <div class="type-scale">
+      <div class="ts"><span style="font-family:'Bungee',sans-serif;font-size:1.8rem;color:var(--cream);text-transform:uppercase">KO!</span><span class="lbl">Display XL · Bungee · KO / tiêu đề lớn</span></div>
+      <div class="ts"><span style="font-family:'Bungee',sans-serif;font-size:1.15rem;color:var(--cream);text-transform:uppercase">Section Title</span><span class="lbl">Display · Bungee · header màn / mục</span></div>
+      <div class="ts"><span style="font-family:'Inter',sans-serif;font-size:.95rem;color:var(--cream)">Body text dễ đọc, mô tả &amp; hướng dẫn.</span><span class="lbl">Body · Inter 400/700</span></div>
+      <div class="ts"><span style="font-family:'Space Mono',monospace;font-size:.85rem;color:var(--pow)">1,240 · 0:08 · +28</span><span class="lbl">Data / nhãn · Space Mono · số, timer, tag</span></div>
+    </div>
+
+    <div class="uih">Buttons &amp; states</div>
+    <div class="uisub">Bóng cứng đổ xuống dưới; khi nhấn thì nút "lún" (shadow co lại + dịch xuống).</div>
+    <div class="ui-demo">
+      <span class="btn btn-primary">CHƠI</span>
+      <span class="btn btn-secondary">MUA</span>
+      <span class="btn btn-ghost">HỦY</span>
+      <span class="btn btn-pressed">ĐANG NHẤN</span>
+      <span class="btn btn-disabled">KHÓA</span>
+    </div>
+
+    <div class="uih">Currency pills</div>
+    <div class="uisub">Luôn hiện ở header. Icon + số mono.</div>
+    <div class="ui-demo">
+      <span class="pill">🪙 1,240</span>
+      <span class="pill">💎 40</span>
+      <span class="pill">🏆 Vàng III</span>
+      <span class="pill">🧩 12/40</span>
+    </div>
+
+    <div class="uih">Bars chiến đấu</div>
+    <div class="uisub">Health (mint→đỏ theo máu), Timing (vùng perfect vàng + kim trắng), Rage (đỏ→vàng khi đầy).</div>
+    <div class="ui-demo" style="flex-direction:column;align-items:flex-start;gap:16px">
+      <div><div class="lbl" style="font-family:'Space Mono',monospace;font-size:.62rem;color:var(--blush);margin-bottom:6px">HEALTH</div><div class="demo-hbar"><span></span></div></div>
+      <div><div class="lbl" style="font-family:'Space Mono',monospace;font-size:.62rem;color:var(--blush);margin-bottom:6px">TIMING — vùng vàng = perfect</div><div class="demo-tbar"><div class="z miss"></div><div class="z gd"></div><div class="z pf"></div><div class="z gd"></div><div class="z miss"></div><div class="needle"></div></div></div>
+      <div><div class="lbl" style="font-family:'Space Mono',monospace;font-size:.62rem;color:var(--blush);margin-bottom:6px">RAGE — đầy thì mở Special</div><div class="demo-rage"><span></span></div></div>
+    </div>
+
+    <div class="uih">Panel &amp; card spec</div>
+    <div class="uisub">Áp dụng cho mọi khung, popup, thẻ phần thưởng.</div>
+    <table class="tbl">
+      <tr><th>Thuộc tính</th><th>Giá trị</th></tr>
+      <tr><td class="rowlbl">Outline</td><td>3px, màu #16060b (luôn có viền)</td></tr>
+      <tr><td class="rowlbl">Bo góc</td><td>10–14px (nút 12, panel 12–14)</td></tr>
+      <tr><td class="rowlbl">Đổ bóng</td><td>Cứng (hard), offset 5–7px, <strong>không blur</strong></td></tr>
+      <tr><td class="rowlbl">Nền</td><td>Maroon hoặc Ink; tránh trắng phẳng</td></tr>
+      <tr><td class="rowlbl">Nhãn</td><td>Sentence case, động từ rõ ("Nâng cấp", không "OK")</td></tr>
+      <tr><td class="rowlbl">Icon</td><td>Nét dày, bo tròn, đồng bộ stroke với outline</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ANIMATION -->
+<section class="animation" id="motion">
+  <div class="wrap reveal">
+    <span class="num">13 — ANIMATION DIRECTION</span>
+    <span class="eyebrow">Snappy, cường điệu, có sức nặng</span>
+    <h2>Mọi thứ phải <span class="accent">nảy</span>.</h2>
+    <p class="lead">Game cảm giác "rẻ tiền" hay "đắt giá" nằm gần như hoàn toàn ở motion. Nguyên tắc gốc: <strong style="color:var(--pow)">nhanh và dứt khoát</strong> (không lờ đờ), cường điệu squash-stretch, và <em>giữ khoảnh khắc va chạm</em> bằng một nhịp khựng hình.</p>
+
+    <div class="pgrid" style="margin-top:32px">
+      <div class="pillar"><h3 style="margin-top:0">Snappy</h3><p>UI &amp; đòn đánh phản hồi tức thì. Thà nhanh hơi quá còn hơn chậm — chậm = cảm giác lag.</p></div>
+      <div class="pillar"><h3 style="margin-top:0">Squash &amp; stretch</h3><p>Nén khi tích lực, giãn khi bung. Nhân vật &amp; nút đều biến dạng nhẹ để có "cao su".</p></div>
+      <div class="pillar"><h3 style="margin-top:0">Anticipation + overshoot</h3><p>Lấy đà ngược trước khi bung; kết thúc vọt quá rồi dội về. Tạo lực.</p></div>
+      <div class="pillar"><h3 style="margin-top:0">Giữ va chạm</h3><p>Freeze 1 nhịp + flash trắng đúng lúc trúng. Đây là thứ làm cú tát "ăn".</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Timeline một cú tát</h2>
+    <div class="anim-tl">
+      <div class="ats"><span class="ms">200–400ms</span><b>Anticipation</b><p>Lấy đà ngược, gồng, mặt dồn lực.</p></div>
+      <div class="ats"><span class="ms">~80ms</span><b>Strike</b><p>Vung cực nhanh, motion-blur/speed line.</p></div>
+      <div class="ats hit"><span class="ms">80–120ms</span><b>IMPACT</b><p>Khựng hình + flash + comic burst. Crit: thêm slow-mo.</p></div>
+      <div class="ats"><span class="ms">300–500ms</span><b>Reaction</b><p>Đối thủ méo mặt, ragdoll bật ngược, số văng.</p></div>
+      <div class="ats"><span class="ms">~200ms</span><b>Settle</b><p>Dội về tư thế, camera ổn định.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Easing &amp; thời lượng</h2>
+    <table class="eco">
+      <tr><th>Phần tử</th><th>Thời lượng</th><th>Easing</th></tr>
+      <tr><td>Nhấn nút</td><td class="amt">60ms xuống / 120ms lên</td><td>ease-out (lún &amp; bật)</td></tr>
+      <tr><td>Chuyển màn</td><td class="amt">250ms</td><td>ease-in-out (trượt/scale)</td></tr>
+      <tr><td>Mở popup/modal</td><td class="amt">200ms</td><td>back-out (overshoot nảy)</td></tr>
+      <tr><td>Bùng phần thưởng</td><td class="amt">400ms</td><td>ease-out + particle</td></tr>
+      <tr><td>Số damage</td><td class="amt">300ms</td><td>overshoot rồi co (pop &amp; settle)</td></tr>
+      <tr><td>Khựng va chạm</td><td class="amt">80–120ms</td><td>none — giữ nguyên (hold)</td></tr>
+      <tr><td>Idle thở / menu trôi</td><td class="amt">2s lặp</td><td>ease-in-out (sine)</td></tr>
+    </table>
+
+    <div class="exp-tech" style="border-left-color:var(--pow)"><b style="color:var(--pow)">Ngân sách &amp; reduced-motion.</b> Giữ 60fps là ưu tiên; juice phải tắt mượt khi máy yếu. Tôn trọng "giảm chuyển động" của hệ điều hành: bỏ slow-mo &amp; rung mạnh, giữ phản hồi cốt lõi. Đừng <em>stack</em> quá nhiều hiệu ứng cùng frame tới mức che mất nhân vật.</div>
+
+    <div class="ddgrid" style="margin-top:30px">
+      <div class="dd do"><h3>Nên</h3><ul>
+        <li>Ưu tiên cảm giác "ăn đòn" hơn mọi animation khác.</li>
+        <li>Overshoot &amp; squash cho mọi tương tác.</li>
+        <li>Camera shake/zoom có tiết chế, đúng lúc crit.</li>
+        <li>Mỗi hành động có phản hồi tức thì (≤100ms).</li>
+      </ul></div>
+      <div class="dd dont"><h3>Tránh</h3><ul>
+        <li>Transition dài lê thê giữa các màn.</li>
+        <li>Easing tuyến tính (linear) — cảm giác máy móc.</li>
+        <li>Slow-mo cho đòn thường (chỉ dành cho crit/KO).</li>
+        <li>Hiệu ứng chồng tới mức rối, mất đọc.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVEOPS -->
+<section class="liveops" id="liveops">
+  <div class="wrap reveal">
+    <span class="num">14 — LIVEOPS</span>
+    <span class="eyebrow">Game sống = nhịp nội dung không ngừng</span>
+    <h2>Vận hành <span class="accent">trực tiếp</span>.</h2>
+    <p class="lead">Một PvP F2P không có liveops sẽ chết trong vài tháng. Cốt lõi: <strong style="color:var(--pow)">luôn có lý do để quay lại hôm nay</strong> (daily), <em>tuần này</em> (event/giải đấu), và <em>mùa này</em> (battle pass + rank reset).</p>
+
+    <h2 style="font-size:1.2rem;margin-top:40px">Một mùa (4–6 tuần)</h2>
+    <div class="season-strip">
+      <div class="week"><div class="wk">Tuần 1</div><p>Ra mắt theme + nhân vật/skin mới + Battle Pass mùa. Đỉnh hype.</p></div>
+      <div class="week"><div class="wk">Tuần 2</div><p>Sự kiện giữa mùa (chế độ/thử thách giới hạn thời gian).</p></div>
+      <div class="week"><div class="wk">Tuần 3</div><p>Giải đấu cuối tuần — phần thưởng độc quyền, đẩy đua top.</p></div>
+      <div class="week"><div class="wk">Tuần 4</div><p>Flash sale + teaser mùa sau, giữ nhiệt.</p></div>
+      <div class="week"><div class="wk">Tuần 5–6</div><p>Nước rút + reset rank, trao thưởng mùa, vòng mới.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Loại sự kiện</h2>
+    <div class="mgrid">
+      <div class="mcard"><span class="tier safe">Hằng ngày</span><h4>Daily &amp; login</h4><p>Điểm danh leo thang, nhiệm vụ ngày, thắng đầu ngày bonus. Tạo thói quen.</p></div>
+      <div class="mcard"><span class="tier safe">Hằng tuần</span><h4>Weekly missions</h4><p>Mục tiêu lớn hơn, thưởng gem/mảnh. Lý do quay lại nhiều ngày.</p></div>
+      <div class="mcard"><span class="tier cash">Cuối tuần</span><h4>Giải đấu</h4><p>Bảng đua riêng, phần thưởng độc quyền, đẩy cạnh tranh &amp; chi tiêu.</p></div>
+      <div class="mcard"><span class="tier cash">Giới hạn</span><h4>Event theo chủ đề</h4><p>Lễ tết, chế độ lạ, nhân vật/skin limited. Tạo FOMO &amp; tươi mới.</p></div>
+      <div class="mcard"><span class="tier care">Khuyến mãi</span><h4>Flash sale / Double-XP</h4><p>Ưu đãi xoay vòng, gói giới hạn giờ. Giữ lành mạnh, không pay-to-win lộ.</p></div>
+      <div class="mcard"><span class="tier safe">Quay lại</span><h4>Win-back</h4><p>Quà cho người rời game lâu quay lại. Vớt lại retention đã rơi.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Vòng giữ chân</h2>
+    <table class="eco">
+      <tr><th>Mốc</th><th>Cái móc</th></tr>
+      <tr><td>D1 (ngày 1)</td><td>Onboarding thắng dễ (~60%) + quà ngày 1 to + mở nhanh nhân vật thứ 2.</td></tr>
+      <tr><td>D7 (tuần 1)</td><td>Chuỗi điểm danh leo thang, weekly mission, chạm hệ thống equipment.</td></tr>
+      <tr><td>D30 (tháng 1)</td><td>Mùa mới + rank reset + nội dung mới; vòng săn affix/lên sao dài hạn.</td></tr>
+    </table>
+
+    <div class="bot-box">
+      <h3>🤖 Bot &amp; Matchmaking</h3>
+      <p class="botlead">Đây là trụ vận hành quan trọng nhất ở giai đoạn ít người online: bot lấp chỗ để <strong style="color:var(--pow)">queue luôn nhanh và trận luôn công bằng</strong> — mà người chơi không nhận ra.</p>
+      <ul class="botpoints">
+        <li><b>Ghép theo power score</b>, không chỉ trophy — đảm bảo đối thủ (người hay bot) tương đương sức mạnh.</li>
+        <li><b>Bot ngụy trang</b>: tên + avatar lấy từ pool thật, khung viền/skin như người, không cờ "BOT".</li>
+        <li><b>Hành vi theo tier</b>: rank thấp bot hay miss/good &amp; né hụt; rank cao bot canh perfect &amp; né chuẩn hơn.</li>
+        <li><b>Newbie winrate ~60%</b>: bot ở hạng thấp "nương" để người mới thắng, giữ chân giai đoạn dính.</li>
+        <li><b>Giả người</b>: delay 1–3s như đang ngắm, thỉnh thoảng "thua oan", có emote/taunt sau lượt.</li>
+        <li><b>Tỉ lệ trộn động</b>: càng ít người online (giờ đêm, thị trường nhỏ) thì tỉ lệ bot càng cao, để không ai phải chờ.</li>
+        <li><b>Backfill nhanh</b>: nếu không tìm ra người thật trong ~5–8s, ghép bot ngay.</li>
+        <li><b>Lằn ranh chống khai thác</b>: bot KHÔNG cho leo bảng xếp hạng thật, và phần thưởng từ trận gặp bot giống hệt trận thật để không ai "farm bot" lệch.</li>
+      </ul>
+      <table class="eco">
+        <tr><th>Tier</th><th>Độ chuẩn của bot</th><th>Winrate mục tiêu của người chơi</th></tr>
+        <tr><td>Đồng (mới)</td><td class="amt">Hay miss/good, né hụt</td><td class="pos">~60–65%</td></tr>
+        <tr><td>Bạc / Vàng</td><td class="amt">Cân bằng, đôi khi perfect</td><td class="amt">~50%</td></tr>
+        <tr><td>Cao thủ</td><td class="amt">Perfect &amp; né chuẩn cao</td><td class="neg">~40–45% (thử thách)</td></tr>
+      </table>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Chỉ số phải theo dõi</h2>
+    <div class="metric-row">
+      <span class="metric"><b>DAU/MAU</b> sức sống</span>
+      <span class="metric"><b>D1 / D7 / D30</b> retention</span>
+      <span class="metric"><b>ARPDAU</b> doanh thu/người/ngày</span>
+      <span class="metric"><b>Queue time</b> &lt; 8s</span>
+      <span class="metric"><b>Match fairness</b> phổ winrate quanh 50%</span>
+      <span class="metric"><b>Session length</b> &amp; số trận/phiên</span>
+      <span class="metric"><b>% trận gặp bot</b> theo giờ</span>
+    </div>
+    <div class="econ-guard" style="margin-top:28px"><b>Nhịp pipeline.</b> Để giữ cadence mùa, cần kho nội dung sẵn (nhân vật, skin, fatality, event) đi trước lịch phát hành ít nhất 1–2 mùa. Liveops chết khi đội sản xuất chạy sau lịch.</div>
+  </div>
+</section>
+
+<!-- FEATURE MAP -->
+<section class="featuremap" id="features">
+  <div class="wrap reveal">
+    <span class="num">15 — FEATURE MAP</span>
+    <span class="eyebrow">Mọi tính năng · nhóm theo mục đích</span>
+    <h2>Toàn bộ <span class="accent">tính năng</span>.</h2>
+    <p class="lead">Mỗi tính năng tồn tại vì <em>một lý do</em>. Nhóm tất cả theo mục đích nó phục vụ — nếu một thứ không map được vào mục đích nào, đó là dấu hiệu để <strong style="color:var(--pow)">cắt</strong>.</p>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Core Loop</h3><span class="goal">→ tạo khoảnh khắc chơi vui &amp; viral</span></div>
+      <div class="featgrid">
+        <div class="feat core"><b>Slap duel turn-based</b><span>Vòng đấu lõi (record-resolve).</span></div>
+        <div class="feat core"><b>Power-bar timing</b><span>Kỹ năng tấn công, perfect = crit.</span></div>
+        <div class="feat core"><b>Dodge timing</b><span>Kỹ năng phòng thủ, đọc nhịp đòn.</span></div>
+        <div class="feat core"><b>Feint</b><span>Mind game, dụ né sai.</span></div>
+        <div class="feat core"><b>Rage / Special</b><span>Cao trào, đòn mở khóa.</span></div>
+        <div class="feat core"><b>Fatality finisher</b><span>Kết liễu để flex &amp; quay clip.</span></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Progression</h3><span class="goal">→ cày để mạnh hơn, giữ chân dài hạn</span></div>
+      <div class="featgrid">
+        <div class="feat"><b>Account level + XP</b><span>Tiến trình tài khoản, mở khóa.</span></div>
+        <div class="feat"><b>Hero collection + lên sao</b><span>Sưu tập qua mảnh (box/dungeon).</span></div>
+        <div class="feat"><b>Glove tiers + upgrade</b><span>Nguồn sức mạnh chính.</span></div>
+        <div class="feat"><b>Affix / rune (loot)</b><span>Chiều sâu kiểu Diablo.</span></div>
+        <div class="feat"><b>Set bonus</b><span>Tối ưu build endgame.</span></div>
+        <div class="feat"><b>Reflex / Stamina stats</b><span>Stat cắm vào timing, không dame thô.</span></div>
+        <div class="feat"><b>Dust crafting / reroll</b><span>Sink &amp; vòng cày endgame.</span></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Monetization</h3><span class="goal">→ doanh thu, bán lợi thế không bán chiến thắng</span></div>
+      <div class="featgrid">
+        <div class="feat cash"><b>Battle Pass</b><span>Free/Premium, nguồn ổn định.</span></div>
+        <div class="feat cash"><b>Lootbox + Box Shop</b><span>Gacha core: chơi để mở.</span></div>
+        <div class="feat cash"><b>Gem store</b><span>Tiền cứng, gateway IAP.</span></div>
+        <div class="feat cash"><b>Skin shop</b><span>Cosmetic, lành.</span></div>
+        <div class="feat cash"><b>Fatality cosmetics</b><span>Flex viral, cực sạch.</span></div>
+        <div class="feat cash"><b>Upgrade bundles</b><span>Cày nhanh — cần kìm.</span></div>
+        <div class="feat cash"><b>Starter / offers / flash sale</b><span>Chuyển đổi, FOMO.</span></div>
+        <div class="feat cash"><b>League theo power</b><span>Bảo vệ F2P, người nạp đấu nhau.</span></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Social / Viral</h3><span class="goal">→ lan truyền &amp; gắn kết</span></div>
+      <div class="featgrid">
+        <div class="feat"><b>Replay &amp; clip share</b><span>Động cơ viral chính.</span></div>
+        <div class="feat"><b>Emote / taunt</b><span>Flex &amp; sỉ nhục.</span></div>
+        <div class="feat"><b>Leaderboard</b><span>Global / bạn bè / league.</span></div>
+        <div class="feat"><b>Friends</b><span>Gắn kết, đấu bạn.</span></div>
+        <div class="feat"><b>Clan</b><span>Cộng đồng, lý do quay lại.</span></div>
+        <div class="feat"><b>Clan war</b><span>Đối kháng nhóm.</span></div>
+        <div class="feat"><b>Tournament</b><span>Giải đấu cạnh tranh.</span></div>
+        <div class="feat"><b>Profile / showcase</b><span>Khoe skin, thành tích.</span></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Retention / LiveOps</h3><span class="goal">→ quay lại mỗi ngày / tuần / mùa</span></div>
+      <div class="featgrid">
+        <div class="feat"><b>Daily login + quest</b><span>Thói quen ngày.</span></div>
+        <div class="feat"><b>Weekly missions</b><span>Lý do quay lại trong tuần.</span></div>
+        <div class="feat"><b>Win-streak rewards</b><span>Sự kiện nền (core-based).</span></div>
+        <div class="feat"><b>End-match collectibles</b><span>Nhặt cuối trận (core-based).</span></div>
+        <div class="feat"><b>Event currency + shop</b><span>Vòng sự kiện giới hạn.</span></div>
+        <div class="feat"><b>Minigames</b><span>Đổi gió chống nhàm.</span></div>
+        <div class="feat"><b>Seasons + rank reset</b><span>Chu kỳ mùa.</span></div>
+        <div class="feat"><b>Win-back + push</b><span>Vớt lại retention đã rơi.</span></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Onboarding</h3><span class="goal">→ giữ người mới qua "khoảnh khắc lộ bài"</span></div>
+      <div class="featgrid">
+        <div class="feat"><b>Tutorial</b><span>Dạy combat trong vài trận.</span></div>
+        <div class="feat"><b>Easy bots (~60%)</b><span>Thắng dễ giai đoạn đầu.</span></div>
+        <div class="feat"><b>Fast 2nd hero unlock</b><span>Cảm giác tiến bộ sớm.</span></div>
+        <div class="feat"><b>First-win bonus</b><span>Thưởng to ngày 1.</span></div>
+        <div class="feat"><b>Skill-first phase (15 trận)</b><span>Kéo dài giai đoạn skill thuần.</span></div>
+        <div class="feat"><b>Difficulty ramp</b><span>Tăng độ khó dần, không sốc.</span></div>
+      </div>
+    </div>
+
+    <div class="guard" style="margin-top:34px"><b>QUY TẮC.</b> Mỗi tính năng phải map vào <em>ít nhất một mục đích</em> ở trên VÀ một trụ cột ở Chương 02. Tính năng không phục vụ mục đích nào = cắt thẳng tay. Đây là bộ lọc chống "thêm tính năng cho vui".</div>
+  </div>
+</section>
+
+<!-- ECONOMY FLOW -->
+<section class="ecoflow" id="flow">
+  <div class="wrap reveal">
+    <span class="num">16 — ECONOMY FLOW</span>
+    <span class="eyebrow">Source / sink · layer · timeline (mở rộng Ch.07)</span>
+    <h2>Dòng chảy <span class="accent">kinh tế</span>.</h2>
+    <p class="lead">Nguyên tắc sống còn: mọi currency phải có cả <strong style="color:var(--mint)">nguồn ra</strong> (source) lẫn <strong style="color:var(--slap)">chỗ tiêu</strong> (sink), và giá trị của nó <em>dịch theo timeline</em>. Dư mà không có chỗ tiêu → mất động lực; thiếu mọi thứ → bức bối.</p>
+
+    <div class="flowstrip" style="margin-top:26px">
+      <span class="fnode key">Trận đấu</span><span class="farr">→</span>
+      <span class="fnode">Currency (source)</span><span class="farr">→</span>
+      <span class="fnode">Nâng cấp (sink)</span><span class="farr">→</span>
+      <span class="fnode">Mạnh hơn</span><span class="farr">→</span>
+      <span class="fnode">Thắng nhiều hơn</span><span class="farr">↻</span>
+      <span class="floop">↻ Vòng lặp kinh tế lõi: chơi sinh currency → tiêu vào sức mạnh → đấu tiếp. Sink phải lớn dần để hút currency dư.</span>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:40px">Source → Sink từng currency</h2>
+    <table class="eco">
+      <tr><th>Currency</th><th>Nguồn ra (source)</th><th>Chỗ tiêu (sink)</th></tr>
+      <tr><td class="rowlbl">🪙 Coin</td><td class="src">Thắng/thua trận, daily, quest, event</td><td class="snk">Nâng găng, level, craft cơ bản</td></tr>
+      <tr><td class="rowlbl">💎 Gem</td><td class="src">Mua tiền thật; thưởng nhỏ (pass/quest/event)</td><td class="snk">Skip timer box, mua box (limited shop), refresh, cosmetic</td></tr>
+      <tr><td class="rowlbl">🏆 Trophy</td><td class="src">Thắng (mất khi thua)</td><td class="snk">Mở league &amp; ngưỡng thưởng mùa (không tiêu trực tiếp)</td></tr>
+      <tr><td class="rowlbl">🧩 Shard</td><td class="src">Lootbox, event shop, sự kiện, dungeon</td><td class="snk">Unlock &amp; lên sao nhân vật</td></tr>
+      <tr><td class="rowlbl">✨ Dust</td><td class="src">Tái chế trang bị thừa</td><td class="snk">Craft / reroll affix (sink endgame)</td></tr>
+      <tr><td class="rowlbl">🎟️ Event token</td><td class="src">Chơi trong sự kiện</td><td class="snk">Event shop (skin/mảnh/coin giới hạn thời gian)</td></tr>
+    </table>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Ba tầng kinh tế</h2>
+    <p class="lead" style="margin-top:4px">Mỗi tầng gate tầng sau; chuyển đổi giữa các tầng bị hạn chế để không phá giá.</p>
+    <div class="layers">
+      <div class="layer l1"><span class="lnum">Layer 1 · SOFT</span><h4>Coin</h4><p>Chảy nhiều, ai cũng có. Gate tiến trình cơ bản (nâng găng, level). Dư dả early, khan dần về sau nhờ đường cong mũ.</p></div>
+      <div class="layer l2"><span class="lnum">Layer 2 · HARD</span><h4>Gem</h4><p>Premium, khan. Gate tốc độ (skip timer box) &amp; box xịn ở limited shop. Cầu nối tiền thật — luôn giữ giá trị cao, không phát free thừa.</p></div>
+      <div class="layer l3"><span class="lnum">Layer 3 · PRESTIGE</span><h4>Dust / Affix / Set</h4><p>Endgame. Hút coin &amp; công sức dư của hardcore, giữ họ cày mãi. Sink lớn nhất ở cuối game, chống lạm phát.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">Giá trị theo timeline</h2>
+    <table class="eco">
+      <tr><th>Giai đoạn</th><th>Coin</th><th>Gem</th><th>Cảm giác / cơ chế</th></tr>
+      <tr><td>Early (W1–2)</td><td class="src">Dư thừa (rẻ)</td><td class="amt">Quý</td><td>Thưởng hào phóng → "tao đang giàu", dính.</td></tr>
+      <tr><td>Mid (W3–4)</td><td class="amt">Bắt đầu khan</td><td class="amt">Rất quý</td><td>Upgrade ~1.75×/cấp → cày bắt đầu có nghĩa.</td></tr>
+      <tr><td>Late (M2+)</td><td class="snk">Luôn thiếu vs sink</td><td class="amt">Quý</td><td>Soft wall; Dust thành trục — điểm chuyển đổi $.</td></tr>
+      <tr><td>Endgame</td><td class="snk">Sink vô hạn</td><td class="amt">Quý</td><td>Reroll affix &amp; set hút coin dư → giữ giá khỏi lạm phát.</td></tr>
+    </table>
+
+    <div class="econ-guard" style="margin-top:28px"><b>Kiểm soát lạm phát.</b> Sink phải lớn dần theo cấp (đường cong mũ) để hút coin dư. Cosmetic &amp; reroll affix là sink <em>lành</em> — hút tiền/coin dư mà không phá balance. Mỗi mùa: theo dõi tỉ lệ source/sink từng currency &amp; recalibrate. Dấu hiệu hỏng: số đông "dư coin không biết tiêu" (chán) hoặc "thiếu mọi thứ" (bức bối).</div>
+  </div>
+</section>
+
+<!-- EVENT SYSTEM -->
+<section class="events" id="events">
+  <div class="wrap reveal">
+    <span class="num">17 — EVENT SYSTEM</span>
+    <span class="eyebrow">4 loại · mở rộng Ch.14 LiveOps</span>
+    <h2>Hệ thống <span class="accent">sự kiện</span>.</h2>
+    <p class="lead">Bốn loại phủ bốn mức tương tác: <strong style="color:var(--pow)">chơi-là-có</strong> (không ma sát) → <strong style="color:var(--pow)">đổi gió</strong> (minigame) → <strong style="color:var(--pow)">có định hướng</strong> (quest) → <strong style="color:var(--pow)">cạnh tranh đỉnh</strong> (giải đấu/clan). Lý tưởng: luôn có ≥1 event mỗi loại đang chạy để mọi kiểu người chơi đều có thứ để bám.</p>
+
+    <table class="eco" style="margin-top:30px">
+      <tr><th>Loại</th><th>Ma sát</th><th>Cần skill</th><th>Phần thưởng</th><th>Nhịp</th><th>Hook tiền</th></tr>
+      <tr><td class="rowlbl">Core-based</td><td class="src">Rất thấp</td><td>Không thêm</td><td>Currency / mảnh / skin</td><td>Luôn chạy</td><td>Booster, pass</td></tr>
+      <tr><td class="rowlbl">Minigame</td><td class="src">Thấp</td><td>Casual / luck</td><td>Luck rewards</td><td>Theo mùa/tuần</td><td>Mua lượt</td></tr>
+      <tr><td class="rowlbl">Quest</td><td class="src">Thấp</td><td>Không</td><td>Tích lũy</td><td>Daily/weekly/mùa</td><td>Pass premium</td></tr>
+      <tr><td class="rowlbl">Tournament/Clan</td><td class="snk">Cao</td><td>Cao</td><td>Prestige / độc quyền</td><td>Cuối tuần/mùa</td><td>Vé, clan shop</td></tr>
+    </table>
+
+    <div class="evt">
+      <span class="etype">Type 1 · Không ma sát</span>
+      <h3>Sự kiện nền (Core-based)</h3>
+      <p class="ebody">Người chơi chỉ chơi như bình thường; một hệ thống ghi điểm <em>song song</em> theo dõi &amp; thưởng. Không đòi hành động thêm — đây là loại an toàn nhất để tăng số trận mỗi phiên.</p>
+      <div class="erow">
+        <b>Cơ chế</b><span>Mỗi trận góp vào một track sự kiện (điểm / token / vật phẩm rơi cuối trận). Đạt mốc → mở thưởng.</span>
+        <b>Biến thể</b><span>Win-streak ladder (chuỗi thắng leo thưởng) · Collection meter (nhặt mảnh cuối trận → đủ bộ đổi quà) · Event currency + Event shop (chơi tích token → mua đồ giới hạn).</span>
+        <b>Mục đích</b><span>Thưởng chính sự gắn bó core, friction = 0, đẩy số trận/phiên.</span>
+        <b>Hook tiền</b><span>Bán booster (×2 điểm) hoặc "event pass" mở thêm nhánh thưởng.</span>
+        <b>Currency</b><span>Event token, Shard, Coin.</span>
+      </div>
+      <div class="evt-examples"><span>Win-streak</span><span>Collection meter</span><span>Event Pass</span><span>Login combo</span></div>
+    </div>
+
+    <div class="evt">
+      <span class="etype">Type 2 · Tách biệt core</span>
+      <h3>Minigame</h3>
+      <p class="ebody">Một chế độ chơi KHÁC hẳn, không liên quan combat tát. Vui, casual, thường thiên luck — tạo dopamine kiểu khác và đổi gió.</p>
+      <div class="erow">
+        <b>Cơ chế</b><span>Gameplay riêng + điều khiển riêng + thưởng riêng (thường random). Giới hạn lượt (free + mua thêm).</span>
+        <b>Biến thể</b><span>"Tát trúng đích" (tap timing) · Vòng quay may mắn · Máy gắp thú · Whack-a-mole theo lễ.</span>
+        <b>Mục đích</b><span>Chống nhàm, luck-aha cho mọi người (không cần skill), surprise reward.</span>
+        <b>Hook tiền</b><span>Mua lượt bằng gem; gói sự kiện.</span>
+        <b>Currency</b><span>Gem (mua lượt), Event token, thưởng đa dạng.</span>
+      </div>
+      <div class="evt-examples"><span>Vòng quay</span><span>Tát đích</span><span>Máy gắp</span><span>Lật thẻ</span></div>
+    </div>
+
+    <div class="evt">
+      <span class="etype">Type 3 · Khuyến khích dùng tính năng</span>
+      <h3>Quest &amp; Mission</h3>
+      <p class="ebody">Đẩy người chơi <em>dùng các tính năng</em> trong game để nhận thưởng &amp; tích lũy. Vừa dạy feature vừa tạo thói quen — và là phễu dẫn tới hệ thống kiếm tiền.</p>
+      <div class="erow">
+        <b>Cơ chế</b><span>Danh sách nhiệm vụ có tiến trình + nút Nhận. Tầng: Daily / Weekly / Season / Achievement.</span>
+        <b>Ví dụ</b><span>"Nâng 1 cấp găng" · "Chơi 3 nhân vật khác nhau" · "Dùng 5 fatality" · "Thắng 3 trận xếp hạng" · "Né 10 cú perfect".</span>
+        <b>Mục đích</b><span>Dẫn người chơi khám phá &amp; dùng feature (kể cả feature monetize), tạo habit daily.</span>
+        <b>Hook tiền</b><span>Nhiệm vụ cho Pass XP → đẩy mua Battle Pass premium; dẫn tới lootbox/shop.</span>
+        <b>Currency</b><span>Coin, Gem, Pass XP, Shard.</span>
+      </div>
+      <div class="evt-examples"><span>Daily</span><span>Weekly</span><span>Season Pass</span><span>Achievements</span></div>
+    </div>
+
+    <div class="evt">
+      <span class="etype">Type 4 · Cạnh tranh &amp; xã hội</span>
+      <h3>Tournament &amp; Clan War</h3>
+      <p class="ebody">Lớp cạnh tranh cao cấp &amp; gắn kết xã hội. Giải đấu cá nhân + chiến tranh bang hội. Đây là nơi giữ chân hardcore/whale mạnh nhất.</p>
+      <div class="erow">
+        <b>Tournament</b><span>Thể thức đua điểm / bảng đấu, cuối tuần, thưởng độc quyền + bảng xếp hạng riêng.</span>
+        <b>Clan War</b><span>Bang hội (nhóm người chơi) đua bằng tổng thành tích / trận war định kỳ; thưởng chung + clan shop + đóng góp.</span>
+        <b>Mục đích</b><span>Cạnh tranh đỉnh, giữ chân xã hội (clan = lý do quay lại mạnh nhất), prestige.</span>
+        <b>Hook tiền</b><span>Vé tham gia / hồi sinh, clan shop, gói mùa giải.</span>
+        <b>Currency</b><span>Trophy, Gem, Clan currency, thưởng độc quyền.</span>
+      </div>
+      <div class="evt-examples"><span>Weekend Cup</span><span>Clan War</span><span>Clan Shop</span><span>Ranked Ladder</span></div>
+    </div>
+
+    <div class="guard" style="margin-top:30px"><b>LỊCH LÝ TƯỞNG.</b> Core-based = nền (luôn bật) · Quest = daily/weekly · Minigame xoay theo mùa · Tournament/Clan war cuối tuần. Tất cả cắm vào <em>Battle Pass mùa</em> làm trục xương sống — mọi event đều đẩy Pass XP để hội tụ về một tiến trình.</div>
+  </div>
+</section>
+
+<!-- LAYOUTS -->
+<section class="layouts" id="layouts">
+  <div class="wrap reveal">
+    <span class="num">18 — LAYOUTS PER FEATURE</span>
+    <span class="eyebrow">Wireframe theo tính năng · mở rộng Ch.11</span>
+    <h2>Màn hình <span class="accent">từng feature</span>.</h2>
+    <p class="lead">Nguyên tắc cho mọi sự kiện: phải <strong style="color:var(--pow)">dễ thấy</strong> (banner ở Home + badge tab Events), có <strong style="color:var(--pow)">đồng hồ đếm ngược</strong> (FOMO), và phần thưởng <strong style="color:var(--pow)">rõ trước khi tham gia</strong>.</p>
+
+    <div class="flowstrip" style="margin-top:26px">
+      <span class="fnode key">Home (banner)</span><span class="farr">→</span>
+      <span class="fnode">Events Hub</span><span class="farr">→</span>
+      <span class="fnode">Màn sự kiện cụ thể</span>
+      <span class="floop">Một chạm từ banner Home vào thẳng event đang gần kết thúc.</span>
+    </div>
+
+    <div class="screen-grid">
+      <div class="phone"><div class="scr">
+        <div class="wb bar">← SỰ KIỆN</div>
+        <div class="wb tall acc">🔥 Event nóng · ⏳2d 4h</div>
+        <div class="wb tall">🏆 Giải cuối tuần · ⏳1d</div>
+        <div class="wb tall mint">🎯 Win-streak đang chạy</div>
+        <div class="wb grow">🎡 Minigame · 📋 Quest · ⚔️ Clan War</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Events Hub</div><div class="pdesc">Mọi sự kiện một chỗ, mỗi cái một đồng hồ đếm ngược.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar">← Chuỗi thắng</div>
+        <div class="wb hero">🔥 Đang thắng: 4</div>
+        <div class="rowwb"><div class="wb" style="flex:1">M1✓</div><div class="wb" style="flex:1">M3✓</div><div class="wb acc" style="flex:1">M5🎁</div><div class="wb" style="flex:1">M7</div></div>
+        <div class="wb tall mint">Mốc kế: 5 thắng → Skin</div>
+        <div class="wb cta">CHƠI TIẾP</div>
+      </div><div class="pname">Win-streak (Core)</div><div class="pdesc">Cứ thắng là leo mốc — không làm gì thêm, chơi như bình thường.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar">← Vòng quay may mắn</div>
+        <div class="wb hero" style="background:rgba(255,203,31,.13)">🎡 WHEEL</div>
+        <div class="wb tall">Lượt free ●●○ · +mua gem</div>
+        <div class="wb win">QUAY!</div>
+        <div class="wb bar">Thưởng: 🪙 💎 🧩 skin</div>
+      </div><div class="pname">Minigame</div><div class="pdesc">Chế độ tách biệt, thiên luck. Lượt giới hạn, mua thêm bằng gem.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="rowwb"><div class="wb bar" style="flex:1">Daily</div><div class="wb bar acc" style="flex:1">Weekly</div><div class="wb bar" style="flex:1">Mùa</div></div>
+        <div class="rowwb"><div class="wb grow">Thắng 3 ▓▓░</div><div class="wb win" style="width:34%">NHẬN</div></div>
+        <div class="rowwb"><div class="wb grow">Nâng găng ▓▓▓</div><div class="wb win" style="width:34%">NHẬN</div></div>
+        <div class="wb grow">Dùng 3 hero ▓░░</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Quest log</div><div class="pdesc">Tab Daily/Weekly/Mùa. Tiến trình + nút Nhận. Đẩy dùng feature.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar acc">SEASON PASS · Lv12 ⏳18d</div>
+        <div class="rowwb"><div class="wb" style="flex:1">Free</div><div class="wb acc" style="flex:1">Free</div><div class="wb" style="flex:1">Free</div></div>
+        <div class="rowwb"><div class="wb" style="flex:1;background:rgba(255,203,31,.15)">💎Pro</div><div class="wb" style="flex:1;background:rgba(255,203,31,.15)">Skin</div><div class="wb" style="flex:1;background:rgba(255,203,31,.15)">Fatal</div></div>
+        <div class="wb tall mint">Tiến trình ▓▓▓▓░</div>
+        <div class="wb cta">MỞ PREMIUM</div>
+      </div><div class="pname">Battle Pass</div><div class="pdesc">2 track Free/Premium cuộn ngang theo tier. Thưởng độc quyền mùa.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar">🏆 GIẢI CUỐI TUẦN ⏳1d 6h</div>
+        <div class="wb tall win">Hạng của bạn: #14</div>
+        <div class="rowwb grow"><div class="wb" style="flex:1">#1 …</div><div class="wb" style="flex:1">#2 …</div></div>
+        <div class="wb tall acc">Top 50 → Skin độc quyền</div>
+        <div class="wb cta">VÀO ĐẤU</div>
+      </div><div class="pname">Tournament</div><div class="pdesc">Bảng đua điểm cuối tuần. Thưởng theo ngưỡng top.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar">🛡️ BANG: Vả Thủ Hội</div>
+        <div class="wb hero">Logo bang · 28/30</div>
+        <div class="rowwb"><div class="wb" style="flex:1">Chat</div><div class="wb acc" style="flex:1">War</div><div class="wb" style="flex:1">Shop</div></div>
+        <div class="wb tall">Đóng góp tuần ▓▓▓░</div>
+        <div class="wb nav">Home·Shop·Heroes·Pass·Events</div>
+      </div><div class="pname">Clan hub</div><div class="pdesc">Chat, war, shop. Đóng góp &amp; lý do quay lại xã hội.</div></div>
+
+      <div class="phone"><div class="scr">
+        <div class="wb bar acc">⚔️ CLAN WAR ⏳12h</div>
+        <div class="rowwb"><div class="wb mint" style="flex:1">Bang ta 1,240</div><div class="wb acc" style="flex:1">Địch 1,180</div></div>
+        <div class="wb hero">Bảng đóng góp thành viên</div>
+        <div class="wb tall win">Thắng → Clan currency + rương</div>
+        <div class="wb cta">ĐÁNH CHO BANG</div>
+      </div><div class="pname">Clan war</div><div class="pdesc">Hai bang đua tổng điểm. Mỗi trận của bạn góp cho bang.</div></div>
+    </div>
+
+    <div class="guard" style="margin-top:34px"><b>UX SỰ KIỆN.</b> Discoverability: banner Home + badge đỏ trên tab Events. FOMO: đồng hồ đếm ngược rõ ở mọi event. Reward clarity: luôn hiện "được gì" trước khi vào. One-tap: từ banner Home vào thẳng. Chống spam: giới hạn số badge cùng lúc, ưu tiên event sắp hết hạn.</div>
+  </div>
+</section>
+
+<!-- POWER SYSTEMS -->
+<section class="power" id="power">
+  <div class="wrap reveal">
+    <span class="num">19 — POWER SYSTEMS</span>
+    <span class="eyebrow">4 tầng theo vòng đời · số liệu khởi điểm để tune</span>
+    <h2>Hệ thống <span class="accent">sức mạnh</span>.</h2>
+    <p class="lead">Bốn tầng mở dần theo vòng đời người chơi. Mỗi tầng có <em>currency riêng</em>, <em>mục đích riêng</em>, và đẩy tam giác skill/stats/luck (Ch.05) theo cách khác nhau — thêm đúng một trục quyết định mỗi lần.</p>
+
+    <table class="tbl">
+      <tr><th>Tầng</th><th>Khi nào</th><th>Hệ thống</th><th>Currency</th><th>Vai trò</th></tr>
+      <tr><td class="rowlbl">Early</td><td>Ngày đầu</td><td>Nâng raw hero (ATK/HP/Income)</td><td>🪙 Gold</td><td>Tiến trình tức thì, dễ hiểu</td></tr>
+      <tr><td class="rowlbl">Mid</td><td>Tuần 2+</td><td>Equipment qua Lootbox (stat nhẹ + set + passive)</td><td>🎮 chơi + 💎 skip</td><td>Gacha core, chiều sâu build</td></tr>
+      <tr><td class="rowlbl">Semi-late</td><td>Tháng 1+</td><td>Hero (đổi ngoại hình + passive + evolve)</td><td>🪙 Gold · Hero XP · 🧩 Mảnh</td><td>Playstyle, fatality, sưu tập</td></tr>
+      <tr><td class="rowlbl">Late</td><td>Endgame</td><td>Trophy → tăng hard cap stats</td><td>🏆 Trophy (không mua)</td><td>Prestige, giữ công bằng đỉnh</td></tr>
+    </table>
+
+    <div class="formula-box" style="margin-top:30px">
+      <div class="ftitle">⚙️ Power Score (matchmaking &amp; league)</div>
+      <code>Power Score =
+  <span class="hl">Raw Hero</span>  : ATK + HP/10 + Income-weight     (Gold)
++ <span class="hl">Equipment</span> : Σ stat item + trọng số set       (Lootbox)
++ <span class="hl">Hero</span>      : base × (1+Level/k) × (1+0.15×(Star−1)) + skill
++ <span class="hl">Training</span>  : × (1 + Σ% buff permanent)        (Mồ Hôi)
++ <span class="hl2">Hard Cap</span>  : trần do Trophy mở — gate tất cả tầng trên
++ <span class="hl">Account</span>   : level × 2</code>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">① EARLY — Raw Hero Upgrade <span style="color:var(--blush);font-size:.7rem;font-family:'Space Mono',monospace">· Gold</span></h2>
+    <p class="lead" style="margin-top:4px">Nâng thẳng chỉ số nền bằng Gold. Đơn giản, ai cũng làm được, không gacha — đây là tầng onboarding của sức mạnh.</p>
+    <table class="tbl">
+      <tr><th>Stat raw</th><th>Hiệu ứng</th><th>Nguồn</th></tr>
+      <tr><td class="rowlbl">ATK</td><td>+ sát thương nền</td><td class="amt">🪙 Gold</td></tr>
+      <tr><td class="rowlbl">HP</td><td>+ máu</td><td class="amt">🪙 Gold</td></tr>
+      <tr><td class="rowlbl">Income</td><td>+ % Gold nhận mỗi trận</td><td class="amt">🪙 Gold</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Đường cong mũ (~1.75×/cấp). <strong style="color:var(--pow)">Income</strong> tạo vòng cày: nâng income → mỗi trận nhiều Gold hơn → nâng tiếp, cảm giác idle. League gate giữ matchmaking công bằng. <strong style="color:var(--blush)">Level raw hero RESET khi Prestige</strong> (Ch.24) → đây là tầng bị reset trong vòng meta.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">② MID — Equipment qua Lootbox <span style="color:var(--blush);font-size:.7rem;font-family:'Space Mono',monospace">· kiếm bằng chơi · gacha core</span></h2>
+    <p class="lead" style="margin-top:4px">Trang bị (<strong>không đổi ngoại hình</strong>) đến từ <strong style="color:var(--pow)">lootbox kiếm bằng chơi</strong> (Ch.23) — KHÔNG quay trực tiếp bằng gem. Cộng chỉ số nhẹ + set bonus effect đặc biệt; rarity cao mang <strong style="color:var(--pow)">passive gắn vào core action</strong>. Gem chỉ để skip timer / mua box ở limited shop.</p>
+    <p style="font-size:.82rem;opacity:.85;margin-top:6px" class="mono">6 slot: Găng · Nhẫn · Vòng tay · Băng tay · Bùa · Chai dầu (gãi). Lootbox &amp; rates ở Ch.23.</p>
+    <table class="tbl" style="margin-top:12px">
+      <tr><th>Rarity</th><th>Stat</th><th>Passive</th></tr>
+      <tr><td class="rowlbl"><span class="rar c"></span>Common / <span class="rar m"></span>Magic</td><td>Nhẹ</td><td>—</td></tr>
+      <tr><td class="rowlbl"><span class="rar r"></span>Rare</td><td>TB</td><td>1 passive thường</td></tr>
+      <tr><td class="rowlbl"><span class="rar e"></span>Epic</td><td>Cao</td><td>1 passive mạnh</td></tr>
+      <tr><td class="rowlbl"><span class="rar l"></span>Legendary</td><td>Cao nhất</td><td>Passive độc đáo + thuộc set</td></tr>
+    </table>
+    <h2 style="font-size:1rem;margin-top:26px">Passive gắn vào core action</h2>
+    <table class="tbl">
+      <tr><th>Core action</th><th>Passive ví dụ (rarity cao)</th></tr>
+      <tr><td class="rowlbl">Đánh trúng</td><td>+rage · gây chảy máu · +income lượt đó</td></tr>
+      <tr><td class="rowlbl">Đánh hụt</td><td>+crit cho cú kế · hoàn 1 phần stamina <span class="good">(an ủi khi miss)</span></td></tr>
+      <tr><td class="rowlbl">Né (đẹp)</td><td>+shield · phản đòn nhẹ · hồi stamina</td></tr>
+      <tr><td class="rowlbl">Né hụt</td><td>giảm 30% sát thương nhận <span class="good">(đệm đau)</span> · +rage (tức nước vỡ bờ)</td></tr>
+      <tr><td class="rowlbl">Shield</td><td>mỗi 3 lượt nhận 1 shield chặn trọn 1 đòn</td></tr>
+      <tr><td class="rowlbl">Hồi máu</td><td>thắng lượt hồi % HP · perfect → hút máu</td></tr>
+    </table>
+    <h2 style="font-size:1rem;margin-top:26px">Set bonus (effect đặc biệt)</h2>
+    <table class="tbl">
+      <tr><th>Bộ</th><th>2 món</th><th>4 món</th></tr>
+      <tr><td class="rowlbl">Đấu Sĩ</td><td>+ATK</td><td>Đánh trúng → +rage</td></tr>
+      <tr><td class="rowlbl">Lì Đòn</td><td>+HP</td><td>Né hụt giảm 40% dame</td></tr>
+      <tr><td class="rowlbl">Phản Xạ</td><td>+Reflex</td><td>Né đẹp → phản đòn free</td></tr>
+      <tr><td class="rowlbl">Hút Máu</td><td>+lifesteal</td><td>Perfect hồi máu nhiều</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Người chơi mở box &amp; chọn passive hợp <em>playstyle</em> mình → chiều sâu build mà không phá ngoại hình. Đây là nơi luck (lootbox) cắm vào tam giác.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">③ SEMI-LATE — Hero <span style="color:var(--blush);font-size:.7rem;font-family:'Space Mono',monospace">· Gold + Hero XP + Mảnh</span></h2>
+    <p class="lead" style="margin-top:4px">Hero là nhân vật <strong>đổi ngoại hình</strong>, mỗi hero một bộ: <strong style="color:var(--pow)">passive cao cấp đổi playstyle</strong>, mechanic đặc thù, fatality cuốn hút, và skill + visual diễn gắn với core action (đánh/né/crit/KO). Đây là nơi visual &amp; cutscene tỏa sáng (Ch.08).</p>
+    <table class="tbl">
+      <tr><th>Trục</th><th>Cơ chế</th><th>Currency</th></tr>
+      <tr><td class="rowlbl">Nâng cấp</td><td>Level hero → +stat &amp; mở Special / Skill (Ch.25)</td><td class="amt">🪙 Gold + Hero XP</td></tr>
+      <tr><td class="rowlbl">Evolve (lên sao)</td><td>1★→6★ → unlock/upgrade skill + skin tiến hóa</td><td class="amt">🧩 Mảnh hero</td></tr>
+      <tr><td class="rowlbl">Nguồn mảnh</td><td>Lootbox · limited shop · IAP · Dungeon (Ch.22)</td><td class="amt">🎁 / 💎 / $ / 🎮</td></tr>
+    </table>
+    <h2 style="font-size:1rem;margin-top:26px">Ví dụ hero &amp; passive (minh họa)</h2>
+    <table class="tbl">
+      <tr><th>Hero</th><th>Passive đổi playstyle</th><th>Fatality</th></tr>
+      <tr><td class="rowlbl">Chad <span class="rar e"></span></td><td>Cứ 3 perfect → buff +30% dame 1 lượt (tích "gym buff")</td><td>Đập bàn thờ cơ bắp</td></tr>
+      <tr><td class="rowlbl">Nonna <span class="rar r"></span></td><td>Dép Phản Đòn: né đẹp luôn phản 50% dame; rất trâu</td><td>Vả bằng dép tổ ong</td></tr>
+      <tr><td class="rowlbl">Influencer <span class="rar l"></span></td><td>Selfie Né: sắp ăn crit → 35% tự né + "đăng story"</td><td>Livestream nhục đối thủ</td></tr>
+      <tr><td class="rowlbl">Bảo vệ ngủ gật <span class="rar c"></span></td><td>Tỉnh Giấc: HP thấp → +reflex mạnh</td><td>Vụt gậy baton</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Hero = nơi <em>kỹ năng được thể hiện</em> (playstyle khác nhau) + sưu tập + fatality viral. Rarity hero quyết định độ độc đáo của passive &amp; mechanic.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:44px">④ LATE — Trophy / Hard Cap <span style="color:var(--blush);font-size:.7rem;font-family:'Space Mono',monospace">· chỉ từ chơi, KHÔNG mua</span></h2>
+    <p class="lead" style="margin-top:4px">Trophy <strong>chỉ kiếm bằng cách chơi</strong>, KHÔNG mua bằng gem. <strong style="color:var(--pow)">Nguồn chính: Prestige</strong> — gacha Trophy bằng Mồ Hôi (Ch.24); bổ sung từ leo league, sự kiện, tính năng cao cấp. Trophy <strong style="color:var(--pow)">nâng HARD CAP của stats</strong> — trần tối đa mà các tầng dưới được phép đạt.</p>
+    <table class="tbl">
+      <tr><th>Mốc Trophy</th><th>Hard cap mở</th></tr>
+      <tr><td class="rowlbl">1,000</td><td class="amt">+5% trần ATK/HP</td></tr>
+      <tr><td class="rowlbl">5,000</td><td class="amt">+12% trần</td></tr>
+      <tr><td class="rowlbl">20,000</td><td class="amt">+25% trần + slot prestige</td></tr>
+      <tr><td class="rowlbl">50,000+</td><td class="amt">+40% trần + danh hiệu mùa</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Là đòn bẩy <strong>chống pay-to-win ở đỉnh</strong>: người nạp đầy nhanh ba tầng dưới, nhưng muốn vượt trần phải <em>chơi</em>. Tiền mua tốc độ &amp; chiều sâu; trần do chơi quyết định. (Khác điểm rank mùa vốn reset — đây là tích lũy lifetime, permanent.) Cao thủ F2P chăm chơi mở cap cao → cạnh tranh được whale.</p>
+
+    <div class="formula-box" style="margin-top:30px;border-color:var(--mint);background:rgba(124,255,155,.06)">
+      <div class="ftitle" style="color:var(--mint)">📐 Bốn tầng map vào tam giác</div>
+      <code><span class="hl">Early</span>     stats nhẹ → skill còn trội (giai đoạn dính)
+<span class="hl">Mid</span>       luck (lootbox) + chiều sâu passive
+<span class="hl">Semi-late</span> kỹ năng thể hiện qua playstyle + sưu tập
+<span class="hl">Late</span>      cap giữ công bằng, neo skill ở đỉnh</code>
+    </div>
+
+    <div class="skillfloor">
+      <b>🛡️ Sàn skill — KHÔNG mua được (neo của tam giác)</b>
+      <p style="margin-top:8px;font-size:.9rem">Perfect timing <strong>luôn bỏ qua 25% defense</strong> bất kể stat, + chip dame theo HP địch. Cùng với <strong>Hard Cap chỉ-mở-bằng-chơi</strong>, đỉnh game luôn thưởng kỹ năng &amp; công sức — đây là thứ chống "lộ bài" ở Ch.05, ở cả ba lẫn bốn tầng.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLAN -->
+<section class="clan" id="clan">
+  <div class="wrap reveal">
+    <span class="num">20 — CLAN &amp; CLAN WAR</span>
+    <span class="eyebrow">Social glue · lý do quay lại mạnh nhất</span>
+    <h2>Bang hội &amp; <span class="accent">chiến tranh</span>.</h2>
+    <p class="lead">Sau combat, clan là thứ giữ chân số một: cảm giác <em>thuộc về một nhóm</em>, đóng góp, và đua war theo nhịp. Thiết kế quanh ba thứ đó.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:40px">Cấu trúc bang</h2>
+    <table class="tbl">
+      <tr><th>Vai trò</th><th>Quyền</th></tr>
+      <tr><td class="rowlbl">Bang chủ</td><td>Toàn quyền: set war, kick, thăng cấp, giải tán</td></tr>
+      <tr><td class="rowlbl">Phó bang</td><td>Kick member, bắt đầu war, mời</td></tr>
+      <tr><td class="rowlbl">Trưởng lão</td><td>Mời, kick member thường</td></tr>
+      <tr><td class="rowlbl">Thành viên</td><td>Tham gia, đóng góp</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Quy mô 30 người. Gia nhập: Mở · Yêu cầu duyệt · Mời · Ngưỡng trophy tối thiểu.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Cấp bang &amp; perk</h2>
+    <table class="tbl">
+      <tr><th>Cấp bang</th><th>Perk mở khóa</th></tr>
+      <tr><td class="rowlbl">Lv 1</td><td>Chat, war cơ bản</td></tr>
+      <tr><td class="rowlbl">Lv 5</td><td>+5% coin cho mọi member</td></tr>
+      <tr><td class="rowlbl">Lv 10</td><td>War reward +10%, slot war 20</td></tr>
+      <tr><td class="rowlbl">Lv 15</td><td>+shard từ event, slot war 30</td></tr>
+      <tr><td class="rowlbl">Lv 20</td><td>Skin bang độc quyền, +10% coin</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Clan XP tích từ hoạt động member (chơi, war, clan quest).</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Tính năng &amp; clan currency</h2>
+    <div class="mgrid">
+      <div class="mcard"><span class="tier safe">Gắn kết</span><h4>Clan chat</h4><p>Trò chuyện, hẹn war, khoe clip.</p></div>
+      <div class="mcard"><span class="tier safe">Co-op</span><h4>Clan quest</h4><p>Mục tiêu chung tuần → clan currency.</p></div>
+      <div class="mcard"><span class="tier cash">Sink</span><h4>Clan shop</h4><p>Clan currency → mảnh, coin, skin bang, rương.</p></div>
+      <div class="mcard"><span class="tier safe">Vui</span><h4>Đấu giao hữu</h4><p>Đấu trong bang, không tính rank.</p></div>
+    </div>
+    <table class="eco" style="margin-top:18px">
+      <tr><th>Clan currency</th><th>Nguồn ra</th><th>Chỗ tiêu</th></tr>
+      <tr><td class="rowlbl">🛡️ Clan Coin</td><td class="src">Thắng war, clan quest, đóng góp ngày</td><td class="snk">Clan shop (mảnh/coin/skin/rương)</td></tr>
+    </table>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Clan War — chu kỳ 3 ngày</h2>
+    <p class="lead" style="margin-top:4px">War chạy thành một micro-cycle 3 ngày (khớp lớp "3 ngày" ở Ch.21), lặp hằng tuần.</p>
+    <div class="war-cycle">
+      <div class="wc"><div class="wcd">Ngày 1 · Chuẩn bị</div><p>Bang đăng ký; matchmaking ghép clan đối thủ cùng rating.</p></div>
+      <div class="wc"><div class="wcd">Ngày 2 · Khai chiến</div><p>Mỗi member có 8 "war slap". Thắng = +điểm cho bang.</p></div>
+      <div class="wc"><div class="wcd">Ngày 3 · Kết thúc</div><p>Bang nhiều điểm hơn thắng → rating +, member nhận rương theo đóng góp.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Thể thức &amp; phần thưởng war</h2>
+    <table class="tbl">
+      <tr><th>Hạng mục</th><th>Chi tiết</th></tr>
+      <tr><td class="rowlbl">Scoring</td><td>Mỗi member 8 lượt war; mỗi thắng = điểm theo độ khó. Tổng điểm bang vs bang.</td></tr>
+      <tr><td class="rowlbl">Matchmaking</td><td>Ghép theo clan rating/power → war công bằng.</td></tr>
+      <tr><td class="rowlbl">Thưởng cá nhân</td><td>Rương (gem/shard/coin) theo điểm đóng góp của riêng mình.</td></tr>
+      <tr><td class="rowlbl">Thưởng bang</td><td>Clan Coin + rating +/− → leo war league.</td></tr>
+    </table>
+    <table class="eco" style="margin-top:18px">
+      <tr><th>War League (cho bang)</th><th>Thưởng mùa</th></tr>
+      <tr><td class="rowlbl">Đồng → Bạc → Vàng</td><td class="amt">Tăng dần coin/mảnh</td></tr>
+      <tr><td class="rowlbl">Cao thủ → Vô địch</td><td class="amt">Skin bang + rương lớn độc quyền</td></tr>
+    </table>
+
+    <div class="guard" style="margin-top:30px"><b>CHỐNG ĂN BÁM &amp; CÔNG BẰNG.</b> Phải dùng ≥1 war slap mới đủ điều kiện nhận thưởng (chống free-rider). Matchmaking war theo clan power. Bang chủ kick được member inactive. Mục tiêu: war luôn căng &amp; công bằng, không ai gánh không.</div>
+  </div>
+</section>
+
+<!-- LIVEOPS CALENDAR -->
+<section class="calendar" id="calendar">
+  <div class="wrap reveal">
+    <span class="num">21 — LIVEOPS CALENDAR</span>
+    <span class="eyebrow">4 lớp lồng nhau · mở rộng Ch.14 &amp; Ch.17</span>
+    <h2>Lịch <span class="accent">xếp lớp</span>.</h2>
+    <p class="lead">LiveOps hiệu quả khi các nhịp <strong style="color:var(--pow)">lồng vào nhau</strong> — luôn có thứ sắp bắt đầu và thứ sắp kết thúc. Xếp theo 4 lớp thời gian, lệch pha nhau để không bao giờ "trống".</p>
+
+    <div class="cal-layers">
+      <div class="cal-row">
+        <div class="cal-lbl">Seasonal</div>
+        <div class="cal-track"><div class="cal-block season">MÙA: Battle Pass · theme · rank (6–8 tuần) →</div></div>
+      </div>
+      <div class="cal-row">
+        <div class="cal-lbl">1 Tháng</div>
+        <div class="cal-track"><div class="cal-block month">Event chủ đề + lịch điểm danh 28 ngày + leaderboard tháng</div></div>
+      </div>
+      <div class="cal-row">
+        <div class="cal-lbl">1 Tuần</div>
+        <div class="cal-track">
+          <div class="cal-block week" style="flex:1">T1 · reset mission · giải cuối tuần</div>
+          <div class="cal-block week" style="flex:1">T2</div>
+          <div class="cal-block week" style="flex:1">T3</div>
+          <div class="cal-block week" style="flex:1">T4</div>
+        </div>
+      </div>
+      <div class="cal-row">
+        <div class="cal-lbl">3 Ngày</div>
+        <div class="cal-track">
+          <div class="cal-block rush" style="flex:1">Rush</div>
+          <div class="cal-block" style="flex:1;background:transparent;border-color:transparent"></div>
+          <div class="cal-block rush" style="flex:1">War</div>
+          <div class="cal-block" style="flex:1;background:transparent;border-color:transparent"></div>
+          <div class="cal-block rush" style="flex:1">Sale</div>
+          <div class="cal-block" style="flex:1;background:transparent;border-color:transparent"></div>
+          <div class="cal-block rush" style="flex:1">Rush</div>
+        </div>
+      </div>
+      <div class="cal-axis"><div class="cal-lbl"></div><div class="ax"><span>Tuần 1</span><span>Tuần 2</span><span>Tuần 3</span><span>Tuần 4</span></div></div>
+    </div>
+
+    <table class="eco" style="margin-top:30px">
+      <tr><th>Lớp</th><th>Nhịp</th><th>Chạy gì</th><th>Mục đích</th></tr>
+      <tr><td class="rowlbl">3 Ngày</td><td>Micro</td><td>Mini-rush, clan war window, flash sale, login special 3 ngày</td><td>Nhịp đập ngắn, FOMO liên tục</td></tr>
+      <tr><td class="rowlbl">1 Tuần</td><td>Rhythm</td><td>Reset mission, giải cuối tuần, shop rotation, clan quest</td><td>Nhịp tuần quen thuộc</td></tr>
+      <tr><td class="rowlbl">1 Tháng</td><td>Mid</td><td>Event chủ đề lớn, login 28 ngày, leaderboard tháng, hero/skin drop</td><td>Mục tiêu trung hạn, big beat</td></tr>
+      <tr><td class="rowlbl">Seasonal</td><td>Macro (6–8 tuần)</td><td>Battle Pass, rank reset, theme + balance patch, thưởng độc quyền</td><td>Chu kỳ lớn nhất, refresh meta</td></tr>
+    </table>
+
+    <div class="guard" style="margin-top:30px"><b>NGUYÊN TẮC LỆCH PHA.</b> Đừng để mọi thứ reset cùng một ngày → tránh ngày "trống". Seasonal là trục; mọi lớp nhỏ đều đẩy <em>Pass XP</em> để hội tụ về một tiến trình. Cuối tuần là đỉnh (giải đấu + clan war + flash sale chồng nhau) → spike engagement &amp; doanh thu. Luôn có chủ đích để 1 thứ sắp xong + 1 thứ vừa mở.</div>
+  </div>
+</section>
+
+<!-- DUNGEONS & MODES -->
+<section class="modes" id="modes">
+  <div class="wrap reveal">
+    <span class="num">22 — DUNGEONS &amp; MODES</span>
+    <span class="eyebrow">Đổi gió · cày tài nguyên · phô diễn hài hước</span>
+    <h2>Chế độ &amp; <span class="accent">hang ổ</span>.</h2>
+    <p class="lead">Ngoài đấu xếp hạng 1v1, game cần các chế độ &amp; dungeon để đổi gió, cày tài nguyên cho 4 tầng sức mạnh (Ch.19), và làm bệ phóng cho cutscene hài hước. Tất cả giữ chất slapstick.</p>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Chế độ lõi</h3><span class="goal">→ PvP chính</span></div>
+      <div class="mgrid">
+        <div class="mcard"><span class="tier cash">Xếp hạng</span><h4>Đấu Hạng</h4><p>PvP 1v1 chính. Leo rank + cày Trophy (Ch.19 tầng 4). Trái tim của game.</p></div>
+        <div class="mcard"><span class="tier safe">Thư giãn</span><h4>Vả Dạo</h4><p>Không tính rank. Khởi động, thử hero/build mới, không mất trophy.</p></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Dungeon (PvE — nguồn progression)</h3><span class="goal">→ farm mảnh, gold, equipment</span></div>
+      <div class="mgrid">
+        <div class="mcard"><span class="tier cash">Leo tầng</span><h4>🗼 Tháp Vả</h4><p>Leo tầng vô tận, mỗi tầng một NPC ngộ nghĩnh khó dần (ông xăm trổ, gymbro, bà bán cá…), boss mỗi 10 tầng. Thưởng: <strong style="color:var(--pow)">mảnh hero</strong> + gold. Vé/ngày.</p></div>
+        <div class="mcard"><span class="tier safe">Xoay theo ngày</span><h4>📅 Dungeon Tài Nguyên</h4><p>Thứ 2 farm Gold · Thứ 3 Hero XP · Thứ 4 Mảnh · … Mỗi ngày một loại. Vé/ngày. Nuôi tầng Early &amp; Semi-late.</p></div>
+        <div class="mcard"><span class="tier care">Trùm hài</span><h4>👊 Trùm Vả</h4><p>Solo/co-op vs trùm khổng lồ buồn cười (em bé bự, võ sĩ sumo, bà Karen). Thưởng: <strong style="color:var(--pow)">equipment hiếm</strong> + mảnh. Tuần.</p></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Vô tận &amp; xã hội</h3><span class="goal">→ cạnh tranh PvE + co-op</span></div>
+      <div class="mgrid">
+        <div class="mcard"><span class="tier cash">Leaderboard</span><h4>💀 Vả Sống Còn</h4><p>Sóng đối thủ vô tận, đi xa nhất có thể, máu không hồi giữa sóng. Bảng xếp hạng + thưởng theo mốc.</p></div>
+        <div class="mcard"><span class="tier safe">Co-op bang</span><h4>🛡️ Hang Ổ (Clan Raid)</h4><p>Cả bang đánh chung một trùm theo lượt, góp sát thương. Loot chung + clan currency (Ch.20). Gắn kết &amp; lý do quay lại.</p></div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <div class="fghead"><h3>Chế độ vui xoay vòng</h3><span class="goal">→ cuối tuần, 1 mode/tuần (Ch.21)</span></div>
+      <div class="pgrid">
+        <div class="pillar"><h3 style="margin-top:0">🖐️ Tát Khổng Lồ</h3><p>Mọi cú tát dame ×3. Trận chớp nhoáng, hỗn loạn, vui.</p></div>
+        <div class="pillar"><h3 style="margin-top:0">😐 Mặt Dày</h3><p>HP ×3. Ai cũng trâu, trận kéo dài, đấu trí &amp; hài.</p></div>
+        <div class="pillar"><h3 style="margin-top:0">💀 Một Phát Chết</h3><p>1 HP. Perfect = KO ngay. Skill timing thuần túy.</p></div>
+        <div class="pillar"><h3 style="margin-top:0">🧈 Trơn Trượt</h3><p>Cửa sổ né random mỗi lượt. Loạn cào cào, ai cũng cười.</p></div>
+        <div class="pillar"><h3 style="margin-top:0">👯 Song Sinh</h3><p>Cùng hero &amp; equipment. Loại bỏ stats → pure skill.</p></div>
+        <div class="pillar"><h3 style="margin-top:0">🎰 Random Hero</h3><p>Bốc ngẫu nhiên hero mỗi trận. Học chơi mọi nhân vật.</p></div>
+      </div>
+    </div>
+
+    <div class="guard" style="margin-top:34px"><b>GẮN VÀO HỆ THỐNG.</b> Dungeon nuôi 4 tầng sức mạnh: Tháp Vả &amp; Resource Dungeon → mảnh/gold/XP (Early &amp; Semi-late); Trùm Vả → equipment hiếm (Mid); Đấu Hạng → Trophy (Late). Chế độ vui xoay theo lịch cuối tuần (Ch.21) để luôn tươi mới. Trùm &amp; fatality trong dungeon là <em>khoảnh khắc cutscene viral</em> (Ch.08).</div>
+  </div>
+</section>
+
+<!-- LOOTBOX -->
+<section class="lootbox" id="lootbox">
+  <div class="wrap reveal">
+    <span class="num">23 — LOOTBOX &amp; BOX SHOP</span>
+    <span class="eyebrow">Gacha core kiểu Clash Royale · chơi để mở, không quay bằng gem</span>
+    <h2>Hệ <span class="accent">lootbox</span>.</h2>
+    <p class="lead">Gacha core <strong style="color:var(--pow)">không phải</strong> kiểu "có gem là quay". Nó là lootbox kiểu Clash Royale: box kiếm bằng <em>chơi</em>, mở theo thời gian (hoặc skip bằng gem), cộng limited shop bán box. Gem là dầu bôi trơn (skip + mua box), không phải nút quay vô hạn — <strong style="color:var(--pow)">buộc người chơi phải chơi để tiến</strong>.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:40px">Kiếm box (chỉ từ chơi)</h2>
+    <table class="tbl">
+      <tr><th>Nguồn box</th><th>Cơ chế</th></tr>
+      <tr><td class="rowlbl">Win box</td><td>Thắng trận → rơi box (theo chu kỳ đảm bảo)</td></tr>
+      <tr><td class="rowlbl">Crown / Daily box</td><td>Chơi đủ "crown"/thắng mỗi ngày → box free</td></tr>
+      <tr><td class="rowlbl">Win-streak box</td><td>Chuỗi thắng → box xịn hơn</td></tr>
+      <tr><td class="rowlbl">Event / Quest box</td><td>Hoàn thành sự kiện/nhiệm vụ</td></tr>
+      <tr><td class="rowlbl">Dungeon box</td><td>Clear dungeon (Ch.22)</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Không có cách mua box <em>vô hạn</em> bằng gem — chỉ limited shop. Đây là điểm khác biệt cốt lõi với gacha-pull.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Slot &amp; timer mở box</h2>
+    <div class="war-cycle">
+      <div class="wc"><div class="wcd">5 slot box</div><p>Box chờ mở nằm trong 5 slot. Slot đầy → không nhận box mới (buộc mở/đợi).</p></div>
+      <div class="wc"><div class="wcd">Mở 1 lúc</div><p>Chỉ mở 1 box cùng thời điểm (như Clash Royale) → chiến thuật chọn mở cái nào trước.</p></div>
+      <div class="wc"><div class="wcd">Timer hoặc skip</div><p>Mỗi box có thời gian mở; skip bằng gem (giá theo thời gian còn lại) = gem sink chính.</p></div>
+    </div>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Loại box &amp; nội dung</h2>
+    <table class="tbl">
+      <tr><th>Box</th><th>Thời gian</th><th>Nội dung</th></tr>
+      <tr><td class="rowlbl"><span class="rar c"></span>Silver</td><td>3h</td><td>Equipment thường + ít gold</td></tr>
+      <tr><td class="rowlbl"><span class="rar r"></span>Gold</td><td>8h</td><td>Equipment + mảnh hero + gold</td></tr>
+      <tr><td class="rowlbl"><span class="rar e"></span>Magical</td><td>12h</td><td>Nhiều hơn, cơ hội Epic</td></tr>
+      <tr><td class="rowlbl"><span class="rar l"></span>Legendary</td><td>24h</td><td>Đảm bảo Legendary equipment hoặc mảnh hiếm</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Box chứa: <strong>equipment</strong> (Mid · Ch.19), <strong>mảnh hero</strong> (Semi-late · Ch.19), gold/gem. Mỗi box đảm bảo số lượng tối thiểu + % rarity (Ch.07). Đếm box → đảm bảo Rare/Epic sau N box (cycle như Clash Royale) → không bao giờ "đen tuyệt đối".</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Limited Box Shop</h2>
+    <div class="mgrid">
+      <div class="mcard"><span class="tier safe">Mỗi ngày</span><h4>Daily Shop</h4><p>Vài box giá gold/gem, refresh mỗi ngày. Có box gold rẻ cho F2P.</p></div>
+      <div class="mcard"><span class="tier cash">Sự kiện</span><h4>Special Offers</h4><p>Box theme/sự kiện, box "đảm bảo hero X" (kiểu banner). Mua bằng gem hoặc IAP.</p></div>
+      <div class="mcard"><span class="tier care">Giới hạn</span><h4>Đếm ngược</h4><p>Mỗi box shop có số lượng &amp; đồng hồ giới hạn — FOMO, nhưng KHÔNG vô hạn.</p></div>
+    </div>
+
+    <div class="formula-box" style="margin-top:30px">
+      <div class="ftitle">💎 Vai trò gem (làm rõ)</div>
+      <code><span class="hl">CÓ:</span>  skip timer mở box (chính) · mua box ở limited shop · +slot box
+<span class="hl2">KHÔNG:</span> nút "quay 10 lần" vô hạn bằng gem</code>
+    </div>
+
+    <div class="guard" style="margin-top:28px"><b>VÌ SAO MODEL NÀY.</b> Buộc <em>chơi để tiến</em> (engagement-first) → retention mạnh. Gem vẫn có giá trị thật (skip + box xịn) nhưng không phá nguyên tắc "phải chơi". Nhịp slot + timer kéo người quay lại (mở box xong mới nhận tiếp). F2P-friendly hơn pure gacha-pull, mà whale vẫn chi mạnh qua skip + limited shop + IAP.</div>
+  </div>
+</section>
+
+<!-- PRESTIGE -->
+<section class="prestige" id="prestige">
+  <div class="wrap reveal">
+    <span class="num">24 — PRESTIGE &amp; TRAINING</span>
+    <span class="eyebrow">Vòng meta endgame · reset để mạnh hơn vĩnh viễn</span>
+    <h2>Prestige &amp; <span class="accent">tập luyện</span>.</h2>
+    <p class="lead">Prestige là vòng meta-progression: <strong style="color:var(--pow)">reset tiến trình raw hero</strong> để nhận tiền tệ Prestige, dùng để (1) <strong style="color:var(--pow)">gacha Trophy</strong> nâng hard cap (Ch.19 tầng 4), và (2) mở/nâng <strong style="color:var(--pow)">Training</strong> — buff permanent gồm cả chỉ số cao cấp. Mỗi lần prestige bạn yếu đi tạm thời nhưng mạnh hơn vĩnh viễn → loop cày sâu (dopamine kiểu idle).</p>
+
+    <div class="flowstrip" style="margin-top:26px">
+      <span class="fnode">Nâng raw hero (Gold)</span><span class="farr">→</span>
+      <span class="fnode key">PRESTIGE (reset raw)</span><span class="farr">→</span>
+      <span class="fnode">+ 💦 Mồ Hôi</span><span class="farr">→</span>
+      <span class="fnode">Gacha Trophy + Training</span><span class="farr">↻</span>
+      <span class="floop">↻ Mạnh hơn (Training + cap) → lần sau prestige nhanh &amp; nhiều Mồ Hôi hơn → snowball.</span>
+    </div>
+
+    <div class="formula-box" style="margin-top:28px">
+      <div class="ftitle">💦 Mồ Hôi (tiền tệ Prestige)</div>
+      <code><span class="hl">Kiếm:</span>  Prestige (lượng = hàm theo tiến trình raw hero đã đạt)
+<span class="hl">Tiêu:</span>  Gacha Trophy · Training (buff permanent)
+<span class="hl2">KHÔNG:</span> mua bằng gem — Mồ Hôi chỉ đến từ CHƠI</code>
+    </div>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Vì Mồ Hôi (và do đó Trophy) chỉ từ prestige/chơi, nguyên tắc <em>"Trophy không nạp được"</em> được giữ nguyên. Càng đẩy raw hero xa trước khi reset → càng nhiều Mồ Hôi → khuyến khích "cày tới hạn rồi prestige".</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Reset gì · giữ gì</h2>
+    <table class="tbl">
+      <tr><th>Reset khi Prestige</th><th>Giữ vĩnh viễn</th></tr>
+      <tr><td class="bad">Level raw hero (ATK/HP/Income) — chỉ tầng Early</td><td class="good">Training (buff %)</td></tr>
+      <tr><td class="bad">Gold đã tiêu vào raw (không hoàn)</td><td class="good">Trophy &amp; hard cap</td></tr>
+      <tr><td>—</td><td class="good">Equipment, Hero, sao, mảnh</td></tr>
+      <tr><td>—</td><td class="good">Mọi currency khác (gem, gold tồn, …)</td></tr>
+    </table>
+    <p style="font-size:.84rem;opacity:.85;margin-top:8px">Chỉ tầng Early (raw hero) reset. Không đụng equipment/hero/trophy/training → người chơi không mất "tài sản thật", chỉ làm lại đường cong raw để lấy Mồ Hôi.</p>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Gacha Trophy bằng Mồ Hôi</h2>
+    <p class="lead" style="margin-top:4px">Tiêu Mồ Hôi để "roll Trophy" → ra lượng <strong style="color:var(--pow)">Trophy</strong> (đảm bảo trung bình) + đôi khi bonus (mảnh hero, gold). Đây là <strong>nguồn chính của Trophy</strong> — thứ nâng hard cap stats ở Ch.19.</p>
+    <table class="tbl">
+      <tr><th>Roll</th><th>Kết quả</th></tr>
+      <tr><td class="rowlbl">Trophy Roll thường</td><td>Lượng Trophy theo khoảng (variance nhẹ tạo dopamine)</td></tr>
+      <tr><td class="rowlbl">Bonus ngẫu nhiên</td><td>% nhỏ ra mảnh hero / gold kèm theo</td></tr>
+      <tr><td class="rowlbl">Đảm bảo</td><td>Trophy trung bình/roll ổn định — không "đen tuyệt đối"</td></tr>
+    </table>
+
+    <h2 style="font-size:1.2rem;margin-top:42px">Training — buff permanent (Mồ Hôi)</h2>
+    <p class="lead" style="margin-top:4px">Cây nâng cấp <strong>vĩnh viễn</strong> (không reset khi prestige). Mua bằng Mồ Hôi, node sau cần node trước.</p>
+    <h2 style="font-size:1rem;margin-top:22px">Cơ bản (% cộng dồn)</h2>
+    <table class="tbl">
+      <tr><th>Node</th><th>Hiệu ứng</th></tr>
+      <tr><td class="rowlbl">+% ATK</td><td>Nhân sát thương nền</td></tr>
+      <tr><td class="rowlbl">+% HP</td><td>Nhân máu</td></tr>
+      <tr><td class="rowlbl">+% Income</td><td>Thêm Gold mỗi trận</td></tr>
+    </table>
+    <h2 style="font-size:1rem;margin-top:22px">Cao cấp (mở dần theo bậc)</h2>
+    <table class="tbl">
+      <tr><th>Node cao cấp</th><th>Hiệu ứng</th></tr>
+      <tr><td class="rowlbl">Crit Rate</td><td>+% good-hit hóa crit</td></tr>
+      <tr><td class="rowlbl">Crit DMG</td><td>+% hệ số sát thương crit</td></tr>
+      <tr><td class="rowlbl">Double Hit</td><td>% cú tát bung thành 2 hit (burst + juicy "CHÁT CHÁT")</td></tr>
+      <tr><td class="rowlbl">Triple Hit</td><td>% bung thành 3 hit (mở sau Double Hit)</td></tr>
+      <tr><td class="rowlbl">Dmg Reduction</td><td>Giảm % sát thương nhận</td></tr>
+      <tr><td class="rowlbl">Reflex+ / Stamina+</td><td>Mở rộng cửa sổ né / thêm lần né</td></tr>
+      <tr><td class="rowlbl">Lifesteal / Shield / Execute</td><td>Hút máu nền · % nhận shield · +dame địch máu thấp</td></tr>
+    </table>
+
+    <div class="skillfloor" style="margin-top:30px">
+      <b>⚖️ Balance &amp; neo</b>
+      <p style="margin-top:8px;font-size:.9rem">Training &amp; chỉ số cao cấp vẫn nằm <strong>dưới Hard Cap</strong> (Trophy) — mọi power đều neo dưới trần, và trần chỉ mở bằng chơi/prestige. Double/Triple Hit có cap (vd Double ≤30%, Triple ≤10%) để không phá combat. Sàn skill (perfect xuyên 25% defense) giữ nguyên. Prestige Level càng cao → mở node Training mới + danh hiệu flex.</p>
+    </div>
+
+    <div class="guard" style="margin-top:28px"><b>VÌ SAO HỆ NÀY.</b> Tạo vòng meta endgame dài hạn giữ hardcore. Trophy/hard-cap đến từ <em>chơi</em> (prestige) chứ không từ ví tiền → giữ công bằng đỉnh game (khớp Ch.05 &amp; Ch.19). Double/Triple Hit + chỉ số cao cấp cho power fantasy &amp; visual đã mắt. Reset raw mỗi prestige tái tạo "đường cong tiến bộ" → dopamine lặp lại kiểu idle.</div>
+  </div>
+</section>
+
+<!-- HEROES -->
+<section class="heroes" id="heroes">
+  <div class="wrap reveal">
+    <span class="num">25 — HERO ROSTER</span>
+    <span class="eyebrow">20 hero · playstyle khác nhau rõ rệt</span>
+    <h2>Bộ <span class="accent">nhân vật</span>.</h2>
+    <p class="lead">20 hero, mỗi cái một <em>joke hình ảnh</em>, một passive <strong style="color:var(--pow)">đổi playstyle</strong>, mechanic đặc thù &amp; fatality riêng (Ch.19 tầng 3). Trải đều rarity &amp; lối chơi để meta đa dạng từ ngày đầu.</p>
+    <div class="skillfloor" style="margin-top:24px">
+      <b>⚡ Special (Skill Active) — đòn đặc trưng, chắc chắn trúng</b>
+      <p style="margin-top:8px;font-size:.9rem">Special &amp; Skill Active là <strong>một thứ</strong>: đòn ultimate đặc trưng của mỗi hero, <strong>sạc bằng Rage</strong> (tích khi đánh/bị đánh) — đầy thanh thì tung. <strong style="color:var(--mint)">Guaranteed damage</strong>: bỏ qua phase né (né chỉ giảm tối đa ~25%). Mục đích kép: <strong>phá thế giằng co</strong> khi hai bên hụt/né hoài làm trận lê thê, và <strong>định danh playstyle</strong> hero. Hero khởi đầu chưa mở Special đặc trưng (onboarding chỉ dùng đòn cơ bản + né); Special mở &amp; nâng qua evolve (lên sao, Ch.19), có visual/cutscene riêng.</p>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-card"><div class="hh"><span class="rar c"></span><h3>Security Sam 🛡️</h3><span class="htag">Comeback Tank</span></div><p class="joke">"Bảo vệ ngủ gật — càng gần thua càng tỉnh."</p><div class="hrow"><b>Passive</b><span>Tỉnh Giấc: HP &lt;40% → +25% reflex &amp; +15% dmg.</span><b>Special</b><span>Còi Báo Động: chắc chắn trúng + giảm reflex địch 1 lượt.</span><b>Mechanic</b><span>Càng thấp máu càng mạnh.</span><b>Fatality</b><span>Vụt baton xoay tít, còi hú.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar c"></span><h3>Bé Bún 🍬</h3><span class="htag">Phá đám</span></div><p class="joke">"Đứa trẻ ăn vạ, đánh lung tung nhưng khó lường."</p><div class="hrow"><b>Passive</b><span>Ăn Vạ: bị crit → 40% òa khóc → shield 1 đòn.</span><b>Special</b><span>Ném Bỉm: chắc trúng dmg nhỏ + giảm chính xác địch (bôi bẩn).</span><b>Mechanic</b><span>Hiệu ứng nhỏ ngẫu nhiên mỗi lượt.</span><b>Fatality</b><span>Ném đồ chơi tới tấp.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Nonna 👵</h3><span class="htag">Counter Tank</span></div><p class="joke">"Bà ngoại Ý — đụng vào là ăn dép."</p><div class="hrow"><b>Passive</b><span>Dép Phản Đòn: né đẹp → phản 50% sát thương.</span><b>Special</b><span>Vả Dép Bay: phóng dép chắc trúng + 30% choáng.</span><b>Mechanic</b><span>Trâu, thưởng lối chơi đếm nhịp.</span><b>Fatality</b><span>Vả liên hoàn bằng dép tổ ong.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Chef Tony 🔪</h3><span class="htag">DoT / Bleed</span></div><p class="joke">"Đầu bếp nóng tính, băm đối thủ như băm thịt."</p><div class="hrow"><b>Passive</b><span>Xắt Nhỏ: đòn trúng gây bleed cộng dồn.</span><b>Special</b><span>Phi Dao: chắc trúng + bleed mạnh.</span><b>Mechanic</b><span>Thắng đường dài bằng chảy máu.</span><b>Fatality</b><span>Chặt bằng thớt + rắc muối.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Ozeki 🤼</h3><span class="htag">Heavy / Immovable</span></div><p class="joke">"Sumo — đứng im một chỗ, không ai đẩy nổi."</p><div class="hrow"><b>Passive</b><span>Bất Động: miễn knockback + 20% dmg reduction; đòn chậm nặng.</span><b>Special</b><span>Húc Bụng: chắc trúng dmg lớn + đẩy lùi (cooldown dài).</span><b>Mechanic</b><span>Tank chậm-mạnh, đổi tempo.</span><b>Fatality</b><span>Đẩy văng khỏi võ đài.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Chad 💪</h3><span class="htag">Burst / Aggro</span></div><p class="joke">"Gymbro yêu bắp tay hơn cả ghét đối thủ."</p><div class="hrow"><b>Passive</b><span>Flex: cứ 3 perfect → buff +30% dmg 1 lượt.</span><b>Special</b><span>Đấm Thép: chắc trúng dmg cỡ crit.</span><b>Mechanic</b><span>Snowball perfect → burst.</span><b>Fatality</b><span>Đập bàn thờ cơ bắp, áo rách.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Karen 📢</h3><span class="htag">Debuff / Control</span></div><p class="joke">"Đòi gặp quản lý của… cả trận đấu."</p><div class="hrow"><b>Passive</b><span>Gặp Quản Lý: mỗi 2 lượt giảm 20% crit địch + choáng nhẹ.</span><b>Special</b><span>Hét Vào Mặt: chắc trúng + giảm dmg địch lượt sau.</span><b>Mechanic</b><span>Khắc chế burst/crit build.</span><b>Fatality</b><span>Triệu hồi đám đông phàn nàn.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Cowboy Tex 🤠</h3><span class="htag">Crit / Quickdraw</span></div><p class="joke">"Rút tay nhanh hơn rút súng."</p><div class="hrow"><b>Passive</b><span>Rút Tay Nhanh: cú đầu mỗi trận guaranteed crit; +crit dmg.</span><b>Special</b><span>Bắn Cảnh Cáo: chắc trúng dmg cao, xuyên giáp.</span><b>Mechanic</b><span>Bùng nổ sớm, crit build.</span><b>Fatality</b><span>Bắn chỉ thiên bằng găng súng lục.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar l"></span><h3>Brielle 🤳</h3><span class="htag">Luck / Evade</span></div><p class="joke">"Influencer — sắp ăn tát là kịp né để… đăng story."</p><div class="hrow"><b>Passive</b><span>Selfie Né: sắp ăn crit → 35% tự né + buff né lượt sau.</span><b>Special</b><span>Đèn Flash: chắc trúng + làm choáng (giảm né địch).</span><b>Mechanic</b><span>Luck-evade, khó bắt, chọc tức.</span><b>Fatality</b><span>Livestream nhục đối thủ toàn cầu.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar l"></span><h3>Mago 🎩</h3><span class="htag">Trickster / Feint</span></div><p class="joke">"Ảo thuật gia — không bao giờ chắc cú nào là thật."</p><div class="hrow"><b>Passive</b><span>Ảo Thuật: feint khó đọc hơn; 20% "biến mất" né hẳn 1 đòn.</span><b>Special</b><span>Thỏ Tấn Công: chắc trúng + đôi khi thêm hiệu ứng random.</span><b>Mechanic</b><span>Mind game đỉnh, thưởng feint.</span><b>Fatality</b><span>Cưa đôi trong hộp ảo thuật.</span></div></div>
+      <div class="hero-card"><div class="hh"><span class="rar c"></span><h3>Ông Tài Xế 🛵</h3><span class="htag">Tempo / Speed</span></div><p class="joke">"Bấm còi inh ỏi, tăng tốc bất ngờ giữa trận."</p><div class="hrow"><b>Passive</b><span>Tăng Tốc: 2 đòn đầu mỗi trận +reflex &amp; tốc độ.</span><b>Special</b><span>Phanh Gấp: chắc trúng + đẩy lùi địch.</span><b>Mechanic</b><span>Chiếm tempo sớm, dồn nhịp.</span><b>Fatality</b><span>Cán qua bằng xe ôm.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar c"></span><h3>Cô Bán Cá 🐟</h3><span class="htag">Debuff / Mùi</span></div><p class="joke">"Tát kèm mùi cá — ai cũng muốn tránh xa."</p><div class="hrow"><b>Passive</b><span>Mùi Cá: địch cạnh bên giảm độ chính xác.</span><b>Special</b><span>Quăng Cá: chắc trúng + giảm né địch.</span><b>Mechanic</b><span>Làm địch đánh hụt nhiều hơn.</span><b>Fatality</b><span>Úp nguyên thau cá lên đầu.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Thầy Yoga 🧘</h3><span class="htag">Evasion / Heal</span></div><p class="joke">"Dẻo như cao su, né trong tư thế hoa sen."</p><div class="hrow"><b>Passive</b><span>Thiền: mỗi lượt không bị đánh → +shield nhỏ.</span><b>Special</b><span>Bẻ Người: chắc trúng + tự hồi máu.</span><b>Mechanic</b><span>Né &amp; trụ dài, gặm máu.</span><b>Fatality</b><span>Trói địch bằng tư thế yoga.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Ninja 🥷</h3><span class="htag">Stealth / Crit</span></div><p class="joke">"Biến mất rồi xuất hiện ngay sau lưng."</p><div class="hrow"><b>Passive</b><span>Tàng Hình: sau né đẹp → đòn kế +crit.</span><b>Special</b><span>Phi Tiêu: chắc trúng nhiều phát nhỏ.</span><b>Mechanic</b><span>Né để mở crit, burst.</span><b>Fatality</b><span>Khói mù rồi chặt một nhát.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar r"></span><h3>Ông Già Noel 🎅</h3><span class="htag">Random / Gift</span></div><p class="joke">"Phát quà… hoặc phát đòn, tùy hên xui."</p><div class="hrow"><b>Passive</b><span>Túi Quà: bị đánh → 30% rơi 'quà' (buff random).</span><b>Special</b><span>Ném Quà: chắc trúng + hiệu ứng tốt ngẫu nhiên.</span><b>Mechanic</b><span>Chaos thiên về có lợi.</span><b>Fatality</b><span>Nhét địch vào bao tải quà.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Quý Bà Mèo 🐱</h3><span class="htag">Summon / Swarm</span></div><p class="joke">"Triệu hồi đàn mèo cào loạn xạ."</p><div class="hrow"><b>Passive</b><span>Đàn Mèo: mỗi 3 lượt triệu 1 mèo cào (chip dmg).</span><b>Special</b><span>Bầy Mèo Tấn Công: chắc trúng nhiều hit.</span><b>Mechanic</b><span>Sát thương cộng dồn từ minion.</span><b>Fatality</b><span>Chôn vùi đối thủ trong mèo.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Anh Xăm Trổ 💉</h3><span class="htag">Bruiser / Dọa</span></div><p class="joke">"Trợn mắt một cái là địch khựng lại."</p><div class="hrow"><b>Passive</b><span>Trợn Mắt: đầu trận giảm dmg địch vài lượt.</span><b>Special</b><span>Thiết Đầu Công: chắc trúng dmg lớn (húc đầu).</span><b>Mechanic</b><span>Áp đảo sớm, ép sai nhịp.</span><b>Fatality</b><span>Húc bay khỏi khung hình.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar e"></span><h3>Bà Đồng 🔮</h3><span class="htag">Prediction / Counter</span></div><p class="joke">"Biết trước cú tát của bạn từ kiếp trước."</p><div class="hrow"><b>Passive</b><span>Tiên Tri: đôi khi 'thấy trước' đòn → tự né.</span><b>Special</b><span>Lời Nguyền: chắc trúng + giảm crit địch.</span><b>Mechanic</b><span>Counter dựa vào dự đoán.</span><b>Fatality</b><span>Ếm bùa hóa cóc.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar l"></span><h3>DJ 🎧</h3><span class="htag">Rhythm / Combo</span></div><p class="joke">"Đánh theo nhịp drop — càng đúng beat càng đau."</p><div class="hrow"><b>Passive</b><span>Drop Beat: perfect liên tiếp → tăng tốc &amp; dmg theo combo.</span><b>Special</b><span>Bass Boost: chắc trúng + choáng theo sóng âm.</span><b>Mechanic</b><span>Thưởng cực lớn cho chuỗi perfect.</span><b>Fatality</b><span>Thả drop điếc tai.</span></div></div>
+
+      <div class="hero-card"><div class="hh"><span class="rar l"></span><h3>Robot 🤖</h3><span class="htag">Scaling / Overload</span></div><p class="joke">"Càng đánh càng nóng máy — quá tải thì bùng nổ."</p><div class="hrow"><b>Passive</b><span>Quá Nhiệt: tích heat mỗi đòn; đầy → buff lớn 1 lượt.</span><b>Special</b><span>Laser Tát: chắc trúng dmg cao, xuyên giáp.</span><b>Mechanic</b><span>Scaling theo thời gian trận.</span><b>Fatality</b><span>Tự hủy ôm chặt đối thủ.</span></div></div>
+    </div>
+    <p style="font-size:.84rem;opacity:.85;margin-top:18px" class="mono">Phân bố rarity: Common×4 · Rare×6 · Epic×6 · Legendary×4. Mỗi hero gợi ý synergy với một set ở Ch.26 (vd Chad ↔ Đấu Sĩ, Nonna ↔ Phản Xạ, Brielle ↔ May Mắn).</p>
+  </div>
+</section>
+
+<!-- SETS -->
+<section class="sets" id="sets">
+  <div class="wrap reveal">
+    <span class="num">26 — EQUIPMENT SETS</span>
+    <span class="eyebrow">20 set · 120 item (6 slot/set) · từ Lootbox (Ch.23)</span>
+    <h2>Bộ <span class="accent">trang bị</span>.</h2>
+    <p class="lead">6 slot mỗi bộ: Găng · Nhẫn · Vòng tay · Băng tay · Bùa · Chai dầu. Item cộng stat nhẹ; <strong style="color:var(--pow)">set bonus 2/4/6 món</strong> mới mang effect đặc biệt gắn vào core action (Ch.19 Mid). Mỗi set hợp một playstyle.</p>
+    <div class="set-grid">
+
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Đấu Sĩ</h3><span class="stag">Aggro / ATK</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Đấm Sắt (+ATK)</div><div class="it"><b>Nhẫn</b>Thôi Sơn (+crit dmg)</div><div class="it"><b>Vòng tay</b>Gân Guốc (+HP)</div><div class="it"><b>Băng tay</b>Chiến (+reflex)</div><div class="it"><b>Bùa</b>Hổ Báo (on-hit rage)</div><div class="it"><b>Chai dầu</b>Nóng (+ATK%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +ATK · <b>4pc</b> đánh trúng → +rage · <b>6pc</b> perfect → cú kế +50% dmg</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Lì Đòn</h3><span class="stag">Defense / HP</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Bọc Mút (+HP)</div><div class="it"><b>Nhẫn</b>Đá Tảng (+HP)</div><div class="it"><b>Vòng tay</b>Giáp (+def)</div><div class="it"><b>Băng tay</b>Dày (+reflex)</div><div class="it"><b>Bùa</b>Bất Hoại (dmg reduc)</div><div class="it"><b>Chai dầu</b>Cao Trâu (+HP%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +HP · <b>4pc</b> né hụt giảm 40% dmg · <b>6pc</b> HP&lt;50% → +15% dmg reduction</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Phản Xạ</h3><span class="stag">Dodge / Counter</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Lông Vũ (+reflex)</div><div class="it"><b>Nhẫn</b>Chớp (+reflex)</div><div class="it"><b>Vòng tay</b>Nhanh (+stamina)</div><div class="it"><b>Băng tay</b>Thần Tốc (+reflex)</div><div class="it"><b>Bùa</b>Linh Miêu (né → counter)</div><div class="it"><b>Chai dầu</b>Trơn (+né%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Reflex · <b>4pc</b> né đẹp → phản đòn nhẹ · <b>6pc</b> 3 né liên tiếp → hồi đầy stamina + shield</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Hút Máu</h3><span class="stag">Sustain / Lifesteal</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Răng Nanh (+lifesteal)</div><div class="it"><b>Nhẫn</b>Huyết (+lifesteal)</div><div class="it"><b>Vòng tay</b>Dơi (+HP)</div><div class="it"><b>Băng tay</b>Đỏ (+ATK)</div><div class="it"><b>Bùa</b>Ma Cà Rồng (perfect heal)</div><div class="it"><b>Chai dầu</b>Tiết (+lifesteal%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Lifesteal · <b>4pc</b> perfect → hồi nhiều máu · <b>6pc</b> thắng lượt → hồi 8% HP</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Sát Thủ</h3><span class="stag">Crit</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Dao Găm (+crit rate)</div><div class="it"><b>Nhẫn</b>Tử Thần (+crit dmg)</div><div class="it"><b>Vòng tay</b>Bóng Đêm (+ATK)</div><div class="it"><b>Băng tay</b>Im Lặng (+reflex)</div><div class="it"><b>Bùa</b>Đầu Lâu (crit → +dmg)</div><div class="it"><b>Chai dầu</b>Độc (+crit%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Crit Rate · <b>4pc</b> perfect bỏ qua 30% defense · <b>6pc</b> crit → +crit dmg cộng dồn cả trận</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Cuồng Nộ</h3><span class="stag">Rage / Special</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Cuồng (+ATK)</div><div class="it"><b>Nhẫn</b>Lửa (+rage)</div><div class="it"><b>Vòng tay</b>Giận (+HP)</div><div class="it"><b>Băng tay</b>Bốc Hỏa (+rage)</div><div class="it"><b>Bùa</b>Quỷ Dữ (special buff)</div><div class="it"><b>Chai dầu</b>Cay (+rage%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +20% rage gain · <b>4pc</b> special rẻ hơn 1 hit · <b>6pc</b> dùng special → +shield + 1 lượt buff dmg</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar l"></span><h3>Song Thủ</h3><span class="stag">Double / Triple Hit</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Sinh Đôi (+double hit)</div><div class="it"><b>Nhẫn</b>Cặp (+crit)</div><div class="it"><b>Vòng tay</b>Đối Xứng (+ATK)</div><div class="it"><b>Băng tay</b>Kép (+reflex)</div><div class="it"><b>Bùa</b>Âm Dương (double hit)</div><div class="it"><b>Chai dầu</b>Nhân Đôi (+dbl%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Double Hit · <b>4pc</b> double hit cú 2 +crit · <b>6pc</b> 10% Triple Hit</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Khiên Thần</h3><span class="stag">Shield</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Khiên (+HP)</div><div class="it"><b>Nhẫn</b>Hộ Mệnh (+shield)</div><div class="it"><b>Vòng tay</b>Thành (+def)</div><div class="it"><b>Băng tay</b>Chắn (+reflex)</div><div class="it"><b>Bùa</b>Thiên Thần (shield)</div><div class="it"><b>Chai dầu</b>Bảo Hộ (+shield%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Shield chance · <b>4pc</b> mỗi 3 lượt → 1 shield chặn trọn đòn · <b>6pc</b> shield vỡ → phản đòn</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Độc Xà</h3><span class="stag">Poison / DoT</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Nọc (+bleed)</div><div class="it"><b>Nhẫn</b>Rắn (+ATK)</div><div class="it"><b>Vòng tay</b>Độc (+bleed)</div><div class="it"><b>Băng tay</b>Xanh (+reflex)</div><div class="it"><b>Bùa</b>Hổ Mang (poison stack)</div><div class="it"><b>Chai dầu</b>Nọc Độc (+bleed%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Bleed · <b>4pc</b> đòn gây độc cộng dồn · <b>6pc</b> địch &gt;3 stack độc → +dmg lớn</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar l"></span><h3>May Mắn</h3><span class="stag">Luck / Random</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Bốn Lá (+random)</div><div class="it"><b>Nhẫn</b>Cầu Vồng (+random)</div><div class="it"><b>Vòng tay</b>Xúc Xắc (+HP)</div><div class="it"><b>Băng tay</b>May (+reflex)</div><div class="it"><b>Bùa</b>Thần Tài (proc luck)</div><div class="it"><b>Chai dầu</b>Hên (+luck%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +random stat mỗi trận · <b>4pc</b> % proc ngẫu nhiên (crit/dodge/heal) mạnh · <b>6pc</b> sắp KO → 25% "phép màu" hồi 30% HP (1 lần/trận)</div></div>
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Tốc Chiến</h3><span class="stag">Speed / First-strike</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Chớp Nhoáng (+reflex)</div><div class="it"><b>Nhẫn</b>Gió (+reflex)</div><div class="it"><b>Vòng tay</b>Nhẹ (+stamina)</div><div class="it"><b>Băng tay</b>Tốc (+reflex)</div><div class="it"><b>Bùa</b>Thỏ Rừng (first-strike)</div><div class="it"><b>Chai dầu</b>Tăng Tốc (+speed%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Reflex · <b>4pc</b> đòn đầu mỗi trận +50% dmg · <b>6pc</b> 3 lượt đầu đánh nhanh hơn (tempo)</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Băng Giá</h3><span class="stag">Slow / Freeze</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Băng (+ATK)</div><div class="it"><b>Nhẫn</b>Tuyết (+crit)</div><div class="it"><b>Vòng tay</b>Đá Lạnh (+HP)</div><div class="it"><b>Băng tay</b>Buốt (+reflex)</div><div class="it"><b>Bùa</b>Bông Tuyết (slow)</div><div class="it"><b>Chai dầu</b>Đông Cứng (+freeze%)</div></div>
+        <div class="set-bonus"><b>2pc</b> đòn trúng → giảm reflex địch · <b>4pc</b> 20% đóng băng địch 1 lượt (mất lượt né) · <b>6pc</b> địch bị slow → +dmg lên chúng</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Hỏa Diệm</h3><span class="stag">Burn</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Lửa (+ATK)</div><div class="it"><b>Nhẫn</b>Than (+crit dmg)</div><div class="it"><b>Vòng tay</b>Nham Thạch (+HP)</div><div class="it"><b>Băng tay</b>Cháy (+ATK)</div><div class="it"><b>Bùa</b>Phượng Hoàng (burn)</div><div class="it"><b>Chai dầu</b>Xăng (+burn%)</div></div>
+        <div class="set-bonus"><b>2pc</b> đòn gây burn (% max HP/lượt) · <b>4pc</b> burn cộng dồn mạnh hơn · <b>6pc</b> địch đang cháy → đòn +crit</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar l"></span><h3>Lôi Đình</h3><span class="stag">Chain / Shock</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Sấm (+ATK)</div><div class="it"><b>Nhẫn</b>Tia Chớp (+crit)</div><div class="it"><b>Vòng tay</b>Điện (+reflex)</div><div class="it"><b>Băng tay</b>Lôi (+ATK)</div><div class="it"><b>Bùa</b>Bão Tố (shock)</div><div class="it"><b>Chai dầu</b>Tĩnh Điện (+shock%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Crit Rate · <b>4pc</b> perfect → choáng nhẹ địch · <b>6pc</b> 25% "sét đánh" +dmg lớn + bỏ qua defense</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Thiền Định</h3><span class="stag">Stamina / Regen</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Trúc (+stamina)</div><div class="it"><b>Nhẫn</b>Ngọc (+reflex)</div><div class="it"><b>Vòng tay</b>Sen (+HP)</div><div class="it"><b>Băng tay</b>An (+stamina)</div><div class="it"><b>Bùa</b>Niết Bàn (regen)</div><div class="it"><b>Chai dầu</b>Thảo Mộc (+stamina%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Stamina · <b>4pc</b> không bị đánh 1 lượt → hồi stamina + chút HP · <b>6pc</b> stamina đầy → +reflex</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Phục Hận</h3><span class="stag">Comeback</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Sẹo (+ATK)</div><div class="it"><b>Nhẫn</b>Báo Thù (+crit dmg)</div><div class="it"><b>Vòng tay</b>Kiên Cường (+HP)</div><div class="it"><b>Băng tay</b>Hận (+ATK)</div><div class="it"><b>Bùa</b>Bất Khuất (lowHP buff)</div><div class="it"><b>Chai dầu</b>Sôi Máu (+ATK%)</div></div>
+        <div class="set-bonus"><b>2pc</b> HP&lt;50% → +ATK · <b>4pc</b> bị crit → +rage lớn · <b>6pc</b> HP&lt;30% → +crit rate &amp; lifesteal</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar l"></span><h3>Bạo Chúa</h3><span class="stag">Execute / Snowball</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Vương Quyền (+ATK)</div><div class="it"><b>Nhẫn</b>Bạo Ngược (+crit dmg)</div><div class="it"><b>Vòng tay</b>Thống Trị (+ATK)</div><div class="it"><b>Băng tay</b>Áp Chế (+crit)</div><div class="it"><b>Bùa</b>Đầu Lâu Vàng (execute)</div><div class="it"><b>Chai dầu</b>Quyền Lực (+dmg%)</div></div>
+        <div class="set-bonus"><b>2pc</b> địch &lt;25% HP → +dmg · <b>4pc</b> thắng lượt → +1 stack uy quyền (+dmg cộng dồn) · <b>6pc</b> hạ địch → hồi đầy rage</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar r"></span><h3>Hộ Vệ</h3><span class="stag">Defensive Bruiser</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Thành Trì (+HP)</div><div class="it"><b>Nhẫn</b>Kiên Cố (+def)</div><div class="it"><b>Vòng tay</b>Bảo Vệ (+HP)</div><div class="it"><b>Băng tay</b>Vững (+reflex)</div><div class="it"><b>Bùa</b>Hộ Thân (shield)</div><div class="it"><b>Chai dầu</b>Bền Bỉ (+HP%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +HP · <b>4pc</b> bắt đầu trận với 1 shield · <b>6pc</b> HP&lt;50% → +20% dmg reduction &amp; shield định kỳ</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar l"></span><h3>Hư Không</h3><span class="stag">Pierce / Ignore Defense</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Hư Vô (+ATK)</div><div class="it"><b>Nhẫn</b>Bóng Tối (+crit)</div><div class="it"><b>Vòng tay</b>Nuốt Chửng (+ATK)</div><div class="it"><b>Băng tay</b>Vô Hình (+reflex)</div><div class="it"><b>Bùa</b>Hố Đen (pierce)</div><div class="it"><b>Chai dầu</b>Tịch Diệt (+pierce%)</div></div>
+        <div class="set-bonus"><b>2pc</b> đòn bỏ qua 15% defense · <b>4pc</b> bỏ qua shield địch · <b>6pc</b> perfect → bỏ qua toàn bộ defense + giảm hồi máu địch</div></div>
+
+      <div class="set-block"><div class="sh"><span class="rar e"></span><h3>Hoàng Kim</h3><span class="stag">Income / Gold</span></div>
+        <div class="item-grid"><div class="it"><b>Găng</b>Vàng (+income)</div><div class="it"><b>Nhẫn</b>Kim Cương (+crit)</div><div class="it"><b>Vòng tay</b>Bạc (+HP)</div><div class="it"><b>Băng tay</b>Mạ Vàng (+reflex)</div><div class="it"><b>Bùa</b>Thần Tài (gold)</div><div class="it"><b>Chai dầu</b>Dầu Mỏ (+income%)</div></div>
+        <div class="set-bonus"><b>2pc</b> +Income · <b>4pc</b> thắng lượt → +gold · <b>6pc</b> thắng trận → bonus gold lớn</div></div>
+
+    </div>
+    <p style="font-size:.84rem;opacity:.85;margin-top:18px" class="mono">120 item = 20 set × 6 slot. Stat từng item là khởi điểm để tune; set bonus là phần mang depth &amp; effect. Item rơi từ Lootbox theo rarity (Ch.07 &amp; Ch.23).</p>
+  </div>
+</section>
+
+<!-- TROPHIES -->
+<section class="trophies" id="trophies">
+  <div class="wrap reveal">
+    <span class="num">27 — TROPHY CABINET</span>
+    <span class="eyebrow">30 cúp · mỗi cúp nâng một hard cap · chỉ từ chơi</span>
+    <h2>Tủ <span class="accent">cúp</span>.</h2>
+    <p class="lead">Trophy là bộ sưu tập 30 cúp; gacha Trophy bằng Mồ Hôi (Ch.24) roll ra cúp ngẫu nhiên, <strong style="color:var(--pow)">trùng → nâng cấp cúp</strong> (cap cao hơn). Mỗi cúp nâng một <strong style="color:var(--pow)">hard cap</strong> cụ thể (Ch.19 tầng 4). Cúp hiếm đến từ thành tích chơi — KHÔNG mua được bằng gem.</p>
+    <table class="tbl" style="margin-top:24px">
+      <tr><th>Cúp</th><th>Nâng cap</th><th>Hạng</th><th>Nguồn</th></tr>
+      <tr><td class="rowlbl">Bàn Tay Vàng</td><td>+ ATK cap</td><td><span class="rar c"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Mặt Dày Thép</td><td>+ HP cap</td><td><span class="rar c"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Heo Đất</td><td>+ Income cap</td><td><span class="rar c"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Né Như Chạch</td><td>+ Reflex cap</td><td><span class="rar c"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Trâu Lì</td><td>+ Stamina cap</td><td><span class="rar c"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Sát Thủ Máu Lạnh</td><td>+ Crit Rate cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Một Cú Một</td><td>+ Crit DMG cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Song Phi</td><td>+ Double Hit cap</td><td><span class="rar r"></span></td><td>Prestige + league</td></tr>
+      <tr><td class="rowlbl">Da Tê Giác</td><td>+ Dmg Reduction cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Khát Máu</td><td>+ Lifesteal cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Cuồng Phong</td><td>+ Rage cap</td><td><span class="rar r"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Lá Chắn Vàng</td><td>+ Shield cap</td><td><span class="rar r"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Tam Liên Hoàn</td><td>+ Triple Hit cap</td><td><span class="rar e"></span></td><td>League cao</td></tr>
+      <tr><td class="rowlbl">Tử Thần</td><td>+ Execute cap</td><td><span class="rar e"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Vô Địch Tuần</td><td>+ tất cả % nhẹ</td><td><span class="rar e"></span></td><td>Top tournament tuần</td></tr>
+      <tr><td class="rowlbl">Bang Hội</td><td>+ cap theo war rank</td><td><span class="rar e"></span></td><td>Clan war league</td></tr>
+      <tr><td class="rowlbl">Huyền Thoại Mùa</td><td>+ ATK &amp; HP cap lớn</td><td><span class="rar l"></span></td><td>Top league mùa</td></tr>
+      <tr><td class="rowlbl">Bất Bại</td><td>+ Dmg Reduction &amp; Reflex cap</td><td><span class="rar l"></span></td><td>Chuỗi thắng cao</td></tr>
+      <tr><td class="rowlbl">Vua Vả</td><td>+ Crit DMG &amp; Double Hit cap</td><td><span class="rar l"></span></td><td>#1 leaderboard mùa</td></tr>
+      <tr><td class="rowlbl">Thần Vả (Slap God)</td><td>+ toàn bộ cap + danh hiệu phát sáng</td><td><span class="rar l"></span></td><td>Prestige tối đa / thành tựu tối thượng</td></tr>
+      <tr><td class="rowlbl">Hỏa Thần</td><td>+ Burn cap</td><td><span class="rar r"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Băng Tâm</td><td>+ Freeze/Slow cap</td><td><span class="rar r"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Lôi Vương</td><td>+ Shock/Chain cap</td><td><span class="rar e"></span></td><td>League cao</td></tr>
+      <tr><td class="rowlbl">Xuyên Phá</td><td>+ Pierce (bỏ qua defense) cap</td><td><span class="rar e"></span></td><td>Tournament</td></tr>
+      <tr><td class="rowlbl">Liên Hoàn</td><td>+ Combo/tempo cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Hồi Sinh</td><td>+ Regen/heal cap</td><td><span class="rar r"></span></td><td>Prestige roll</td></tr>
+      <tr><td class="rowlbl">Triệu Hồi</td><td>+ Summon/minion dmg cap</td><td><span class="rar e"></span></td><td>Event</td></tr>
+      <tr><td class="rowlbl">Phản Xạ Thần</td><td>+ Reflex cap (bậc 2)</td><td><span class="rar r"></span></td><td>Chuỗi thắng</td></tr>
+      <tr><td class="rowlbl">Bá Vương</td><td>+ ATK &amp; Crit cap lớn</td><td><span class="rar l"></span></td><td>#1 clan war mùa</td></tr>
+      <tr><td class="rowlbl">Vĩnh Hằng (Eternal)</td><td>+ toàn bộ cap (bậc 2) + danh hiệu</td><td><span class="rar l"></span></td><td>Prestige tối đa bậc 2 / thành tựu huyền thoại</td></tr>
+    </table>
+    <div class="guard" style="margin-top:24px"><b>TỦ CÚP = TỔNG HARD CAP.</b> Càng nhiều cúp (&amp; cúp cấp cao) → trần stat tổng càng cao. Cúp thường roll từ Prestige; cúp hiếm gắn vào <em>thành tích chơi</em> (league, tournament, clan war, leaderboard, chuỗi thắng) → giữ nguyên tắc "đỉnh game thưởng kỹ năng &amp; công sức, không thưởng ví tiền" (Ch.05).</div>
+  </div>
+</section>
+
+<!-- KPI -->
+<section class="kpi" id="kpi">
+  <div class="wrap reveal">
+    <span class="num">28 — TARGETS</span>
+    <span class="eyebrow">Những con số phải giữ</span>
+    <h2>Mục tiêu balance.</h2>
+    <div class="kgrid">
+      <div class="kbox"><span class="big">~60%</span><span class="lbl">Winrate người mới<br>(onboarding)</span></div>
+      <div class="kbox"><span class="big">65-70%</span><span class="lbl">Winrate dài hạn của<br>kẻ skill+stats cao hơn</span></div>
+      <div class="kbox"><span class="big">10-15%</span><span class="lbl">Biên skill lật kèo<br>người số cao hơn</span></div>
+      <div class="kbox"><span class="big">2-4s</span><span class="lbl">Độ dài fatality<br>(hoặc cho skip)</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft">SLAPSTICK</div>
+  <p><span class="mono" style="display:inline">Working title.</span> Gợi ý tên VN: “Tát Thủ” (pun sát thủ). Mọi số liệu combat, economy, liveops &amp; matchmaking là <strong>giá trị khởi điểm để tranh luận và tune</strong>, không phải chân lý. Nhân vật neo “Chad”, bộ biểu cảm &amp; wireframe là <strong>đề xuất mẫu</strong> — đổi được. Bước tiếp đề xuất: dựng prototype chơi thử để kiểm chứng combat &amp; cảm giác juice.</p>
+  <span class="mono">DESIGN BIBLE · v1.2</span>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,510 @@
+{
+  "meta": {
+    "domain": "heroes",
+    "source": "design-bible-v1.2",
+    "version": 1,
+    "note": "first-pass placeholder · roster Âu-Mỹ archetype (IP-safe)"
+  },
+  "heroes": [
+    {
+      "id": "hero_security_sam",
+      "name": "Mall Cop Gary",
+      "emoji": "👮",
+      "rarity": "common",
+      "archetype": "Tank Lật Kèo",
+      "joke": "Bảo vệ trung tâm mua sắm ngủ gật — dí sát mới tỉnh, mà tỉnh là dữ.",
+      "passive": {
+        "name": "Báo Động Đỏ",
+        "desc": "Khi HP < 40%: +20% sát thương & 32% tự né mỗi đòn — càng nguy càng lì."
+      },
+      "special": {
+        "name": "Bộ Đàm Code 3",
+        "desc": "Chắc trúng 100% (+20% dmg) · gọi chi viện khiến địch đánh yếu −30% trong 2 lượt."
+      },
+      "mechanic": "Càng thấp máu càng mạnh.",
+      "fatality": "Vụt đèn pin xoay tít, còi hú inh tai.",
+      "suggestedSet": "set_phuc_han",
+      "baseStats": {
+        "atk": 9,
+        "hp": 100,
+        "reflex": 6,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_be_bun",
+      "name": "Nhóc Tyler",
+      "emoji": "👶",
+      "rarity": "common",
+      "archetype": "Quấy Rối",
+      "joke": "Nhóc mặc đồ khủng long ăn vạ — khóc một cái là có khiên.",
+      "passive": {
+        "name": "Ăn Vạ",
+        "desc": "Khi ăn chí mạng: 18% òa khóc → hiện khiên chặn trọn 1 đòn kế."
+      },
+      "special": {
+        "name": "Tạt Ly Sippy",
+        "desc": "Chắc trúng · nước đổ tung toé khiến địch đánh yếu −30% trong 2 lượt."
+      },
+      "mechanic": "Hiệu ứng nhỏ ngẫu nhiên mỗi lượt.",
+      "fatality": "Trút nguyên thùng đồ chơi LEGO lên đầu.",
+      "suggestedSet": "set_may_man",
+      "baseStats": {
+        "atk": 8,
+        "hp": 100,
+        "reflex": 6,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_ong_tai_xe",
+      "name": "Pizza Pete",
+      "emoji": "🛵",
+      "rarity": "common",
+      "archetype": "Tốc Độ / Tempo",
+      "joke": "Shipper pizza — 'giao nóng trong 30 phút', tát cũng nóng.",
+      "passive": {
+        "name": "Giao Hỏa Tốc",
+        "desc": "3 lượt đầu trận: +46% cơ may né & +15% chí mạng — chiếm nhịp sớm."
+      },
+      "special": {
+        "name": "Phanh Cháy Lốp",
+        "desc": "Chắc trúng (+15% dmg) · phanh cháy lốp đẩy lùi, rút 2 stamina địch (khó né lượt sau)."
+      },
+      "mechanic": "Chiếm tempo sớm, dồn nhịp.",
+      "fatality": "Tông xe giao hàng rồi úp hộp pizza lên mặt.",
+      "suggestedSet": "set_song_thu",
+      "baseStats": {
+        "atk": 9,
+        "hp": 100,
+        "reflex": 7,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_co_ban_ca",
+      "name": "Lão Chài Andy",
+      "emoji": "🎣",
+      "rarity": "common",
+      "archetype": "Debuff / Bốc Mùi",
+      "joke": "Tay câu cá hôi mùi mồi — đứng cạnh là hoa mắt, đánh trượt.",
+      "passive": {
+        "name": "Mùi Mồi Câu",
+        "desc": "Hào quang hôi: 22% mỗi đòn của địch bị tụt một bậc (perfect→thường, thường→hụt)."
+      },
+      "special": {
+        "name": "Tạt Xô Mồi",
+        "desc": "Chắc trúng · tạt nguyên xô mồi, 60% làm địch choáng (mất né 1 lượt)."
+      },
+      "mechanic": "Làm địch đánh hụt nhiều hơn.",
+      "fatality": "Úp nguyên xô mồi câu tanh nồng lên đầu.",
+      "suggestedSet": "set_doc_xa",
+      "baseStats": {
+        "atk": 8,
+        "hp": 100,
+        "reflex": 5,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_nonna",
+      "name": "Nonna",
+      "emoji": "👵",
+      "rarity": "rare",
+      "archetype": "Counter Tank",
+      "joke": "Bà ngoại Ý — đụng vào là ăn nguyên chiếc dép lê.",
+      "passive": {
+        "name": "Dép Phản Đòn",
+        "desc": "Né đẹp → phản lại 50% sát thương của cú vừa né."
+      },
+      "special": {
+        "name": "Dép Lê Bay",
+        "desc": "Chắc trúng · phóng dép, 30% làm địch choáng (mất né 1 lượt)."
+      },
+      "mechanic": "Trâu, thưởng lối chơi đếm nhịp.",
+      "fatality": "Vả liên hoàn bằng dép lê, kèm 'Mamma mia!'.",
+      "suggestedSet": "set_phan_xa",
+      "baseStats": {
+        "atk": 10,
+        "hp": 100,
+        "reflex": 7,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_chef_tony",
+      "name": "Chef Vince",
+      "emoji": "🔪",
+      "rarity": "rare",
+      "archetype": "DoT / Chảy Máu",
+      "joke": "Bếp trưởng nóng tính — băm đối thủ như băm hành tây.",
+      "passive": {
+        "name": "Băm Nhuyễn",
+        "desc": "Mỗi đòn trúng +1 stack chảy máu (tối đa 5); mỗi lượt địch mất (2+stack) HP."
+      },
+      "special": {
+        "name": "Phóng Dao Phay",
+        "desc": "Chắc trúng · phập thêm 3 stack chảy máu cùng lúc (rỉ máu nhiều lượt)."
+      },
+      "mechanic": "Thắng đường dài bằng chảy máu.",
+      "fatality": "Chặt trên thớt rồi rắc muối biển.",
+      "suggestedSet": "set_doc_xa",
+      "baseStats": {
+        "atk": 12,
+        "hp": 100,
+        "reflex": 5,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_ozeki",
+      "name": "Bouncer Bruno",
+      "emoji": "🕴️",
+      "rarity": "rare",
+      "archetype": "Trâu / Bất Động",
+      "joke": "Bảo kê quán bar — to như tủ lạnh, đẩy không nhúc nhích.",
+      "passive": {
+        "name": "Dây Nhung",
+        "desc": "Nhận sát thương −20%; thân trâu, miễn bị đẩy lùi."
+      },
+      "special": {
+        "name": "Mời Ra Ngoài",
+        "desc": "Chắc trúng sát thương lớn · tống địch ra cửa, rút 2 stamina."
+      },
+      "mechanic": "Tank chậm-mạnh, đổi tempo.",
+      "fatality": "Nhấc bổng, ném thẳng ra khỏi cửa.",
+      "suggestedSet": "set_ho_ve",
+      "baseStats": {
+        "atk": 12,
+        "hp": 100,
+        "reflex": 3,
+        "stamina": 6
+      }
+    },
+    {
+      "id": "hero_thay_yoga",
+      "name": "Guru Greg",
+      "emoji": "🧘",
+      "rarity": "rare",
+      "archetype": "Né / Hồi Máu",
+      "joke": "HLV 'chữa lành' vùng Cali — vừa né vừa nhấp sinh tố cải xoăn.",
+      "passive": {
+        "name": "Thiền Định",
+        "desc": "Lượt nào không bị đánh → hồi 4 HP & 50% hiện khiên nhỏ."
+      },
+      "special": {
+        "name": "Tư Thế Bánh Quy",
+        "desc": "Chắc trúng · đồng thời tự hồi 25% HP tối đa."
+      },
+      "mechanic": "Né và trụ dài, gặm máu.",
+      "fatality": "Trói địch trong tư thế yoga, thì thầm 'namaste'.",
+      "suggestedSet": "set_phan_xa",
+      "baseStats": {
+        "atk": 9,
+        "hp": 100,
+        "reflex": 8,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_ninja",
+      "name": "Loot McGee",
+      "emoji": "🦝",
+      "rarity": "epic",
+      "archetype": "Lẻn / Crit",
+      "joke": "Tên trộm áo sọc — tan trong làn khói, hiện ngay sau lưng.",
+      "passive": {
+        "name": "Khói Mù",
+        "desc": "Sau khi né đẹp → đòn tấn công kế chắc chắn chí mạng."
+      },
+      "special": {
+        "name": "Mưa Đồ Nghề",
+        "desc": "Chắc trúng (+15% dmg) · xả 4 phát đồ nghề dồn dập vào mặt."
+      },
+      "mechanic": "Né để mở crit, burst.",
+      "fatality": "Thả khói, cuỗm sạch ví, để lại một nhát.",
+      "suggestedSet": "set_sat_thu",
+      "baseStats": {
+        "atk": 11,
+        "hp": 100,
+        "reflex": 9,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_ong_gia_noel",
+      "name": "Mall Santa",
+      "emoji": "🎅",
+      "rarity": "rare",
+      "archetype": "May Rủi / Quà",
+      "joke": "Ông già Noel khu mua sắm hết mùa — túi quà lúc trúng số lúc trúng đòn.",
+      "passive": {
+        "name": "Danh Sách Hư",
+        "desc": "Mỗi lần bị đánh: 30% rơi quà ngẫu nhiên (+30% dmg / khiên / +8 HP / +1 rage)."
+      },
+      "special": {
+        "name": "Ném Quà Bất Ngờ",
+        "desc": "Chắc trúng · mở quà ngẫu nhiên: +40% dmg đòn kế, hồi 15% HP, làm choáng, hoặc gây chảy máu."
+      },
+      "mechanic": "Chaos thiên về có lợi.",
+      "fatality": "Nhét địch vào bao tải quà, vác đi.",
+      "suggestedSet": "set_may_man",
+      "baseStats": {
+        "atk": 11,
+        "hp": 100,
+        "reflex": 5,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_chad",
+      "name": "Chad",
+      "emoji": "💪",
+      "rarity": "common",
+      "archetype": "Bùng Nổ / Áp Sát",
+      "joke": "Gymbro — yêu bắp tay mình hơn cả ghét đối thủ.",
+      "passive": {
+        "name": "Flex Cơ",
+        "desc": "Mỗi 3 cú perfect → đòn kế +30% sát thương. Gym-bro lì đòn: nhận sát thương −11%."
+      },
+      "special": {
+        "name": "Đấm Whey Protein",
+        "desc": "Chắc trúng sát thương mạnh cỡ chí mạng (+20%)."
+      },
+      "mechanic": "Snowball perfect → burst.",
+      "fatality": "Xé toạc áo khoe cơ, đập tạ rền vang.",
+      "suggestedSet": "set_dau_si",
+      "baseStats": {
+        "atk": 11,
+        "hp": 100,
+        "reflex": 4,
+        "stamina": 2
+      }
+    },
+    {
+      "id": "hero_karen",
+      "name": "Karen",
+      "emoji": "📢",
+      "rarity": "epic",
+      "archetype": "Khắc Chế / Kiểm Soát",
+      "joke": "Đòi gặp quản lý của… cả trận đấu.",
+      "passive": {
+        "name": "Gặp Quản Lý",
+        "desc": "Mỗi 2 lượt: bắt địch \"gặp quản lý\" — cùn crit & −30% sát thương địch trong 2 lượt."
+      },
+      "special": {
+        "name": "Đánh Giá 1 Sao",
+        "desc": "Chắc trúng · review 1 sao (+15% dmg) khiến địch đánh yếu −30% trong 3 lượt."
+      },
+      "mechanic": "Khắc chế burst/crit build.",
+      "fatality": "Triệu hồi đám đông đòi hoàn tiền.",
+      "suggestedSet": "set_bang_gia",
+      "baseStats": {
+        "atk": 12,
+        "hp": 100,
+        "reflex": 7,
+        "stamina": 5
+      }
+    },
+    {
+      "id": "hero_cowboy_tex",
+      "name": "Cowboy Tex",
+      "emoji": "🤠",
+      "rarity": "epic",
+      "archetype": "Crit / Rút Nhanh",
+      "joke": "Rút tay nhanh hơn rút súng — phát đầu là dính.",
+      "passive": {
+        "name": "Rút Nhanh",
+        "desc": "Cú tấn công đầu mỗi trận chắc chắn chí mạng (rút tay nhanh hơn rút súng)."
+      },
+      "special": {
+        "name": "Bắn Cảnh Cáo",
+        "desc": "Chắc trúng sát thương cao (+20%) · xuyên giáp, bỏ qua phòng thủ địch."
+      },
+      "mechanic": "Bùng nổ sớm, crit build.",
+      "fatality": "Quay súng lục, bắn chỉ thiên ăn mừng.",
+      "suggestedSet": "set_sat_thu",
+      "baseStats": {
+        "atk": 13,
+        "hp": 100,
+        "reflex": 7,
+        "stamina": 3
+      }
+    },
+    {
+      "id": "hero_quy_ba_meo",
+      "name": "Cat Lady Carol",
+      "emoji": "🐱",
+      "rarity": "epic",
+      "archetype": "Triệu Hồi / Bầy Đàn",
+      "joke": "Nuôi 47 con mèo — búng tay là cả bầy lao vào cào.",
+      "passive": {
+        "name": "Gọi Bầy",
+        "desc": "Mỗi 3 lượt: triệu 1 mèo lao ra cào địch (chip ~5 dmg, tăng theo độ hiếm)."
+      },
+      "special": {
+        "name": "Bầy Mèo Tấn Công",
+        "desc": "Chắc trúng · cả bầy 5 mèo thi nhau cào dồn dập."
+      },
+      "mechanic": "Sát thương cộng dồn từ minion.",
+      "fatality": "Chôn vùi đối thủ dưới một đống mèo.",
+      "suggestedSet": "set_song_thu",
+      "baseStats": {
+        "atk": 12,
+        "hp": 100,
+        "reflex": 8,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_anh_xam_tro",
+      "name": "Biker Butch",
+      "emoji": "🏍️",
+      "rarity": "epic",
+      "archetype": "Hổ Báo / Dọa Nạt",
+      "joke": "Tay lái mô-tô da bụi — trừng mắt một cái là địch khựng lại.",
+      "passive": {
+        "name": "Ánh Nhìn Tử Thần",
+        "desc": "4 đòn đầu của mình: nhận sát thương −29% (ánh nhìn dọa địch chùn tay)."
+      },
+      "special": {
+        "name": "Thiết Đầu Công",
+        "desc": "Chắc trúng sát thương lớn (+25%) — húc đầu thẳng mặt."
+      },
+      "mechanic": "Áp đảo sớm, ép sai nhịp.",
+      "fatality": "Rồ ga cán qua, để lại vệt khói khét lẹt.",
+      "suggestedSet": "set_dau_si",
+      "baseStats": {
+        "atk": 13,
+        "hp": 100,
+        "reflex": 6,
+        "stamina": 5
+      }
+    },
+    {
+      "id": "hero_ba_dong",
+      "name": "Madame Fortuna",
+      "emoji": "🔮",
+      "rarity": "epic",
+      "archetype": "Tiên Tri / Phản Đòn",
+      "joke": "Bói toán hội chợ — 'ta đã thấy cú tát này từ trước'.",
+      "passive": {
+        "name": "Thấy Trước",
+        "desc": "18% mỗi đòn \"thấy trước\" → tự né khỏi đòn đó (miễn phí, không tốn stamina)."
+      },
+      "special": {
+        "name": "Lời Nguyền",
+        "desc": "Chắc trúng · ếm lời nguyền khiến địch cùn crit trong 3 lượt."
+      },
+      "mechanic": "Counter dựa vào dự đoán.",
+      "fatality": "Úp quả cầu pha lê, ếm cho hóa thành cóc.",
+      "suggestedSet": "set_phan_xa",
+      "baseStats": {
+        "atk": 12,
+        "hp": 100,
+        "reflex": 8,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_brielle",
+      "name": "Brielle",
+      "emoji": "🤳",
+      "rarity": "legendary",
+      "archetype": "May Mắn / Né",
+      "joke": "Influencer triệu follow — sắp ăn tát là kịp né để đăng story.",
+      "passive": {
+        "name": "Né Sống Ảo",
+        "desc": "Sắp ăn chí mạng → 35% tự né (lóa máy ảnh kịp né để đăng story)."
+      },
+      "special": {
+        "name": "Đèn Ring Light",
+        "desc": "Chắc trúng · lóa đèn ring light làm địch choáng (mất né 1 lượt)."
+      },
+      "mechanic": "Luck-evade, khó bắt, chọc tức.",
+      "fatality": "Livestream sỉ nhục đối thủ cho cả triệu người xem.",
+      "suggestedSet": "set_may_man",
+      "baseStats": {
+        "atk": 13,
+        "hp": 100,
+        "reflex": 10,
+        "stamina": 4
+      }
+    },
+    {
+      "id": "hero_mago",
+      "name": "Ảo Thuật Marv",
+      "emoji": "🎩",
+      "rarity": "legendary",
+      "archetype": "Lừa Bài / Feint",
+      "joke": "Ảo thuật gia sân khấu Vegas — không cú nào là thật cho tới khi dính.",
+      "passive": {
+        "name": "Ảo Thuật",
+        "desc": "20% tự \"biến mất\" né hẳn 1 đòn; feint của mình khó đọc hơn."
+      },
+      "special": {
+        "name": "Thỏ Trong Mũ",
+        "desc": "Chắc trúng · rút \"thỏ trong mũ\" cho hiệu ứng ngẫu nhiên: +40% dmg, hồi máu, choáng hoặc chảy máu."
+      },
+      "mechanic": "Mind game đỉnh, thưởng feint.",
+      "fatality": "Nhốt vào hộp, cưa làm đôi… rồi ghép lại lệch chỗ.",
+      "suggestedSet": "set_hu_khong",
+      "baseStats": {
+        "atk": 14,
+        "hp": 100,
+        "reflex": 9,
+        "stamina": 5
+      }
+    },
+    {
+      "id": "hero_dj",
+      "name": "DJ Decibel",
+      "emoji": "🎧",
+      "rarity": "legendary",
+      "archetype": "Nhịp Điệu / Combo",
+      "joke": "DJ lễ hội EDM — càng đúng beat drop, đòn càng nổ.",
+      "passive": {
+        "name": "Lên Drop",
+        "desc": "Perfect liên tiếp → mỗi nấc +15% sát thương (tối đa +60%); đánh trượt là về 0."
+      },
+      "special": {
+        "name": "Bass Cannon",
+        "desc": "Chắc trúng (+10% dmg) · sóng âm bass làm địch choáng (mất né 1 lượt)."
+      },
+      "mechanic": "Thưởng cực lớn cho chuỗi perfect.",
+      "fatality": "Thả drop điếc tai, sàn nhảy rung sập.",
+      "suggestedSet": "set_song_thu",
+      "baseStats": {
+        "atk": 15,
+        "hp": 100,
+        "reflex": 8,
+        "stamina": 5
+      }
+    },
+    {
+      "id": "hero_robot",
+      "name": "Robot Rusty",
+      "emoji": "🤖",
+      "rarity": "legendary",
+      "archetype": "Tăng Tiến / Quá Tải",
+      "joke": "Robot dọn nhà đời cũ — càng đánh càng nóng máy, quá tải thì nổ.",
+      "passive": {
+        "name": "Ép Xung",
+        "desc": "Tích nhiệt mỗi đòn; đủ 3 → đòn đó +60% sát thương rồi xả nhiệt về 0."
+      },
+      "special": {
+        "name": "Tát Laser",
+        "desc": "Chắc trúng sát thương cao (+25%) · xuyên giáp đốt cháy phòng thủ địch."
+      },
+      "mechanic": "Scaling theo thời gian trận.",
+      "fatality": "Quá tải, tự nổ trong khi ôm chặt đối thủ.",
+      "suggestedSet": "set_hu_khong",
+      "baseStats": {
+        "atk": 16,
+        "hp": 100,
+        "reflex": 6,
+        "stamina": 6
+      }
+    }
+  ]
+}

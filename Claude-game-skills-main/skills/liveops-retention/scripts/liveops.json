@@ -1,0 +1,861 @@
+{
+  "meta": {
+    "domain": "liveops",
+    "source": "design-bible-v1.2",
+    "version": 2,
+    "note": "full detailed pass — Ch.14/17/18/21. Currency id chỉ dùng enum schema (coin/gem/trophy/shard/dust/event_token/clan_coin/sweat); pass_xp là XP tiến trình Battle Pass, KHÔNG phải ví. Số liệu first-pass để tune."
+  },
+  "philosophy": {
+    "principle": "Một PvP F2P không có liveops sẽ chết trong vài tháng. Luôn phải có lý do quay lại HÔM NAY, TUẦN NÀY và MÙA NÀY.",
+    "threeReasons": [
+      { "window": "today", "label": "Hôm nay", "hooks": ["daily_login", "daily_quest", "first_win_daily_bonus"] },
+      { "window": "this_week", "label": "Tuần này", "hooks": ["weekly_mission", "weekend_tournament", "clan_war", "shop_rotation"] },
+      { "window": "this_season", "label": "Mùa này", "hooks": ["battle_pass", "rank_reset", "new_content", "theme"] }
+    ],
+    "backboneRule": "TRỤC XƯƠNG SỐNG: mọi event đều đẩy Pass XP → hội tụ về Battle Pass mùa. Không event nào tồn tại tách rời tiến trình mùa.",
+    "coverageRule": "Lý tưởng luôn có ≥1 event mỗi loại (theo ma sát) đang chạy để mọi kiểu người chơi đều có thứ để bám.",
+    "pipelineRule": "Kho nội dung (hero/skin/fatality/event) phải đi trước lịch phát hành ít nhất 1–2 mùa. Liveops chết khi sản xuất chạy sau lịch."
+  },
+  "premiumHeroes": {
+    "note": "Pool 10 hero PREMIUM (game/js/data.js PREMIUM_HEROES) — TÁCH khỏi 20 core F2P, KHÔNG nằm trong gate 4/6/6/4. Mở khoá qua IAP/sự kiện, KHÔNG mua bằng shard. Tier theo sức mạnh đo bằng tools/premium_sim.mjs.",
+    "runtime": "Banner 'Hero độc quyền tuần này' ở màn Sự Kiện (UI.renderEventBanner) xoay vòng đều theo tuần qua Meta.featuredHero(); tap → mua đúng gói IAP theo tier. apex (rebirth) KHÔNG lên banner thường (giữ hiếm).",
+    "tierToAcquisition": [
+      { "tier": "APEX", "heroes": ["hero_pm_phoenix"], "iapUSD": 19.99, "liveops": "Hiếm nhất — chỉ whale/đua hạng top; KHÔNG flash sale, KHÔNG lên banner thường" },
+      { "tier": "S", "heroes": ["hero_pm_vampire", "hero_pm_shadow"], "iapUSD": 19.99, "liveops": "Banner đầu mùa + flash sale hiếm (whale)" },
+      { "tier": "A", "heroes": ["hero_pm_frost", "hero_pm_mecha", "hero_pm_timemage"], "iapUSD": 9.99, "f2pTokenPrice": 1500, "liveops": "Gói $9.99 HOẶC đổi 1500 🎟️ ở Sự Kiện · Đấu Thủ (~5 tuần grind)" },
+      { "tier": "B", "heroes": ["hero_pm_gambler", "hero_pm_midas", "hero_pm_thunder", "hero_pm_berserker"], "iapUSD": 4.99, "f2pTokenPrice": 600, "liveops": "Gói $4.99 HOẶC đổi 600 🎟️ (~2 tuần grind) — dễ tiếp cận F2P" }
+    ],
+    "f2pPath": "ĐÃ WIRE: 🎟️ event_token drip mỗi trận (thắng 8 / thua 3 / +12 first-win-daily) → shop 'Sự Kiện · Đấu Thủ' đổi tier-B (600) / tier-A (1500). Tier-S/APEX KHÔNG bán F2P (chỉ IAP/banner/đua hạng).",
+    "bannerRotation": "weekly: pool 9 hero (trừ apex) xoay theo chỉ số tuần (deterministic, không RNG).",
+    "iapBundleIdPattern": "com.yourco.yourgame.hero.<slug>  (slug = id bỏ tiền tố hero_pm_); gói sưu tập whale: com.yourco.yourgame.hero.collector"
+  },
+  "season": {
+    "durationWeeksMin": 4,
+    "durationWeeksMax": 6,
+    "seasonalDurationWeeks": "6-8",
+    "timeline": [
+      {
+        "week": 1,
+        "label": "Khai mùa",
+        "content": "Ra mắt theme mùa mới + nhân vật/skin mới + Battle Pass mùa kích hoạt. Đỉnh hype — push thông báo rộng, giảm giá mua Battle Pass sớm.",
+        "monetizeBeat": "early_bird_pass_discount"
+      },
+      {
+        "week": 2,
+        "label": "Giữa mùa — sự kiện đặc biệt",
+        "content": "Sự kiện giữa mùa: chế độ chơi giới hạn thời gian hoặc minigame chủ đề. Giữ nhiệt sau tuần khai mùa.",
+        "monetizeBeat": "themed_event_bundle"
+      },
+      {
+        "week": 3,
+        "label": "Giải đấu cuối tuần",
+        "content": "Weekend Tournament với bảng đấu riêng + phần thưởng độc quyền. Đẩy cạnh tranh và chi tiêu (vé tham gia, clan prep).",
+        "monetizeBeat": "tournament_entry_revive"
+      },
+      {
+        "week": 4,
+        "label": "Flash sale + teaser mùa sau",
+        "content": "Flash sale giới hạn giờ + hé lộ nhân vật/skin mùa tới. Giữ nhiệt, kích mua nốt cho người chơi còn do dự.",
+        "monetizeBeat": "flash_sale"
+      },
+      {
+        "week": 5,
+        "label": "Nước rút (mùa 5 tuần)",
+        "content": "Nước rút cuối mùa: tăng tốc kiếm Pass XP, bonus coin x2 cuối tuần, tổng kết rank. Trao thưởng mùa + thông báo reset.",
+        "monetizeBeat": "pass_xp_boost_lastcall"
+      },
+      {
+        "week": 6,
+        "label": "Kết mùa & reset (mùa 6 tuần)",
+        "content": "Reset rank + trao thưởng mùa độc quyền + teaser lớn cho mùa kế. Vòng mới bắt đầu — kéo người quay lại bằng bonus tuần đầu.",
+        "monetizeBeat": "next_season_preorder"
+      }
+    ],
+    "rankReset": {
+      "when": "season_end",
+      "rule": "Reset rank về điểm sàn theo league hiện tại (soft reset: giữ một phần trophy theo công thức progression.json), KHÔNG về 0 — tránh nản.",
+      "resetFormula": "newTrophy = floor(currentTrophy * 0.5) + leagueFloor",
+      "rewardsByLeague": "Trao thưởng mùa theo league đạt được (xem progression.json leagues). Đỉnh = skin/title/cúp độc quyền mùa.",
+      "purpose": "Tạo động lực leo lại mỗi mùa; refresh meta + matchmaking."
+    },
+    "themeNote": "Mỗi mùa một theme (lễ tết/collab/chủ đề hài) chi phối skin, minigame, event chủ đề và balance patch."
+  },
+  "battlePass": {
+    "id": "season_pass",
+    "name": "Battle Pass Mùa",
+    "role": "Trục xương sống liveops — mọi event đẩy Pass XP về đây.",
+    "tierCount": 50,
+    "xpPerTier": 1000,
+    "totalXp": 50000,
+    "durationDays": 42,
+    "tracks": ["free", "premium"],
+    "premium": {
+      "priceGem": 800,
+      "priceUSD": 9.99,
+      "bundlePlusTiersPriceUSD": 19.99,
+      "bundleSkipTiers": 25,
+      "earlyBirdDiscountPct": 0.30,
+      "earlyBirdWindowDays": 3
+    },
+    "passXpSources": [
+      { "id": "match_played", "passXp": 50, "desc": "Mỗi trận chơi (thắng/thua) — nền tảng tích Pass XP." },
+      { "id": "match_win_bonus", "passXp": 30, "desc": "Bonus thêm khi thắng." },
+      { "id": "daily_quest", "passXp": 150, "desc": "Mỗi quest ngày hoàn thành." },
+      { "id": "weekly_mission", "passXp": 800, "desc": "Mỗi weekly mission hoàn thành." },
+      { "id": "event_milestone", "passXp": 400, "desc": "Mốc trong event nền/chủ đề." },
+      { "id": "tournament_placement", "passXp": 1200, "desc": "Theo thứ hạng giải cuối tuần." },
+      { "id": "clan_war_participation", "passXp": 600, "desc": "Tham gia clan war (≥1 war slap)." }
+    ],
+    "milestoneRewards": [
+      { "tier": 1, "free": "🪙 500 coin", "premium": "💎 50 gem" },
+      { "tier": 5, "free": "🧩 10 shard", "premium": "🎟️ 1 vé giải đấu" },
+      { "tier": 10, "free": "📦 Rương vàng", "premium": "🎨 Skin mùa (uncommon)" },
+      { "tier": 15, "free": "🪙 1500 coin", "premium": "💎 150 gem" },
+      { "tier": 20, "free": "✨ 50 dust", "premium": "🥊 Mảnh hero mùa ×20" },
+      { "tier": 25, "free": "📦 Rương phép", "premium": "🎨 Fatality skin độc quyền" },
+      { "tier": 30, "free": "🧩 25 shard", "premium": "💎 250 gem" },
+      { "tier": 40, "free": "📦 Rương phép ×2", "premium": "🎨 Emote + viền avatar mùa" },
+      { "tier": 50, "free": "🏆 Cúp mùa (theo league)", "premium": "🎨 Skin huyền thoại mùa + 🏷️ Danh hiệu mùa" }
+    ],
+    "fillerTierRule": "Tier không phải mốc: free = coin/shard nhỏ; premium = gem + dust + mảnh hero. Tổng giá trị premium ≈ 3–4× giá mua (F2P-fair, whale vẫn lời cảm giác).",
+    "boosters": [
+      { "id": "pass_xp_boost", "name": "Pass XP ×2", "priceGem": 200, "durationHours": 48, "desc": "Nhân đôi Pass XP nhận được trong 48h. Bán mạnh ở tuần nước rút." }
+    ]
+  },
+  "sixCategories": [
+    { "id": "daily_login", "name": "Daily & Login", "cadence": "always_on", "purpose": "Tạo thói quen ngày", "moneyHook": "Booster, pass", "ref": "dailyLogin" },
+    { "id": "weekly_mission", "name": "Weekly Mission", "cadence": "weekly", "purpose": "Lý do quay lại nhiều ngày, thưởng gem/mảnh", "moneyHook": "Pass premium", "ref": "quests.weekly" },
+    { "id": "tournament", "name": "Giải đấu", "cadence": "weekend", "purpose": "Cạnh tranh, đẩy chi tiêu", "moneyHook": "Vé tham gia / hồi sinh", "ref": "tournament" },
+    { "id": "themed_event", "name": "Event chủ đề", "cadence": "seasonal", "purpose": "FOMO, tươi mới, nhân vật/skin limited", "moneyHook": "Gói sự kiện", "ref": "themedEvents" },
+    { "id": "flash_sale", "name": "Flash Sale / Double-XP", "cadence": "rotating", "purpose": "Ưu đãi giới hạn giờ, giữ lành mạnh không pay-to-win lộ", "moneyHook": "Gói giới hạn", "ref": "flashSale" },
+    { "id": "win_back", "name": "Win-back", "cadence": "triggered_on_lapse", "purpose": "Vớt lại retention đã rơi", "moneyHook": "Quà trở lại + gói ưu đãi mạnh", "ref": "winBack" }
+  ],
+  "eventTypes": [
+    {
+      "id": "core_based",
+      "name": "Sự kiện nền (Core-based)",
+      "desc": "Người chơi chơi như bình thường; hệ thống ghi điểm song song theo dõi và thưởng. Friction bằng 0 — loại an toàn nhất để tăng số trận mỗi phiên.",
+      "friction": "very_low",
+      "skillNeed": "none",
+      "reward": "currency, shard, skin",
+      "cadence": "always_on",
+      "mechanic": "Mỗi trận góp vào một track sự kiện (điểm/token/vật phẩm rơi cuối trận). Đạt mốc → mở thưởng.",
+      "moneyHook": "Bán booster (x2 điểm) hoặc Event Pass mở thêm nhánh thưởng",
+      "currencies": ["event_token", "shard", "coin"],
+      "variants": ["win_streak_ladder", "collection_meter", "event_currency_shop", "login_combo"],
+      "purpose": "Thưởng chính sự gắn bó core, đẩy số trận/phiên."
+    },
+    {
+      "id": "minigame",
+      "name": "Minigame",
+      "desc": "Chế độ chơi khác hẳn, không liên quan combat tát. Vui, casual, thiên luck — tạo dopamine kiểu khác và đổi gió.",
+      "friction": "low",
+      "skillNeed": "casual_luck",
+      "reward": "luck_rewards, event_token, diverse",
+      "cadence": "seasonal_or_weekly",
+      "mechanic": "Gameplay + điều khiển + thưởng riêng (thường random). Giới hạn lượt (free + mua thêm bằng gem).",
+      "moneyHook": "Mua lượt bằng gem; gói sự kiện chủ đề",
+      "currencies": ["gem", "event_token"],
+      "variants": ["tat_trung_dich", "vong_quay_may_man", "may_gap_thu", "lat_the"],
+      "purpose": "Chống nhàm, luck-aha cho mọi người, surprise reward không cần skill."
+    },
+    {
+      "id": "quest",
+      "name": "Quest & Nhiệm vụ",
+      "desc": "Đẩy người chơi dùng các tính năng trong game để nhận thưởng và tích lũy. Vừa dạy feature vừa tạo thói quen — là phễu dẫn tới hệ thống kiếm tiền.",
+      "friction": "low",
+      "skillNeed": "none",
+      "reward": "coin, gem, pass_xp, shard",
+      "cadence": "daily_weekly_season",
+      "mechanic": "Danh sách nhiệm vụ có tiến trình + nút Nhận. Tầng: Daily / Weekly / Season / Achievement.",
+      "moneyHook": "Quest cho Pass XP — đẩy mua Battle Pass premium; dẫn tới lootbox/shop",
+      "currencies": ["coin", "gem", "shard"],
+      "tiers": ["daily", "weekly", "season", "achievement"],
+      "examples": [
+        "Nâng 1 cấp chỉ số (ATK/HP/DEF)",
+        "Chơi 3 nhân vật khác nhau",
+        "Dùng 5 fatality",
+        "Thắng 3 trận xếp hạng",
+        "Né 10 cú perfect"
+      ],
+      "purpose": "Dẫn người chơi khám phá feature, tạo habit daily, phễu monetize."
+    },
+    {
+      "id": "tournament_clan",
+      "name": "Giải đấu & Chiến tranh Bang hội",
+      "desc": "Lớp cạnh tranh cao cấp và gắn kết xã hội. Giải đấu cá nhân + clan war định kỳ. Nơi giữ chân hardcore/whale mạnh nhất.",
+      "friction": "high",
+      "skillNeed": "high",
+      "reward": "prestige, exclusive_items, clan_coin, trophy",
+      "cadence": "weekend_or_seasonal",
+      "mechanic": "Đua điểm / bảng đấu riêng có ngưỡng thưởng; clan đua tổng thành tích định kỳ.",
+      "moneyHook": "Vé tham gia / hồi sinh, clan shop, gói mùa giải",
+      "currencies": ["trophy", "gem", "clan_coin"],
+      "subtypes": {
+        "tournament": "Đua điểm / bảng đấu cuối tuần, thưởng độc quyền + bảng xếp hạng riêng.",
+        "clan_war": "Bang hội đua bằng tổng thành tích / trận war định kỳ; thưởng chung + clan shop + đóng góp."
+      },
+      "purpose": "Cạnh tranh đỉnh, giữ chân xã hội — clan là lý do quay lại mạnh nhất, prestige."
+    }
+  ],
+  "dailyLogin": {
+    "streak7": {
+      "rule": "Chuỗi điểm danh leo thang 7 ngày — ngày 7 thưởng lớn nhất. Mất streak (bỏ 1 ngày) → reset về ngày 1 ⇒ FOMO không-thể-bỏ-lỡ.",
+      "days": [
+        { "day": 1, "reward": "🪙 200 coin", "note": "Ngày 1 nhân đôi cho tài khoản mới (onboarding D1)." },
+        { "day": 2, "reward": "🧩 5 shard" },
+        { "day": 3, "reward": "💎 30 gem" },
+        { "day": 4, "reward": "📦 Rương bạc" },
+        { "day": 5, "reward": "✨ 20 dust" },
+        { "day": 6, "reward": "🥊 Mảnh hero ×10" },
+        { "day": 7, "reward": "📦 Rương phép + 💎 50 gem", "note": "Đỉnh streak tuần." }
+      ]
+    },
+    "monthly28": {
+      "rule": "Lịch điểm danh leo thang 28 ngày (lớp 1 tháng). Mốc lớn ở ngày 7/14/21/28. Bỏ ngày không reset (khoan dung hơn streak7) nhưng phần thưởng chỉ nhận tuần tự.",
+      "bigMilestones": [
+        { "day": 7, "reward": "📦 Rương vàng + 💎 80 gem" },
+        { "day": 14, "reward": "🎨 Skin tháng (uncommon)" },
+        { "day": 21, "reward": "🥊 Mảnh hero mùa ×40" },
+        { "day": 28, "reward": "🎨 Skin tháng độc quyền + 🏆 đẩy hard-cap nhẹ (theo trophies.json)" }
+      ],
+      "fillerRule": "Ngày thường: coin/shard/dust nhỏ leo dần."
+    }
+  },
+  "quests": {
+    "refresh": { "daily": "04:00 local", "weekly": "monday_04:00", "season": "season_end" },
+    "dailyCount": 4,
+    "weeklyCount": 6,
+    "rerollRule": "1 reroll quest ngày miễn phí/ngày; thêm = 💎 gem.",
+    "daily": [
+      { "id": "q_play3", "label": "Chơi 3 trận", "target": 3, "reward": { "coin": 150, "passXp": 150 } },
+      { "id": "q_win2", "label": "Thắng 2 trận", "target": 2, "reward": { "coin": 200, "passXp": 150 } },
+      { "id": "q_perfect5", "label": "Né perfect 5 lần", "target": 5, "reward": { "shard": 5, "passXp": 150 } },
+      { "id": "q_fatality1", "label": "Kết liễu bằng 1 fatality", "target": 1, "reward": { "coin": 100, "passXp": 150 } },
+      { "id": "q_upgrade1", "label": "Nâng 1 cấp chỉ số", "target": 1, "reward": { "coin": 120, "passXp": 150 } },
+      { "id": "q_dungeon1", "label": "Vào 1 dungeon tài nguyên", "target": 1, "reward": { "dust": 8, "passXp": 150 } }
+    ],
+    "weekly": [
+      { "id": "w_win15", "label": "Thắng 15 trận xếp hạng", "target": 15, "reward": { "gem": 80, "passXp": 800 } },
+      { "id": "w_heroes3", "label": "Chơi 3 nhân vật khác nhau", "target": 3, "reward": { "shard": 25, "passXp": 800 } },
+      { "id": "w_fatality10", "label": "Dùng 10 fatality", "target": 10, "reward": { "coin": 1000, "passXp": 800 } },
+      { "id": "w_clan_war", "label": "Dùng 8 war slap trong clan war", "target": 8, "reward": { "clan_coin": 50, "passXp": 800 } },
+      { "id": "w_thap_va", "label": "Leo 20 tầng Tháp Vả", "target": 20, "reward": { "shard": 30, "passXp": 800 } },
+      { "id": "w_event", "label": "Đạt 1 mốc event nền tuần này", "target": 1, "reward": { "event_token": 100, "passXp": 800 } }
+    ],
+    "season": [
+      { "id": "s_win200", "label": "Thắng 200 trận trong mùa", "target": 200, "reward": { "gem": 500, "passXp": 5000 } },
+      { "id": "s_reach_gold", "label": "Đạt league Vàng", "target": 1, "reward": { "trophy": 0, "cosmetic": "season_gold_frame", "passXp": 4000 } },
+      { "id": "s_clan_war10", "label": "Tham gia 10 clan war", "target": 10, "reward": { "clan_coin": 400, "passXp": 4000 } }
+    ],
+    "achievement": [
+      { "id": "a_first_legendary", "label": "Mở item huyền thoại đầu tiên", "reward": { "gem": 100 } },
+      { "id": "a_streak10", "label": "Chuỗi 10 thắng liên tiếp", "reward": { "cosmetic": "streak_master_emote" } },
+      { "id": "a_all_heroes", "label": "Sở hữu toàn bộ 20 hero", "reward": { "cosmetic": "collector_title", "gem": 500 } }
+    ]
+  },
+  "coreBasedEvents": [
+    {
+      "id": "win_streak_ladder",
+      "name": "Chuỗi Thắng",
+      "mechanic": "Thắng liên tiếp leo mốc; thua reset chuỗi. Không làm gì thêm — chơi như bình thường.",
+      "milestones": [
+        { "streak": 3, "reward": { "coin": 300 } },
+        { "streak": 5, "reward": { "event_token": 50, "cosmetic": "win_streak_skin" } },
+        { "streak": 7, "reward": { "shard": 30 } },
+        { "streak": 10, "reward": { "gem": 150, "cosmetic": "streak_aura" } }
+      ],
+      "moneyHook": "Booster 'giữ chuỗi' (1 lần không reset khi thua) bán bằng gem."
+    },
+    {
+      "id": "collection_meter",
+      "name": "Thanh Sưu Tập",
+      "mechanic": "Mảnh chủ đề rơi cuối mỗi trận; gom đủ bộ đổi quà mốc. Đầy thanh → rương lớn.",
+      "milestones": [
+        { "fill": 0.25, "reward": { "coin": 500 } },
+        { "fill": 0.5, "reward": { "shard": 20 } },
+        { "fill": 0.75, "reward": { "dust": 30 } },
+        { "fill": 1.0, "reward": { "cosmetic": "themed_skin", "gem": 100 } }
+      ],
+      "moneyHook": "Booster ×2 mảnh rơi; gói lấp đầy nhanh."
+    },
+    {
+      "id": "event_currency_shop",
+      "name": "Tiền Sự Kiện + Cửa Hàng",
+      "mechanic": "Chơi tích event_token → mua đồ giới hạn ở event shop. Token reset cuối event (dùng-hết-hoặc-mất).",
+      "ref": "eventCurrency",
+      "moneyHook": "Event Pass mở nhánh token thưởng thứ 2; bán token-booster."
+    },
+    {
+      "id": "login_combo",
+      "name": "Login Combo 3 Ngày",
+      "mechanic": "Lớp 3-ngày: đăng nhập + chơi ≥1 trận mỗi ngày 3 ngày liền → rương combo. FOMO ngắn liên tục.",
+      "reward": { "event_token": 60, "coin": 400 },
+      "moneyHook": "—"
+    }
+  ],
+  "eventCurrency": {
+    "id": "event_token",
+    "name": "Event Token",
+    "icon": "🎟️",
+    "expiry": "reset_at_event_end",
+    "sources": [
+      { "id": "match_during_event", "amount": 10, "desc": "Mỗi trận trong thời gian event." },
+      { "id": "event_milestone", "amount": 50, "desc": "Mốc event nền." },
+      { "id": "daily_quest_event", "amount": 20, "desc": "Quest ngày trong event." },
+      { "id": "minigame_payout", "amount": "varies", "desc": "Một số minigame trả event_token." }
+    ],
+    "sinks": [
+      { "id": "event_shop", "desc": "Mua vật phẩm giới hạn ở Event Shop." },
+      { "id": "minigame_entry", "desc": "Một số minigame nhận token làm vé chơi (ngoài gem)." }
+    ],
+    "shopCatalog": [
+      { "id": "es_skin", "name": "Skin sự kiện", "priceToken": 1200, "stock": 1, "tag": "exclusive" },
+      { "id": "es_hero_shard", "name": "Mảnh hero mùa ×50", "priceToken": 600, "stock": 5 },
+      { "id": "es_magic_box", "name": "Rương phép", "priceToken": 400, "stock": 3 },
+      { "id": "es_dust", "name": "✨ 100 dust", "priceToken": 200, "stock": 10 },
+      { "id": "es_coin", "name": "🪙 5000 coin", "priceToken": 100, "stock": 20 }
+    ]
+  },
+  "minigames": {
+    "philosophy": "Type 2 — chế độ chơi KHÁC hẳn, không liên quan combat tát. Vui, casual, thiên luck — tạo dopamine kiểu khác & đổi gió. Mỗi game: gameplay riêng + điều khiển riêng + thưởng riêng (thường random).",
+    "rules": {
+      "limitedRuns": "Giới hạn lượt: free X/ngày + mua thêm bằng gem (một số game nhận event_token làm vé).",
+      "currencies": ["gem", "event_token"],
+      "rewardCurrencies": ["coin", "shard", "dust", "gem", "event_token", "cosmetic"],
+      "moneyHook": "Mua lượt bằng gem; GÓI SỰ KIỆN (Minigame Pass: +lượt/ngày + nhánh thưởng riêng) + combo lượt giảm giá.",
+      "cadence": "seasonal_or_weekly — 1 minigame featured mỗi tuần (rotation lớp 1-Tuần); minigame chủ đề theo lễ (whack-a-mole) chạy trong event lễ tết.",
+      "discovery": "Events Hub có ô minigame riêng (🎡), badge số lượt free còn lại + đếm ngược nếu là minigame giới hạn.",
+      "antiPayToWin": "Thưởng minigame KHÔNG gồm trophy/winrate — chỉ coin/shard/dust/gem/cosmetic/event_token. Giữ nguyên 'bán lợi thế, không bán chiến thắng'."
+    },
+    "weeklyRotation": [
+      { "week": 1, "feature": "vong_quay_may_man" },
+      { "week": 2, "feature": "tat_trung_dich" },
+      { "week": 3, "feature": "may_gap_thu" },
+      { "week": 4, "feature": "lat_the" }
+    ],
+    "games": [
+      {
+        "id": "vong_quay_may_man",
+        "name": "Vòng Quay May Mắn",
+        "emoji": "🎡",
+        "control": "tap_to_spin",
+        "skillNeed": "none_luck",
+        "gameplay": "Quay bánh xe phần thưởng, dừng ngẫu nhiên ở 1 ô. Pure luck, 1 chạm.",
+        "freeRunsPerDay": 1,
+        "extraRunPriceGem": 50,
+        "tokenEntry": 80,
+        "hostedIn": "event_hub_always + weekly_feature",
+        "odds": [
+          { "reward": "🪙 1000 coin", "rate": 0.40 },
+          { "reward": "🧩 15 shard", "rate": 0.28 },
+          { "reward": "✨ 40 dust", "rate": 0.18 },
+          { "reward": "💎 50 gem", "rate": 0.10 },
+          { "reward": "🎨 skin sự kiện", "rate": 0.03 },
+          { "reward": "🏆 jackpot hero mùa", "rate": 0.01 }
+        ],
+        "pity": "Sau 50 lượt không trúng epic+ → ô legendary đảm bảo lượt kế (chống xui kéo dài)."
+      },
+      {
+        "id": "tat_trung_dich",
+        "name": "Tát Trúng Đích",
+        "emoji": "🎯",
+        "control": "tap_timing",
+        "skillNeed": "casual",
+        "gameplay": "Bia di chuyển; tap đúng nhịp để tát trúng tâm. Độ chuẩn (perfect/good/miss) → điểm. Skill nhẹ, KHÔNG dùng combat tát.",
+        "freeRunsPerDay": 3,
+        "extraRunPriceGem": 30,
+        "scoring": { "perfect": 100, "good": 50, "miss": 0, "comboMultiplierMax": 3.0 },
+        "hostedIn": "weekly_feature",
+        "scoreMilestones": [
+          { "score": 300, "reward": { "event_token": 30, "coin": 500 } },
+          { "score": 800, "reward": { "event_token": 60, "shard": 15 } },
+          { "score": 1500, "reward": { "event_token": 100, "dust": 40 } },
+          { "score": 3000, "reward": { "cosmetic": "sharpshooter_emote", "gem": 60 } }
+        ]
+      },
+      {
+        "id": "may_gap_thu",
+        "name": "Máy Gắp Thú",
+        "emoji": "🕹️",
+        "control": "tap_timing_claw",
+        "skillNeed": "casual_luck",
+        "gameplay": "Canh nhịp thả gắp; trúng ô nào nhận quà ô đó. Skill nhẹ + luck.",
+        "freeRunsPerDay": 1,
+        "extraRunPriceGem": 40,
+        "hostedIn": "weekly_feature",
+        "rewardPool": [
+          { "reward": "🧩 20 shard", "rate": 0.35 },
+          { "reward": "✨ 50 dust", "rate": 0.30 },
+          { "reward": "🪙 1500 coin", "rate": 0.20 },
+          { "reward": "🎨 emote thú bông", "rate": 0.10 },
+          { "reward": "🎨 skin thú bông hiếm", "rate": 0.05 }
+        ]
+      },
+      {
+        "id": "lat_the",
+        "name": "Lật Thẻ",
+        "emoji": "🃏",
+        "control": "tap_pick",
+        "skillNeed": "none_luck",
+        "gameplay": "Úp 3 thẻ, chọn lật 1 → reveal phần thưởng. Memory-light, pure surprise.",
+        "freeRunsPerDay": 1,
+        "extraRunPriceGem": 60,
+        "hostedIn": "weekly_feature",
+        "rewardPool": [
+          { "reward": "🪙 2000 coin", "rate": 0.38 },
+          { "reward": "🧩 25 shard", "rate": 0.27 },
+          { "reward": "💎 60 gem", "rate": 0.20 },
+          { "reward": "✨ 80 dust", "rate": 0.12 },
+          { "reward": "🎨 skin sự kiện", "rate": 0.03 }
+        ]
+      },
+      {
+        "id": "dap_chuot_le",
+        "name": "Đập Chuột Lễ (Whack-a-mole)",
+        "emoji": "🔨",
+        "control": "tap_react",
+        "skillNeed": "casual",
+        "gameplay": "NPC hài thò lên các lỗ theo lễ (ông Karen, gymbro, em bé bự…); đập đúng trong thời gian → điểm. Reflex nhẹ, theo chủ đề lễ tết.",
+        "freeRunsPerDay": 3,
+        "extraRunPriceGem": 30,
+        "cadence": "holiday_only",
+        "hostedIn": "themed_holiday_event",
+        "scoring": { "hit": 50, "goldenMole": 200, "wrongHit": -30, "timePerRun": 30 },
+        "scoreMilestones": [
+          { "score": 500, "reward": { "event_token": 40, "coin": 800 } },
+          { "score": 1200, "reward": { "event_token": 80, "shard": 20 } },
+          { "score": 2500, "reward": { "event_token": 120, "cosmetic": "festive_hammer_emote" } },
+          { "score": 5000, "reward": { "cosmetic": "holiday_skin", "gem": 100 } }
+        ]
+      }
+    ]
+  },
+  "themedEvents": {
+    "cadence": "1 mỗi mùa (gắn theme mùa) + lễ tết/collab",
+    "examples": [
+      { "id": "tet_event", "name": "Tết Vả", "limitedMode": "tat_khong_lo", "limitedMinigame": "dap_chuot_le", "limitedSkin": "skin_lan_su", "bundle": "tet_bundle" },
+      { "id": "halloween_event", "name": "Đêm Vả Ma", "limitedMode": "mot_phat_chet", "limitedMinigame": "dap_chuot_le", "limitedSkin": "skin_ma", "bundle": "halloween_bundle" }
+    ],
+    "structure": "Limited mode (lấy từ dungeons.funModes) + minigame chủ đề (dap_chuot_le) + limited skin/hero + collection_meter chủ đề + event shop. Đếm ngược rõ ⇒ FOMO.",
+    "moneyHook": "Gói sự kiện (themed bundle): skin + token-boost + tiers giá ưu đãi giới hạn giờ."
+  },
+  "tournament": {
+    "id": "weekend_cup",
+    "name": "Giải Cuối Tuần",
+    "cadence": "weekly_weekend",
+    "window": "fri_18:00 → sun_23:59 local",
+    "format": "Đua điểm bảng riêng (KHÔNG ảnh hưởng rank thật). Mỗi trận thắng = điểm theo độ khó đối thủ; chuỗi thắng nhân hệ số.",
+    "scoring": { "win": 100, "lossStreakBreak": 0, "winStreakMultiplierMax": 2.0 },
+    "entryTicket": { "freePerWeek": 1, "extraPriceGem": 100, "source": "battle_pass_premium, event" },
+    "reviveTicket": { "desc": "Gỡ 1 lần thua khỏi bảng (giữ chuỗi).", "priceGem": 80 },
+    "rewardTiers": [
+      { "rank": "#1", "reward": { "cosmetic": "champion_skin", "gem": 1000, "trophy": 0 } },
+      { "rank": "#2-#10", "reward": { "cosmetic": "top10_frame", "gem": 400 } },
+      { "rank": "#11-#50", "reward": { "cosmetic": "top50_exclusive_skin", "gem": 150 } },
+      { "rank": "#51-#500", "reward": { "shard": 50, "gem": 50 } },
+      { "rank": "top_50pct", "reward": { "coin": 2000 } },
+      { "rank": "participation", "reward": { "coin": 500, "passXp": 1200 } }
+    ],
+    "antiBot": "Trận giải tính riêng; bot không leo bảng giải thật (giống rank). Flag is_bot_match=true chặn điểm giải.",
+    "purpose": "Cạnh tranh đỉnh cuối tuần + đẩy chi tiêu vé/hồi sinh."
+  },
+  "flashSale": {
+    "limitedBoxShop": {
+      "dailyShop": {
+        "refresh": "daily_04:00",
+        "rule": "Vài box giá gold/gem refresh mỗi ngày. Luôn có 1 box gold rẻ cho F2P.",
+        "slots": [
+          { "id": "ds_gold_box", "priceCoin": 2000, "stock": 1, "tag": "f2p_friendly" },
+          { "id": "ds_magic_box", "priceGem": 120, "stock": 1 },
+          { "id": "ds_token_pack", "priceGem": 80, "stock": 2 }
+        ]
+      },
+      "specialOffers": {
+        "rule": "Box theme/sự kiện + box 'đảm bảo hero X' (kiểu banner). Mua bằng gem hoặc IAP. Có số lượng + đồng hồ giới hạn.",
+        "examples": [
+          { "id": "so_hero_banner", "name": "Box đảm bảo hero mùa", "priceUSD": 4.99, "guarantee": "season_hero_shard_pack" },
+          { "id": "so_legendary_box", "name": "Rương huyền thoại giới hạn", "priceGem": 980, "stock": 1 }
+        ]
+      }
+    },
+    "flashSaleOffers": {
+      "cadence": "rotating (lớp 3-ngày / cuối tuần)",
+      "rule": "Ưu đãi giới hạn GIỜ — đếm ngược rõ, KHÔNG vô hạn, KHÔNG bán chiến thắng (chỉ box/skip/cosmetic/token).",
+      "examples": [
+        { "id": "fs_starter", "name": "Gói Khởi Đầu", "priceUSD": 0.99, "contents": "💎 200 gem + 📦 rương vàng + skin", "oncePerAccount": true },
+        { "id": "fs_gem_double", "name": "Nạp Gem ×2 (24h)", "priceUSD": "any_pack", "bonus": "first_purchase_double" },
+        { "id": "fs_double_xp_weekend", "name": "Double Pass-XP Cuối Tuần", "free": true, "desc": "Sự kiện lành mạnh: Pass XP ×2 cho mọi người cuối tuần — kéo engagement, dọn đường bán Pass." }
+      ]
+    },
+    "gemRole": {
+      "allowed": ["skip_box_timer", "buy_box_limited_shop", "extra_box_slot", "minigame_extra_run", "tournament_ticket"],
+      "forbidden": ["unlimited_pull_10x", "buy_trophy", "buy_winrate"],
+      "principle": "Bán LỢI THẾ & TIỆN LỢI, không bán CHIẾN THẮNG. Buộc chơi để tiến (engagement-first)."
+    }
+  },
+  "winBack": {
+    "trigger": "lapse_days_since_last_login",
+    "tiers": [
+      { "daysAway": 3, "name": "Nhớ Bạn", "reward": { "coin": 1000, "gem": 50 }, "push": "soft_notification" },
+      { "daysAway": 7, "name": "Quay Lại Đấu", "reward": { "gem": 150, "box": "magic" }, "offer": "winback_bundle_50pct" },
+      { "daysAway": 14, "name": "Quà Trở Lại Lớn", "reward": { "gem": 300, "cosmetic": "comeback_skin" }, "offer": "winback_bundle_70pct" },
+      { "daysAway": 30, "name": "Tái Xuất", "reward": { "box": "legendary", "gem": 500 }, "offer": "free_tier_skip_5" }
+    ],
+    "purpose": "Vớt lại retention đã rơi; gói ưu đãi mạnh dần theo độ lâu vắng mặt."
+  },
+  "boosters": [
+    { "id": "event_token_x2", "name": "Event Token ×2", "priceGem": 150, "durationHours": 48, "appliesTo": "core_based events" },
+    { "id": "pass_xp_x2", "name": "Pass XP ×2", "priceGem": 200, "durationHours": 48, "appliesTo": "battle_pass" },
+    { "id": "streak_shield", "name": "Khiên Chuỗi Thắng", "priceGem": 80, "uses": 1, "appliesTo": "win_streak_ladder" },
+    { "id": "collection_x2", "name": "Mảnh Sưu Tập ×2", "priceGem": 150, "durationHours": 48, "appliesTo": "collection_meter" }
+  ],
+  "calendarLayers": [
+    {
+      "id": "three_day",
+      "label": "3 Ngày",
+      "rhythm": "micro",
+      "runs": [
+        "Mini-rush event (3 ngày)",
+        "Clan war window (prep/battle/end xoay vòng 3 ngày)",
+        "Flash sale giới hạn giờ",
+        "Login special 3 ngày"
+      ],
+      "purpose": "Nhịp đập ngắn, FOMO liên tục — luôn có thứ sắp hết hạn.",
+      "events": [
+        {
+          "id": "mini_rush_3d",
+          "name": "Cú Hích 3 Ngày",
+          "frictionType": "core_based",
+          "duration": "72h",
+          "trigger": "thứ Ba 00:00 local",
+          "mechanic": "Mỗi trận góp điểm rush; leo mốc trong 72h rồi reset. Friction = 0, chơi như bình thường.",
+          "milestones": [
+            { "at": "500đ", "reward": { "coin": 1000 } },
+            { "at": "1500đ", "reward": { "event_token": 80 } },
+            { "at": "3000đ", "reward": { "shard": 30, "cosmetic": "rush_emote" } }
+          ],
+          "passXpHook": "+50 Pass-XP mỗi mốc",
+          "moneyHook": "Booster Event Token ×2 (💎150)",
+          "kpiGoal": "Số trận/phiên ↑, lấp ngày trống giữa tuần",
+          "ref": "coreBasedEvents:event_currency_shop"
+        },
+        {
+          "id": "clan_war_window_3d",
+          "name": "Cửa Sổ Clan War",
+          "frictionType": "tournament_clan",
+          "duration": "3 ngày (prep → battle → end)",
+          "trigger": "prep mở thứ Năm",
+          "mechanic": "8 war slap/member; tổng điểm bang vs bang. Anti free-rider: ≥1 war slap mới nhận thưởng.",
+          "reward": { "clan_coin": 50, "box": "rương war theo đóng góp" },
+          "passXpHook": "+600 Pass-XP khi tham gia (≥1 slap)",
+          "moneyHook": "Gián tiếp qua clan shop + gói mùa giải",
+          "kpiGoal": "Clan retention — nghĩa vụ xã hội kéo quay lại",
+          "ref": "clan.json:warCycle"
+        },
+        {
+          "id": "flash_sale_48h",
+          "name": "Flash Sale 48h",
+          "frictionType": "monetize",
+          "duration": "48h (đếm ngược)",
+          "trigger": "thứ Sáu 18:00 local",
+          "mechanic": "Gói giới hạn GIỜ; chỉ box/skip/cosmetic/token — KHÔNG bán winrate. Số lượng hữu hạn.",
+          "rewardNote": "Gói Khởi Đầu $0.99, Nạp Gem ×2, box giới hạn",
+          "moneyHook": "IAP + gem packs (đỉnh doanh thu cuối tuần)",
+          "kpiGoal": "ARPDAU spike",
+          "ref": "flashSale.flashSaleOffers"
+        },
+        {
+          "id": "login_special_3d",
+          "name": "Login Combo 3 Ngày",
+          "frictionType": "retention",
+          "duration": "3 ngày liền",
+          "trigger": "rolling (theo từng người chơi)",
+          "mechanic": "Đăng nhập + chơi ≥1 trận mỗi ngày 3 ngày liền → rương combo. FOMO ngắn.",
+          "reward": { "event_token": 60, "coin": 400 },
+          "passXpHook": "—",
+          "moneyHook": "—",
+          "kpiGoal": "D2/D3 return rate",
+          "ref": "coreBasedEvents:login_combo"
+        }
+      ]
+    },
+    {
+      "id": "weekly",
+      "label": "1 Tuần",
+      "rhythm": "rhythm",
+      "runs": [
+        "Reset mission daily/weekly (thứ Hai)",
+        "Weekend Tournament (Thứ Sáu–Chủ Nhật)",
+        "Shop rotation (đồ giới hạn xoay mỗi tuần)",
+        "Clan quest tuần"
+      ],
+      "purpose": "Nhịp tuần quen thuộc — người chơi biết khi nào thứ Sáu là giải đấu mở.",
+      "events": [
+        {
+          "id": "weekly_missions",
+          "name": "Nhiệm Vụ Tuần",
+          "frictionType": "quest",
+          "duration": "1 tuần (reset thứ Hai 04:00)",
+          "trigger": "thứ Hai 04:00 local",
+          "mechanic": "6 weekly mission; mỗi cái thưởng gem/mảnh lớn + Pass-XP đậm. Dẫn dùng feature.",
+          "reward": { "gem": 80, "shard": 25 },
+          "passXpHook": "+800 Pass-XP mỗi mission",
+          "moneyHook": "Đẩy mua Battle Pass premium",
+          "kpiGoal": "Số ngày active/tuần",
+          "ref": "quests.weekly"
+        },
+        {
+          "id": "weekend_tournament",
+          "name": "Giải Cuối Tuần",
+          "frictionType": "tournament_clan",
+          "duration": "Thứ Sáu 18:00 → Chủ Nhật 23:59",
+          "trigger": "thứ Sáu 18:00 local",
+          "mechanic": "Đua điểm bảng riêng (không ảnh hưởng rank thật); vé tham gia + hồi sinh; thưởng theo hạng.",
+          "rewardNote": "Theo hạng: #1 champion skin, top50 skin độc quyền, participation coin+Pass-XP",
+          "passXpHook": "+1200 Pass-XP theo thứ hạng",
+          "moneyHook": "Vé 💎100 / hồi sinh 💎80",
+          "kpiGoal": "Giữ chân hardcore + ARPDAU cuối tuần",
+          "ref": "tournament"
+        },
+        {
+          "id": "shop_rotation_week",
+          "name": "Shop Rotation Tuần",
+          "frictionType": "monetize",
+          "duration": "1 tuần",
+          "trigger": "thứ Hai (đồng bộ reset mission)",
+          "mechanic": "Daily Shop refresh + đồ giới hạn xoay mỗi tuần; luôn có 1 box gold rẻ cho F2P.",
+          "rewardNote": "Box gold/gem, token pack, đồ giới hạn tuần",
+          "moneyHook": "Box gem + IAP",
+          "kpiGoal": "Conversion F2P → payer",
+          "ref": "flashSale.limitedBoxShop.dailyShop"
+        },
+        {
+          "id": "minigame_feature_week",
+          "name": "Minigame Nổi Bật Tuần",
+          "frictionType": "minigame",
+          "duration": "1 tuần",
+          "trigger": "thứ Tư",
+          "mechanic": "1 minigame nổi bật/tuần (vòng quay / tát đích / máy gắp / lật thẻ) xoay vòng. Lượt free + mua bằng gem.",
+          "rewardNote": "Luck rewards theo odds (xem minigames)",
+          "moneyHook": "Mua thêm lượt bằng gem",
+          "kpiGoal": "Đổi gió, dopamine kiểu khác — phủ người chơi casual",
+          "ref": "minigames"
+        },
+        {
+          "id": "clan_quest_week",
+          "name": "Clan Quest Tuần",
+          "frictionType": "tournament_clan",
+          "duration": "1 tuần",
+          "trigger": "thứ Hai",
+          "mechanic": "Mục tiêu chung cả bang (tổng trận/war slap/raid dmg) → toàn bang nhận clan coin + clan XP.",
+          "reward": { "clan_coin": 80 },
+          "passXpHook": "góp qua match_played",
+          "moneyHook": "—(clan shop gián tiếp)",
+          "kpiGoal": "Gắn kết bang, clan XP leo cấp perk",
+          "ref": "clan.json:clanXpSources"
+        }
+      ]
+    },
+    {
+      "id": "monthly",
+      "label": "1 Tháng",
+      "rhythm": "mid",
+      "runs": [
+        "Event chủ đề lớn (lễ tết, collab, chế độ giới hạn)",
+        "Lịch điểm danh leo thang 28 ngày",
+        "Leaderboard tháng (top reward độc quyền)",
+        "Hero/skin drop mới"
+      ],
+      "purpose": "Mục tiêu trung hạn, big beat — người chơi cày cả tháng vì phần thưởng lớn.",
+      "events": [
+        {
+          "id": "themed_event_month",
+          "name": "Event Chủ Đề Lớn",
+          "frictionType": "core_based",
+          "duration": "~2–4 tuần trong tháng",
+          "trigger": "đầu tháng / theo lễ tết",
+          "mechanic": "Theme lớn: limited mode (lấy từ funModes) + skin/hero limited + collection meter chủ đề + event shop. Đếm ngược rõ ⇒ FOMO.",
+          "reward": { "cosmetic": "themed_skin", "gem": 100 },
+          "passXpHook": "+400 Pass-XP mỗi mốc event",
+          "moneyHook": "Themed bundle (skin + token-boost + tiers ưu đãi)",
+          "kpiGoal": "Big revenue beat + tươi mới",
+          "ref": "themedEvents"
+        },
+        {
+          "id": "login_28_month",
+          "name": "Điểm Danh 28 Ngày",
+          "frictionType": "retention",
+          "duration": "28 ngày",
+          "trigger": "đầu tháng",
+          "mechanic": "Lịch điểm danh leo thang 28 ngày; mốc lớn ngày 7/14/21/28. Bỏ ngày không reset, nhận tuần tự.",
+          "rewardNote": "Mốc 28: skin tháng độc quyền + đẩy hard-cap nhẹ",
+          "passXpHook": "—",
+          "moneyHook": "Booster (dọn đường), không bắt buộc",
+          "kpiGoal": "Monthly retention (kéo cả tháng)",
+          "ref": "dailyLogin.monthly28"
+        },
+        {
+          "id": "monthly_leaderboard",
+          "name": "Leaderboard Tháng",
+          "frictionType": "tournament_clan",
+          "duration": "1 tháng",
+          "trigger": "đầu tháng",
+          "mechanic": "Bảng xếp hạng tháng (vd: Vả Sống Còn — đi xa nhất) → top reward độc quyền, danh hiệu tháng.",
+          "rewardNote": "Top reward: skin/title độc quyền tháng (prestige)",
+          "passXpHook": "góp qua match_played",
+          "moneyHook": "—(prestige-driven)",
+          "kpiGoal": "Cạnh tranh dài hạn, giữ top players",
+          "ref": "dungeons.json:endlessSocial:va_song_con"
+        },
+        {
+          "id": "content_drop_month",
+          "name": "Hero/Skin Drop",
+          "frictionType": "content",
+          "duration": "1 lần/tháng",
+          "trigger": "đầu tháng (lệch tuần với themed event)",
+          "mechanic": "Ra mắt hero/skin/fatality mới; banner box 'đảm bảo hero X' giới hạn.",
+          "rewardNote": "Hero mới + box banner đảm bảo mảnh",
+          "passXpHook": "—",
+          "moneyHook": "Special offer box đảm bảo hero ($4.99)",
+          "kpiGoal": "Freshness + revenue từ content mới",
+          "ref": "flashSale.limitedBoxShop.specialOffers"
+        }
+      ]
+    },
+    {
+      "id": "seasonal",
+      "label": "Theo mùa",
+      "rhythm": "macro",
+      "durationWeeks": "6-8",
+      "runs": [
+        "Battle Pass mùa (trục xương sống — mọi event đẩy Pass XP về đây)",
+        "Rank reset + trao thưởng mùa độc quyền",
+        "Theme mùa + balance patch",
+        "Nhân vật/skin/fatality mới ra mắt"
+      ],
+      "purpose": "Chu kỳ lớn nhất, refresh meta — giữ cảm giác game luôn có điều mới.",
+      "events": [
+        {
+          "id": "battle_pass_season",
+          "name": "Battle Pass Mùa",
+          "frictionType": "progression",
+          "duration": "42 ngày (6–8 tuần)",
+          "trigger": "khai mùa (tuần 1)",
+          "mechanic": "50 tier track free/premium; MỌI event ở 3 lớp nhỏ đẩy Pass-XP về đây — trục xương sống.",
+          "rewardNote": "Tier 50: skin huyền thoại mùa + danh hiệu (premium) / cúp mùa (free)",
+          "passXpHook": "Đích hội tụ của toàn bộ Pass-XP",
+          "moneyHook": "Premium 💎800/$9.99 + bundle +25 tier $19.99 + early-bird −30%",
+          "kpiGoal": "Retention cả mùa + LTV",
+          "ref": "battlePass"
+        },
+        {
+          "id": "rank_reset_rewards",
+          "name": "Rank Reset & Thưởng Mùa",
+          "frictionType": "progression",
+          "duration": "đầu & cuối mùa",
+          "trigger": "kết mùa → khai mùa kế",
+          "mechanic": "Soft reset rank (giữ 50% + leagueFloor) + trao thưởng mùa theo league đạt được.",
+          "rewardNote": "Theo league: skin/title/cúp độc quyền mùa",
+          "passXpHook": "—",
+          "moneyHook": "Preorder mùa sau + bonus tuần đầu",
+          "kpiGoal": "Re-engagement đầu mùa (động lực leo lại)",
+          "ref": "season.rankReset"
+        },
+        {
+          "id": "theme_balance_patch",
+          "name": "Theme Mùa + Balance Patch",
+          "frictionType": "content",
+          "duration": "khai mùa",
+          "trigger": "tuần 1",
+          "mechanic": "Theme mùa chi phối skin/minigame/event; balance patch combat & set → refresh meta.",
+          "rewardNote": "—(thay đổi hệ thống)",
+          "passXpHook": "—",
+          "moneyHook": "—",
+          "kpiGoal": "Meta refresh, chống nhàm endgame",
+          "ref": "season.themeNote"
+        },
+        {
+          "id": "new_content_launch",
+          "name": "Ra Mắt Nội Dung Mới",
+          "frictionType": "content",
+          "duration": "khai mùa",
+          "trigger": "tuần 1 (đỉnh hype)",
+          "mechanic": "Nhân vật/skin/fatality mới ra mắt khai mùa + push thông báo rộng.",
+          "rewardNote": "Hero/skin/fatality mùa mới",
+          "passXpHook": "—",
+          "moneyHook": "Early-bird pass + gói khai mùa",
+          "kpiGoal": "Hype spike tuần 1, kéo người quay lại",
+          "ref": "season.timeline[0]"
+        }
+      ]
+    }
+  ],
+  "weeklySchedule": {
+    "rule": "Lệch pha theo ngày trong tuần để không có 'ngày trống'. Hard-code ngày reset phải đi qua bảng 4 lớp.",
+    "offsets": [
+      { "day": "monday", "events": ["mission_reset_daily_weekly", "shop_rotation", "resource_dungeon:coin"] },
+      { "day": "tuesday", "events": ["mini_rush_start", "resource_dungeon:hero_xp"] },
+      { "day": "wednesday", "events": ["minigame_feature", "resource_dungeon:shard"] },
+      { "day": "thursday", "events": ["clan_war_prep_start", "resource_dungeon:dust"] },
+      { "day": "friday", "events": ["weekend_tournament_open", "clan_war_battle", "flash_sale", "double_pass_xp", "resource_dungeon:coin"] },
+      { "day": "saturday", "events": ["weekend_tournament_run", "clan_war_battle", "resource_dungeon:gem"] },
+      { "day": "sunday", "events": ["weekend_tournament_end", "clan_war_end", "resource_dungeon:mixed"] }
+    ],
+    "peakNote": "Cuối tuần là ĐỈNH: giải đấu + clan war + flash sale chồng nhau → spike engagement & doanh thu.",
+    "phaseRule": "Luôn chủ đích để 1 thứ SẮP XONG + 1 thứ VỪA MỞ tại mọi thời điểm."
+  },
+  "retentionLoop": [
+    {
+      "milestone": "D1",
+      "label": "Ngày đầu",
+      "hook": "Onboarding thắng dễ (~60% winrate) + quà ngày 1 to (coin/gem/box lớn) + mở nhanh nhân vật thứ 2. Cú đánh đầu tiên phải memorable.",
+      "mechanic": "Bot tier Đồng nương — hay miss/good & né hụt để người mới thắng; quà điểm danh ngày 1 cao gấp đôi.",
+      "kpiTarget": "D1 retention"
+    },
+    {
+      "milestone": "D7",
+      "label": "Tuần đầu",
+      "hook": "Chuỗi điểm danh leo thang 7 ngày (ngày 7 = phần thưởng lớn nhất), weekly mission đầu tiên hoàn thành, chạm hệ thống equipment lần đầu.",
+      "mechanic": "Daily login streak không thể bỏ lỡ — mất streak là mất phần thưởng tốt. Weekly mission dẫn vào equipment upgrade.",
+      "kpiTarget": "D7 retention"
+    },
+    {
+      "milestone": "D30",
+      "label": "Tháng đầu",
+      "hook": "Mùa mới + rank reset + nội dung mới ra mắt; vòng săn affix/lên sao hero dài hạn. Clan kéo người chơi quay lại cho war.",
+      "mechanic": "Seasonal loop: rank reset tạo động lực leo lại; clan war tạo nghĩa vụ xã hội; Battle Pass chưa hết hạn = lý do tiếp tục.",
+      "kpiTarget": "D30 retention"
+    }
+  ],
+  "matchmakingOps": {
+    "role": "Trụ vận hành quan trọng nhất khi ít người online: bot lấp chỗ để queue luôn nhanh & trận luôn công bằng — mà người chơi không nhận ra. (Số tier/winrate ở progression.json botTiers.)",
+    "disguise": [
+      "Tên + avatar lấy từ pool người thật; khung viền/skin như người; KHÔNG cờ 'BOT'.",
+      "Delay 1–3s như đang ngắm; thỉnh thoảng 'thua oan'; có emote/taunt sau lượt."
+    ],
+    "matchByPowerScore": "Ghép theo power score (không chỉ trophy) để đối thủ tương đương sức mạnh.",
+    "backfillSec": [5, 8],
+    "dynamicBotRatio": "Càng ít người online (giờ đêm / thị trường nhỏ) thì tỉ lệ bot càng cao — không ai phải chờ.",
+    "antiExploit": {
+      "rule": "Bot KHÔNG cho leo bảng xếp hạng thật; thưởng trận bot = trận người để không ai farm bot lệch.",
+      "flag": "is_bot_match=true → backend chặn trophy/điểm-giải vào leaderboard thật."
+    }
+  },
+  "uxRules": {
+    "discoverability": "Banner ở Home + badge đỏ trên tab Events. One-tap từ banner Home vào thẳng event sắp hết hạn.",
+    "fomo": "Đồng hồ đếm ngược rõ ở MỌI event.",
+    "rewardClarity": "Luôn hiện 'được gì' trước khi tham gia.",
+    "antiSpam": "Giới hạn số badge cùng lúc; ưu tiên hiển thị event sắp hết hạn.",
+    "eventsHub": "Mọi sự kiện một chỗ (Events Hub), mỗi cái một đồng hồ đếm ngược."
+  },
+  "kpis": [
+    { "id": "dau_mau", "name": "DAU/MAU", "purpose": "Sức sống cộng đồng (stickiness)." },
+    { "id": "retention", "name": "D1 / D7 / D30 retention", "purpose": "Hiệu quả vòng giữ chân." },
+    { "id": "arpdau", "name": "ARPDAU", "purpose": "Doanh thu trên mỗi DAU." },
+    { "id": "queue_time", "name": "Queue time", "target": "< 8s", "purpose": "Trải nghiệm matchmaking." },
+    { "id": "match_fairness", "name": "Match fairness", "target": "phổ winrate ~50%", "purpose": "Công bằng trận đấu." },
+    { "id": "session", "name": "Session length & số trận/phiên", "purpose": "Độ sâu engagement mỗi phiên." },
+    { "id": "bot_ratio", "name": "% trận gặp bot theo giờ", "purpose": "Giám sát ngụy trang & backfill." }
+  ]
+}

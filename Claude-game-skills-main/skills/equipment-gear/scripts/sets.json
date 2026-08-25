@@ -1,0 +1,390 @@
+{
+  "meta": {
+    "domain": "sets",
+    "source": "design-bible-v1.2",
+    "version": 1,
+    "note": "first-pass placeholder"
+  },
+  "sets": [
+    {
+      "id": "set_dau_si",
+      "name": "Đấu Sĩ",
+      "rarity": "rare",
+      "playstyle": "Aggro / ATK",
+      "items": [
+        { "id": "item_dau_si_glove",    "slot": "glove",    "name": "Đấm Sắt",   "statHint": "atk" },
+        { "id": "item_dau_si_ring",     "slot": "ring",     "name": "Thôi Sơn",  "statHint": "crit_dmg" },
+        { "id": "item_dau_si_bracelet", "slot": "bracelet", "name": "Gân Guốc",  "statHint": "hp" },
+        { "id": "item_dau_si_wristband","slot": "wristband","name": "Chiến",      "statHint": "reflex" },
+        { "id": "item_dau_si_charm",    "slot": "charm",    "name": "Hổ Báo",    "statHint": "rage_gain" },
+        { "id": "item_dau_si_oil",      "slot": "oil",      "name": "Nóng",       "statHint": "atk" }
+      ],
+      "bonuses": {
+        "2": "+ATK",
+        "4": "Đánh trúng → +rage",
+        "6": "Perfect → cú kế +50% dmg"
+      }
+    },
+    {
+      "id": "set_li_don",
+      "name": "Lì Đòn",
+      "rarity": "rare",
+      "playstyle": "Defense / HP",
+      "items": [
+        { "id": "item_li_don_glove",    "slot": "glove",    "name": "Bọc Mút",   "statHint": "hp" },
+        { "id": "item_li_don_ring",     "slot": "ring",     "name": "Đá Tảng",   "statHint": "hp" },
+        { "id": "item_li_don_bracelet", "slot": "bracelet", "name": "Giáp",       "statHint": "dmg_reduction" },
+        { "id": "item_li_don_wristband","slot": "wristband","name": "Dày",         "statHint": "reflex" },
+        { "id": "item_li_don_charm",    "slot": "charm",    "name": "Bất Hoại",  "statHint": "dmg_reduction" },
+        { "id": "item_li_don_oil",      "slot": "oil",      "name": "Cao Trâu",  "statHint": "hp" }
+      ],
+      "bonuses": {
+        "2": "+HP",
+        "4": "Né hụt giảm 40% dmg",
+        "6": "HP<50% → +15% dmg reduction"
+      }
+    },
+    {
+      "id": "set_phan_xa",
+      "name": "Phản Xạ",
+      "rarity": "epic",
+      "playstyle": "Dodge / Counter",
+      "items": [
+        { "id": "item_phan_xa_glove",    "slot": "glove",    "name": "Lông Vũ",   "statHint": "reflex" },
+        { "id": "item_phan_xa_ring",     "slot": "ring",     "name": "Chớp",       "statHint": "reflex" },
+        { "id": "item_phan_xa_bracelet", "slot": "bracelet", "name": "Nhanh",      "statHint": "stamina" },
+        { "id": "item_phan_xa_wristband","slot": "wristband","name": "Thần Tốc",  "statHint": "reflex" },
+        { "id": "item_phan_xa_charm",    "slot": "charm",    "name": "Linh Miêu", "statHint": "reflex" },
+        { "id": "item_phan_xa_oil",      "slot": "oil",      "name": "Trơn",       "statHint": "reflex" }
+      ],
+      "bonuses": {
+        "2": "+Reflex",
+        "4": "Né đẹp → phản đòn nhẹ",
+        "6": "3 né liên tiếp → hồi đầy stamina + shield"
+      }
+    },
+    {
+      "id": "set_hut_mau",
+      "name": "Hút Máu",
+      "rarity": "epic",
+      "playstyle": "Sustain / Lifesteal",
+      "items": [
+        { "id": "item_hut_mau_glove",    "slot": "glove",    "name": "Răng Nanh",    "statHint": "lifesteal" },
+        { "id": "item_hut_mau_ring",     "slot": "ring",     "name": "Huyết",         "statHint": "lifesteal" },
+        { "id": "item_hut_mau_bracelet", "slot": "bracelet", "name": "Dơi",           "statHint": "hp" },
+        { "id": "item_hut_mau_wristband","slot": "wristband","name": "Đỏ",            "statHint": "atk" },
+        { "id": "item_hut_mau_charm",    "slot": "charm",    "name": "Ma Cà Rồng",   "statHint": "lifesteal" },
+        { "id": "item_hut_mau_oil",      "slot": "oil",      "name": "Tiết",          "statHint": "lifesteal" }
+      ],
+      "bonuses": {
+        "2": "+Lifesteal",
+        "4": "Perfect → hồi nhiều máu",
+        "6": "Thắng lượt → hồi 8% HP"
+      }
+    },
+    {
+      "id": "set_sat_thu",
+      "name": "Sát Thủ",
+      "rarity": "epic",
+      "playstyle": "Crit",
+      "items": [
+        { "id": "item_sat_thu_glove",    "slot": "glove",    "name": "Dao Găm",   "statHint": "crit_rate" },
+        { "id": "item_sat_thu_ring",     "slot": "ring",     "name": "Tử Thần",   "statHint": "crit_dmg" },
+        { "id": "item_sat_thu_bracelet", "slot": "bracelet", "name": "Bóng Đêm", "statHint": "atk" },
+        { "id": "item_sat_thu_wristband","slot": "wristband","name": "Im Lặng",   "statHint": "reflex" },
+        { "id": "item_sat_thu_charm",    "slot": "charm",    "name": "Đầu Lâu",  "statHint": "crit_dmg" },
+        { "id": "item_sat_thu_oil",      "slot": "oil",      "name": "Độc",        "statHint": "crit_rate" }
+      ],
+      "bonuses": {
+        "2": "+Crit Rate",
+        "4": "Perfect bỏ qua 30% defense",
+        "6": "Crit → +crit dmg cộng dồn cả trận"
+      }
+    },
+    {
+      "id": "set_cuong_no",
+      "name": "Cuồng Nộ",
+      "rarity": "epic",
+      "playstyle": "Rage / Special",
+      "items": [
+        { "id": "item_cuong_no_glove",    "slot": "glove",    "name": "Cuồng",    "statHint": "atk" },
+        { "id": "item_cuong_no_ring",     "slot": "ring",     "name": "Lửa",       "statHint": "rage_gain" },
+        { "id": "item_cuong_no_bracelet", "slot": "bracelet", "name": "Giận",     "statHint": "hp" },
+        { "id": "item_cuong_no_wristband","slot": "wristband","name": "Bốc Hỏa", "statHint": "rage_gain" },
+        { "id": "item_cuong_no_charm",    "slot": "charm",    "name": "Quỷ Dữ",  "statHint": "rage_gain" },
+        { "id": "item_cuong_no_oil",      "slot": "oil",      "name": "Cay",       "statHint": "rage_gain" }
+      ],
+      "bonuses": {
+        "2": "+20% rage gain",
+        "4": "Special rẻ hơn 1 hit",
+        "6": "Dùng special → +shield + 1 lượt buff dmg"
+      }
+    },
+    {
+      "id": "set_song_thu",
+      "name": "Song Thủ",
+      "rarity": "legendary",
+      "playstyle": "Double / Triple Hit",
+      "items": [
+        { "id": "item_song_thu_glove",    "slot": "glove",    "name": "Sinh Đôi",   "statHint": "double_hit" },
+        { "id": "item_song_thu_ring",     "slot": "ring",     "name": "Cặp",         "statHint": "crit_rate" },
+        { "id": "item_song_thu_bracelet", "slot": "bracelet", "name": "Đối Xứng",  "statHint": "atk" },
+        { "id": "item_song_thu_wristband","slot": "wristband","name": "Kép",         "statHint": "reflex" },
+        { "id": "item_song_thu_charm",    "slot": "charm",    "name": "Âm Dương",  "statHint": "double_hit" },
+        { "id": "item_song_thu_oil",      "slot": "oil",      "name": "Nhân Đôi",  "statHint": "double_hit" }
+      ],
+      "bonuses": {
+        "2": "+Double Hit",
+        "4": "Double hit cú 2 +crit",
+        "6": "10% Triple Hit"
+      }
+    },
+    {
+      "id": "set_khien_than",
+      "name": "Khiên Thần",
+      "rarity": "rare",
+      "playstyle": "Shield",
+      "items": [
+        { "id": "item_khien_than_glove",    "slot": "glove",    "name": "Khiên",       "statHint": "hp" },
+        { "id": "item_khien_than_ring",     "slot": "ring",     "name": "Hộ Mệnh",    "statHint": "shield" },
+        { "id": "item_khien_than_bracelet", "slot": "bracelet", "name": "Thành",       "statHint": "dmg_reduction" },
+        { "id": "item_khien_than_wristband","slot": "wristband","name": "Chắn",        "statHint": "reflex" },
+        { "id": "item_khien_than_charm",    "slot": "charm",    "name": "Thiên Thần", "statHint": "shield" },
+        { "id": "item_khien_than_oil",      "slot": "oil",      "name": "Bảo Hộ",    "statHint": "shield" }
+      ],
+      "bonuses": {
+        "2": "+Shield chance",
+        "4": "Mỗi 3 lượt → 1 shield chặn trọn đòn",
+        "6": "Shield vỡ → phản đòn"
+      }
+    },
+    {
+      "id": "set_doc_xa",
+      "name": "Độc Xà",
+      "rarity": "epic",
+      "playstyle": "Poison / DoT",
+      "items": [
+        { "id": "item_doc_xa_glove",    "slot": "glove",    "name": "Nọc",        "statHint": "bleed" },
+        { "id": "item_doc_xa_ring",     "slot": "ring",     "name": "Rắn",        "statHint": "atk" },
+        { "id": "item_doc_xa_bracelet", "slot": "bracelet", "name": "Độc",        "statHint": "bleed" },
+        { "id": "item_doc_xa_wristband","slot": "wristband","name": "Xanh",       "statHint": "reflex" },
+        { "id": "item_doc_xa_charm",    "slot": "charm",    "name": "Hổ Mang",   "statHint": "bleed" },
+        { "id": "item_doc_xa_oil",      "slot": "oil",      "name": "Nọc Độc",   "statHint": "bleed" }
+      ],
+      "bonuses": {
+        "2": "+Bleed",
+        "4": "Đòn gây độc cộng dồn",
+        "6": "Địch >3 stack độc → +dmg lớn"
+      }
+    },
+    {
+      "id": "set_may_man",
+      "name": "May Mắn",
+      "rarity": "legendary",
+      "playstyle": "Luck / Random",
+      "items": [
+        { "id": "item_may_man_glove",    "slot": "glove",    "name": "Bốn Lá",   "statHint": "crit_rate" },
+        { "id": "item_may_man_ring",     "slot": "ring",     "name": "Cầu Vồng", "statHint": "crit_rate" },
+        { "id": "item_may_man_bracelet", "slot": "bracelet", "name": "Xúc Xắc",  "statHint": "hp" },
+        { "id": "item_may_man_wristband","slot": "wristband","name": "May",       "statHint": "reflex" },
+        { "id": "item_may_man_charm",    "slot": "charm",    "name": "Thần Tài", "statHint": "income" },
+        { "id": "item_may_man_oil",      "slot": "oil",      "name": "Hên",       "statHint": "crit_rate" }
+      ],
+      "bonuses": {
+        "2": "+random stat mỗi trận",
+        "4": "% proc ngẫu nhiên (crit/dodge/heal) mạnh",
+        "6": "Sắp KO → 25% \"phép màu\" hồi 30% HP (1 lần/trận)"
+      }
+    },
+    {
+      "id": "set_toc_chien",
+      "name": "Tốc Chiến",
+      "rarity": "rare",
+      "playstyle": "Speed / First-strike",
+      "items": [
+        { "id": "item_toc_chien_glove",    "slot": "glove",    "name": "Chớp Nhoáng", "statHint": "reflex" },
+        { "id": "item_toc_chien_ring",     "slot": "ring",     "name": "Gió",          "statHint": "reflex" },
+        { "id": "item_toc_chien_bracelet", "slot": "bracelet", "name": "Nhẹ",          "statHint": "stamina" },
+        { "id": "item_toc_chien_wristband","slot": "wristband","name": "Tốc",          "statHint": "reflex" },
+        { "id": "item_toc_chien_charm",    "slot": "charm",    "name": "Thỏ Rừng",    "statHint": "reflex" },
+        { "id": "item_toc_chien_oil",      "slot": "oil",      "name": "Tăng Tốc",    "statHint": "reflex" }
+      ],
+      "bonuses": {
+        "2": "+Reflex",
+        "4": "Đòn đầu mỗi trận +50% dmg",
+        "6": "3 lượt đầu đánh nhanh hơn (tempo)"
+      }
+    },
+    {
+      "id": "set_bang_gia",
+      "name": "Băng Giá",
+      "rarity": "epic",
+      "playstyle": "Slow / Freeze",
+      "items": [
+        { "id": "item_bang_gia_glove",    "slot": "glove",    "name": "Băng",       "statHint": "atk" },
+        { "id": "item_bang_gia_ring",     "slot": "ring",     "name": "Tuyết",      "statHint": "crit_rate" },
+        { "id": "item_bang_gia_bracelet", "slot": "bracelet", "name": "Đá Lạnh",   "statHint": "hp" },
+        { "id": "item_bang_gia_wristband","slot": "wristband","name": "Buốt",       "statHint": "reflex" },
+        { "id": "item_bang_gia_charm",    "slot": "charm",    "name": "Bông Tuyết","statHint": "freeze" },
+        { "id": "item_bang_gia_oil",      "slot": "oil",      "name": "Đông Cứng", "statHint": "freeze" }
+      ],
+      "bonuses": {
+        "2": "Đòn trúng → giảm reflex địch",
+        "4": "20% đóng băng địch 1 lượt (mất lượt né)",
+        "6": "Địch bị slow → +dmg lên chúng"
+      }
+    },
+    {
+      "id": "set_hoa_diem",
+      "name": "Hỏa Diệm",
+      "rarity": "epic",
+      "playstyle": "Burn",
+      "items": [
+        { "id": "item_hoa_diem_glove",    "slot": "glove",    "name": "Lửa",       "statHint": "atk" },
+        { "id": "item_hoa_diem_ring",     "slot": "ring",     "name": "Than",       "statHint": "crit_dmg" },
+        { "id": "item_hoa_diem_bracelet", "slot": "bracelet", "name": "Nham Thạch","statHint": "hp" },
+        { "id": "item_hoa_diem_wristband","slot": "wristband","name": "Cháy",       "statHint": "atk" },
+        { "id": "item_hoa_diem_charm",    "slot": "charm",    "name": "Phượng Hoàng","statHint": "burn" },
+        { "id": "item_hoa_diem_oil",      "slot": "oil",      "name": "Xăng",       "statHint": "burn" }
+      ],
+      "bonuses": {
+        "2": "Đòn gây burn (% max HP/lượt)",
+        "4": "Burn cộng dồn mạnh hơn",
+        "6": "Địch đang cháy → đòn +crit"
+      }
+    },
+    {
+      "id": "set_loi_dinh",
+      "name": "Lôi Đình",
+      "rarity": "legendary",
+      "playstyle": "Chain / Shock",
+      "items": [
+        { "id": "item_loi_dinh_glove",    "slot": "glove",    "name": "Sấm",       "statHint": "atk" },
+        { "id": "item_loi_dinh_ring",     "slot": "ring",     "name": "Tia Chớp", "statHint": "crit_rate" },
+        { "id": "item_loi_dinh_bracelet", "slot": "bracelet", "name": "Điện",      "statHint": "reflex" },
+        { "id": "item_loi_dinh_wristband","slot": "wristband","name": "Lôi",       "statHint": "atk" },
+        { "id": "item_loi_dinh_charm",    "slot": "charm",    "name": "Bão Tố",   "statHint": "shock" },
+        { "id": "item_loi_dinh_oil",      "slot": "oil",      "name": "Tĩnh Điện","statHint": "shock" }
+      ],
+      "bonuses": {
+        "2": "+Crit Rate",
+        "4": "Perfect → choáng nhẹ địch",
+        "6": "25% \"sét đánh\" +dmg lớn + bỏ qua defense"
+      }
+    },
+    {
+      "id": "set_thien_dinh",
+      "name": "Thiền Định",
+      "rarity": "rare",
+      "playstyle": "Stamina / Regen",
+      "items": [
+        { "id": "item_thien_dinh_glove",    "slot": "glove",    "name": "Trúc",      "statHint": "stamina" },
+        { "id": "item_thien_dinh_ring",     "slot": "ring",     "name": "Ngọc",      "statHint": "reflex" },
+        { "id": "item_thien_dinh_bracelet", "slot": "bracelet", "name": "Sen",       "statHint": "hp" },
+        { "id": "item_thien_dinh_wristband","slot": "wristband","name": "An",        "statHint": "stamina" },
+        { "id": "item_thien_dinh_charm",    "slot": "charm",    "name": "Niết Bàn", "statHint": "regen" },
+        { "id": "item_thien_dinh_oil",      "slot": "oil",      "name": "Thảo Mộc", "statHint": "stamina" }
+      ],
+      "bonuses": {
+        "2": "+Stamina",
+        "4": "Không bị đánh 1 lượt → hồi stamina + chút HP",
+        "6": "Stamina đầy → +reflex"
+      }
+    },
+    {
+      "id": "set_phuc_han",
+      "name": "Phục Hận",
+      "rarity": "epic",
+      "playstyle": "Comeback",
+      "items": [
+        { "id": "item_phuc_han_glove",    "slot": "glove",    "name": "Sẹo",       "statHint": "atk" },
+        { "id": "item_phuc_han_ring",     "slot": "ring",     "name": "Báo Thù",  "statHint": "crit_dmg" },
+        { "id": "item_phuc_han_bracelet", "slot": "bracelet", "name": "Kiên Cường","statHint": "hp" },
+        { "id": "item_phuc_han_wristband","slot": "wristband","name": "Hận",       "statHint": "atk" },
+        { "id": "item_phuc_han_charm",    "slot": "charm",    "name": "Bất Khuất", "statHint": "atk" },
+        { "id": "item_phuc_han_oil",      "slot": "oil",      "name": "Sôi Máu",  "statHint": "atk" }
+      ],
+      "bonuses": {
+        "2": "HP<50% → +ATK",
+        "4": "Bị crit → +rage lớn",
+        "6": "HP<30% → +crit rate & lifesteal"
+      }
+    },
+    {
+      "id": "set_bao_chua",
+      "name": "Bạo Chúa",
+      "rarity": "legendary",
+      "playstyle": "Execute / Snowball",
+      "items": [
+        { "id": "item_bao_chua_glove",    "slot": "glove",    "name": "Vương Quyền",  "statHint": "atk" },
+        { "id": "item_bao_chua_ring",     "slot": "ring",     "name": "Bạo Ngược",    "statHint": "crit_dmg" },
+        { "id": "item_bao_chua_bracelet", "slot": "bracelet", "name": "Thống Trị",    "statHint": "atk" },
+        { "id": "item_bao_chua_wristband","slot": "wristband","name": "Áp Chế",       "statHint": "crit_rate" },
+        { "id": "item_bao_chua_charm",    "slot": "charm",    "name": "Đầu Lâu Vàng","statHint": "execute" },
+        { "id": "item_bao_chua_oil",      "slot": "oil",      "name": "Quyền Lực",   "statHint": "atk" }
+      ],
+      "bonuses": {
+        "2": "Địch <25% HP → +dmg",
+        "4": "Thắng lượt → +1 stack uy quyền (+dmg cộng dồn)",
+        "6": "Hạ địch → hồi đầy rage"
+      }
+    },
+    {
+      "id": "set_ho_ve",
+      "name": "Hộ Vệ",
+      "rarity": "rare",
+      "playstyle": "Defensive Bruiser",
+      "items": [
+        { "id": "item_ho_ve_glove",    "slot": "glove",    "name": "Thành Trì", "statHint": "hp" },
+        { "id": "item_ho_ve_ring",     "slot": "ring",     "name": "Kiên Cố",  "statHint": "dmg_reduction" },
+        { "id": "item_ho_ve_bracelet", "slot": "bracelet", "name": "Bảo Vệ",   "statHint": "hp" },
+        { "id": "item_ho_ve_wristband","slot": "wristband","name": "Vững",      "statHint": "reflex" },
+        { "id": "item_ho_ve_charm",    "slot": "charm",    "name": "Hộ Thân",  "statHint": "shield" },
+        { "id": "item_ho_ve_oil",      "slot": "oil",      "name": "Bền Bỉ",   "statHint": "hp" }
+      ],
+      "bonuses": {
+        "2": "+HP",
+        "4": "Bắt đầu trận với 1 shield",
+        "6": "HP<50% → +20% dmg reduction & shield định kỳ"
+      }
+    },
+    {
+      "id": "set_hu_khong",
+      "name": "Hư Không",
+      "rarity": "legendary",
+      "playstyle": "Pierce / Ignore Defense",
+      "items": [
+        { "id": "item_hu_khong_glove",    "slot": "glove",    "name": "Hư Vô",     "statHint": "atk" },
+        { "id": "item_hu_khong_ring",     "slot": "ring",     "name": "Bóng Tối",  "statHint": "crit_rate" },
+        { "id": "item_hu_khong_bracelet", "slot": "bracelet", "name": "Nuốt Chửng","statHint": "atk" },
+        { "id": "item_hu_khong_wristband","slot": "wristband","name": "Vô Hình",   "statHint": "reflex" },
+        { "id": "item_hu_khong_charm",    "slot": "charm",    "name": "Hố Đen",    "statHint": "pierce" },
+        { "id": "item_hu_khong_oil",      "slot": "oil",      "name": "Tịch Diệt", "statHint": "pierce" }
+      ],
+      "bonuses": {
+        "2": "Đòn bỏ qua 15% defense",
+        "4": "Bỏ qua shield địch",
+        "6": "Perfect → bỏ qua toàn bộ defense + giảm hồi máu địch"
+      }
+    },
+    {
+      "id": "set_hoang_kim",
+      "name": "Hoàng Kim",
+      "rarity": "epic",
+      "playstyle": "Income / Gold",
+      "items": [
+        { "id": "item_hoang_kim_glove",    "slot": "glove",    "name": "Vàng",     "statHint": "income" },
+        { "id": "item_hoang_kim_ring",     "slot": "ring",     "name": "Kim Cương","statHint": "crit_rate" },
+        { "id": "item_hoang_kim_bracelet", "slot": "bracelet", "name": "Bạc",      "statHint": "hp" },
+        { "id": "item_hoang_kim_wristband","slot": "wristband","name": "Mạ Vàng",  "statHint": "reflex" },
+        { "id": "item_hoang_kim_charm",    "slot": "charm",    "name": "Thần Tài", "statHint": "income" },
+        { "id": "item_hoang_kim_oil",      "slot": "oil",      "name": "Dầu Mỏ",   "statHint": "income" }
+      ],
+      "bonuses": {
+        "2": "+Income",
+        "4": "Thắng lượt → +gold",
+        "6": "Thắng trận → bonus gold lớn"
+      }
+    }
+  ]
+}
