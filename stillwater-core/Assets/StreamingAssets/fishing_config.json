@@ -46,22 +46,69 @@
     { "id": "trout",     "window_mult": 1.00, "weight_class": 1, "line_req": 0,  "pull_power": 0,  "base_weight": 60, "luck_weight_per_point": 0.00, "price": 15 },
     { "id": "catfish",   "window_mult": 0.85, "weight_class": 2, "line_req": 5,  "pull_power": 28, "base_weight": 25, "luck_weight_per_point": 0.00, "price": 40 },
     { "id": "sturgeon",  "window_mult": 0.70, "weight_class": 3, "line_req": 12, "pull_power": 42, "base_weight": 12, "luck_weight_per_point": 0.06, "price": 115 },
-    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60, "base_weight": 3,  "luck_weight_per_point": 0.06, "price": 400 }
+    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60, "base_weight": 3,  "luck_weight_per_point": 0.06, "price": 400 },
+    { "id": "moonfish",  "window_mult": 0.42, "weight_class": 4, "line_req": 28, "pull_power": 72, "base_weight": 2,  "luck_weight_per_point": 0.08, "price": 900 }
   ],
 
-  "_comment_consumables": "Thẻ tức thời (spec §3.5, §10.1). catch_rate cộng thẳng vào CR_total nên vượt được CR_CAP_DECK, chặn ở CR_CAP_TOTAL — đây là chỗ DUY NHẤT trần đôi có tác dụng. use_states: chỉ dùng được ở các trạng thái này.",
+  "_comment_consumables": "Thẻ tức thời (spec §3.5, §10.1). catch_rate cộng thẳng vào CR_total nên vượt được CR_CAP_DECK, chặn ở CR_CAP_TOTAL — đây là chỗ DUY NHẤT trần đôi có tác dụng. use_states: chỉ dùng được ở các trạng thái này. currency khác nhau giữa các thẻ là CỐ Ý: mỗi tiền tệ cần một nguồn tiêu vô hạn, nếu không sẽ chết ở cuối game (xem audit_economy.js).",
   "consumables": [
+    {
+      "id": "chum_bucket",
+      "name": "Chum Bucket",
+      "name_vi": "Xô Mồi Bả",
+      "tier": "Common",
+      "currency": "scrap",
+      "price": 14,
+      "duration": 20.0,
+      "lure_power": 5,
+      "use_states": ["WAITING", "TELL"],
+      "starter_qty": 0
+    },
+    {
+      "id": "lucky_toss",
+      "name": "Lucky Charm Toss",
+      "name_vi": "Ném Bùa May",
+      "tier": "Rare",
+      "currency": "scrap",
+      "price": 34,
+      "duration": 15.0,
+      "luck": 8,
+      "use_states": ["WAITING", "TELL"],
+      "starter_qty": 0
+    },
     {
       "id": "golden_hour",
       "name": "Golden Hour",
       "name_vi": "Giờ Vàng",
       "tier": "Epic",
-      "price_coin": 90,
+      "currency": "coin",
+      "price": 90,
       "duration": 10.0,
       "catch_rate": 25,
       "use_states": ["WAITING", "TELL"],
       "starter_qty": 1
+    },
+    {
+      "id": "masters_focus",
+      "name": "Master's Focus",
+      "name_vi": "Tâm Bất Loạn",
+      "tier": "Legendary",
+      "currency": "trophy",
+      "price": 3,
+      "duration": 12.0,
+      "auto_hit": true,
+      "use_states": ["WAITING", "TELL"],
+      "starter_qty": 0
     }
+  ],
+
+  "_comment_weather": "Thời tiết theo ngày (v0.5) — lớp 'affix' của game: mỗi ngày một luật khác, dùng lại nguyên vòng lặp câu cá, không thêm nút bấm. Mỗi kiểu VỪA CHO VỪA LẤY; thuần buff là power-creep chứ không phải chiều sâu. Ngày 1 luôn là clear.",
+  "weather": [
+    { "id": "clear",   "weight": 34, "window_mult": 1.00, "wait_mult": 1.00, "rare_mult": 1.00, "price_mult": 1.00 },
+    { "id": "fog",     "weight": 22, "window_mult": 0.88, "wait_mult": 1.00, "rare_mult": 1.75, "price_mult": 1.00 },
+    { "id": "calm",    "weight": 20, "window_mult": 1.00, "wait_mult": 1.25, "rare_mult": 1.00, "price_mult": 1.30 },
+    { "id": "drizzle", "weight": 18, "window_mult": 1.00, "wait_mult": 0.72, "rare_mult": 0.55, "price_mult": 0.85 },
+    { "id": "moonlit", "weight": 6,  "window_mult": 0.90, "wait_mult": 1.10, "rare_mult": 1.30, "price_mult": 1.15, "moon_boost": 4.0 }
   ],
 
   "sim_skill_profiles": [

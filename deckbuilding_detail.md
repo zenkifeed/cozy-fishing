@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Tài liệu** | Chi tiết hệ thống Deck-Building: Chỉ số · Thẻ · List thẻ · Economy nâng cấp |
-| **Phiên bản** | v0.4 (draft) |
+| **Phiên bản** | v0.5 (draft) |
 | **Thuộc** | GDD Cozy Deck-Building Fishing |
 | **Liên quan** | `spec_fishing_onetap.md` — cơ chế câu one-tap (nguồn định nghĩa Catch Rate) |
 | **Trạng thái** | Số liệu là **đề xuất khởi điểm** — cần chỉnh qua playtest/simulation |
@@ -125,17 +125,36 @@ Dùng lại ngôn ngữ rarity quen thuộc, đặt tên theo tông cozy câu c�
 
 ### 4.4 Bait (Mồi) — Lure Power + thu hút loại cá
 
-| Tên thẻ | Tier | Lure Power | Thu hút đặc biệt |
+| Tên thẻ | Tier | Lure Power | Thu hút đặc biệt (`attract`) |
 |---|---|---|---|
-| Breadcrumbs | Common | +2 | Cá phổ thông |
-| Worm Bait | Common | +3 | Cá hồi (trout) |
-| Shrimp Bait | Rare | +5 | Cá trê (catfish) |
-| Glow Lure | Epic | +8 | Cá tầm (sturgeon) |
-| Mystic Roe | Legendary | +12 | Tăng mọi loại cá hiếm |
+| Breadcrumbs | Common | +2 | cá hồi ×1.6 |
+| Shrimp Bait | Rare | +5 | cá trê ×2.4 |
+| Glow Lure | Epic | +8 | cá tầm ×2.6 |
+| Mystic Roe | Legendary | +12 | cá tầm ×1.5 · cá thần ×2.2 · cá trăng ×2.8 |
 
 > **Lưu ý:** Lure Power vừa quyết định **loại cá** (qua bait) vừa rút ngắn **thời gian chờ cá cắn** (`spec_fishing_onetap.md` §3.1) — nên đây là chỉ số ảnh hưởng mạnh nhất tới thu nhập mỗi phút.
 
 > **Cơ chế "thu hút loại cá":** đây là điểm chiến thuật cốt lõi. Bait quyết định loại cá nào dễ cắn — người chơi đổi bait theo cá muốn săn. Cần ghi rõ cho dev: bait chỉ **tăng tỷ lệ xuất hiện** loại cá đó, không đảm bảo 100%.
+
+**Đã cài ở v0.5.** Trước đó cơ chế này **không tồn tại trong code** — cả bốn loại mồi chỉ cộng `LurePower`, Shrimp Bait ghi "thu hút cá trê" nhưng cá trê ra với xác suất y hệt Breadcrumbs. Nghĩa là suốt v0.3–v0.4, câu trả lời của chính tài liệu cho câu hỏi *"vì sao game này không chán"* đang không được cài đặt, và ô Mồi chỉ là một con số to hơn chứ không phải một lựa chọn.
+
+**Hai trục nhân nhau — đây là chỗ chiến thuật thật sự nằm:**
+
+```
+Mồi   quyết định SĂN CON GÌ
+Vùng  quyết định SĂN Ở ĐÂU     (gdd_cozy_fishing.md §4)
+```
+
+Bảng cá thực tế (deck Luck 5, trời quang, đo bằng mô phỏng):
+
+| Cấu hình | cá hồi | cá trê | cá tầm | cá thần | cá trăng |
+|---|---|---|---|---|---|
+| Breadcrumbs · mặt hồ trống | **67.0%** | 17.4% | 10.9% | 2.7% | 2.0% |
+| Shrimp · vùng nông | 26.5% | **63.6%** | 6.9% | 1.7% | 1.2% |
+| Glow Lure · đám sen | 24.9% | 10.4% | **57.1%** | 4.2% | 3.5% |
+| Mystic Roe · đám sen · Totem | 28.5% | 11.9% | 37.8% | **10.6%** | **11.2%** |
+
+Cá trê đi từ 17% lên 64% khi chọn đúng cả mồi lẫn vùng. **Chuyên hoá cộng dồn** — đó là lý do hai trục phải tách rời chứ không gộp làm một.
 
 ### 4.5 Reel — Speed
 
@@ -148,25 +167,52 @@ Dùng lại ngôn ngữ rarity quen thuộc, đặt tên theo tông cozy câu c�
 
 ### 4.6 Charm (Bùa) — Luck
 
-| Tên thẻ | Tier | Luck | Hiệu ứng đặc biệt |
-|---|---|---|---|
-| Lucky Pebble | Common | +2 | — |
-| Rabbit's Foot | Rare | +5 | — |
-| Four-Leaf Clover | Epic | +9 | +5% tỷ lệ cá hiếm ở đám sen |
-| Spirit Fish Totem | Legendary | +15 | Cá Legendary có thể xuất hiện ở mọi hồ |
+| Tên thẻ | Tier | Luck | Hiệu ứng đặc biệt | `hook` |
+|---|---|---|---|---|
+| Lucky Pebble | Common | +2 | — | — |
+| Rabbit's Foot | Rare | +5 | — | — |
+| Four-Leaf Clover | Epic | +9 | +5% tỷ lệ cá hiếm ở đám sen | `lilyRare` |
+| Spirit Fish Totem | Legendary | +15 | Cá Huyền thoại ra được ở mọi vùng | `bossAnywhere` |
+
+**Hai hiệu ứng riêng đã cài ở v0.5.** Trước đó cả hai thẻ chỉ có phần Luck phẳng; cột "Hiệu ứng đặc biệt" là lời hứa suông trong tài liệu. Nay chúng là `hook` — hàm thuần nhận `(trọng số, loài, vùng)` trả về trọng số mới, nên test được và không đụng tới state.
+
+Đo được ở đám sen (deck Luck 5):
+
+| | cá tầm | cá thần |
+|---|---|---|
+| Rabbit's Foot | 54.13% | — |
+| Four-Leaf Clover | 55.14% | — |
+| Spirit Fish Totem **ở bụi lau** (ngoài đám sen) | — | 1.14% → **2.88%** |
+
+> **Four-Leaf Clover đang yếu.** "+5%" đúng nguyên văn tài liệu nhưng chỉ dịch ra **+1 điểm phần trăm** trên bảng cá — người chơi gần như không cảm nhận được, trong khi thẻ này giá 1050 🪙. Giữ nguyên con số để trung thành với tài liệu, nhưng đây là ứng viên số một cần chỉnh sau playtest (xem §7.10).
+
+> **Spirit Fish Totem đọc lại cho bản một hồ.** Tài liệu viết "xuất hiện ở mọi **hồ**" nhưng game hiện chỉ có một hồ, nên hiệu ứng được diễn giải thành "ở mọi **vùng**": cá Huyền thoại giữ nguyên cơ hội kể cả khi thuyền không đậu ở đám sen. Khi có nhiều hồ thì phải xem lại — lúc đó nghĩa gốc mới dùng được.
 
 ### 4.7 Special Cards (consumable tức thời)
 
 | Tên thẻ | Tier | Hiệu ứng | Thời lượng | Giá | Trạng thái |
 |---|---|---|---|---|---|
-| Chum Bucket | Common | +5 Lure Power (rút ngắn thời gian chờ) | 20s | — | ⬜ chưa làm |
-| Lucky Charm Toss | Rare | +8 Luck (cộng thẳng) | 15s | — | ⬜ chưa làm |
-| **Golden Hour** | Epic | +25 điểm Catch Rate (cửa sổ giật nở rộng) | 10s | **90 🪙** | ✅ **đã làm** |
-| Master's Focus | Legendary | Cửa sổ giật tiếp theo **tự động trúng**, không cần bấm | 1 lần cắn | — | ⬜ chưa làm |
+| Chum Bucket | Common | +5 Lure Power (rút ngắn thời gian chờ) | 20s | **14 🔩** | ✅ đã làm |
+| Lucky Charm Toss | Rare | +8 Luck (cộng thẳng) | 15s | **34 🔩** | ✅ đã làm |
+| Golden Hour | Epic | +25 điểm Catch Rate (cửa sổ giật nở rộng) | 10s | **90 🪙** | ✅ đã làm |
+| Master's Focus | Legendary | Cửa sổ giật tiếp theo **tự động trúng**, không cần bấm | 1 lần cắn | **3 🏆** | ✅ đã làm |
 
-**Golden Hour đã làm xong** — chi tiết và số đo ở `spec_fishing_onetap.md` §10.1. Ba điểm đáng nhớ cho các thẻ làm sau:
+**Cả bốn thẻ đã làm xong ở v0.5.** Chi tiết Golden Hour ở `spec_fishing_onetap.md` §10.1.
+
+**Mỗi thẻ mua bằng một loại tiền khác nhau — đây là chủ ý, không phải ngẫu nhiên.** Audit kinh tế (`audit_economy.js`) phát hiện Trophy và Scrap có **nguồn thu vô hạn nhưng nguồn tiêu hữu hạn**: mua đủ 6 thẻ Legendary (212 🏆) rồi thì mọi mốc sổ cá về sau vô nghĩa; nâng hết deck lên Lv3 (588 🔩) rồi thì scrap rơi ra thành rác. Với cozy — thể loại sống bằng người chơi lâu dài — đây đúng là nhóm sẽ chạm trần đầu tiên.
+
+Gán mỗi thẻ tức thời cho một loại tiền là cách rẻ nhất để **mọi tiền tệ đều có một thứ mua mãi mãi**:
+
+| Tiền | Nguồn tiêu hữu hạn | Nguồn tiêu **vô hạn** |
+|---|---|---|
+| Coin 🪙 | thẻ Rare/Epic · nâng cấp · decor | Golden Hour |
+| Trophy 🏆 | 6 thẻ Legendary (212) | Master's Focus |
+| Scrap 🔩 | nâng cấp thẻ (588) | Chum Bucket · Lucky Charm Toss |
+
+Ba điểm đáng nhớ khi thêm thẻ mới:
 
 - **Giá thẻ tức thời không dùng bảng §5.3.** Bảng đó cho thẻ trang bị vĩnh viễn. Thẻ dùng một lần phải định giá theo **giá trị con cá nó cứu được**: Golden Hour 90 🪙 nằm giữa cá trê (40) và cá tầm (115), nên "có đáng bung không" là câu hỏi thật, khác nhau tuỳ loài.
+- **Một thẻ ghi đè sạch thẻ trước, không cộng dồn.** `game.buff` giữ đủ bốn ô (`cr`/`lure`/`luck`/`autoHit`) nhưng mỗi thẻ chỉ điền một ô, và dùng thẻ mới xoá hết ô cũ. Cố ý: cho cộng dồn thì combo hai thẻ sẽ vượt tầm kiểm soát ngay khi có thẻ thứ năm.
 - **Tặng 1 thẻ lúc mới chơi.** Người chơi bắt đầu với 0 Coin; nếu không tặng thì phải câu ~6 con cá mới mua nổi thẻ đầu tiên, và phần lớn sẽ không bao giờ biết mục này tồn tại.
 - **Phải cho người chơi THẤY thẻ làm được gì.** Cả cửa hàng lẫn màn Chuẩn bị đều hiện thẳng "cửa sổ 0.47s → 0.61s" thay vì chỉ ghi "+25 Catch Rate" — đúng yêu cầu ở `spec_fishing_onetap.md` §5.
 
@@ -194,22 +240,32 @@ Giữ đơn giản — **2 loại tiền**, không gacha, không tiền nạp ph
 
 | Tiền | Ký hiệu | Nguồn thu | Dùng để |
 |---|---|---|---|
-| **Coin (Xu)** | 🪙 | Bán cá, thắng vòng giải nhỏ | Mua thẻ Common/Rare/Epic, nâng cấp thẻ, mua decor |
-| **Trophy Token (Cúp)** | 🏆 | Thắng vòng giải lớn, hoàn thành fish log | Mở khóa thẻ **Legendary**, hồ mới |
-| **Tackle Scrap** | 🔩 | Tách thẻ cũ khi mua bậc trên, rơi ra khi câu cá | Nguyên liệu bắt buộc để nâng cấp thẻ |
+| **Coin (Xu)** | 🪙 | Bán cá, thắng vòng giải nhỏ | Mua thẻ Common/Rare/Epic, nâng cấp thẻ, mua decor, **Golden Hour** |
+| **Trophy Token (Cúp)** | 🏆 | Thắng vòng giải lớn, hoàn thành fish log | Mở khóa thẻ **Legendary**, hồ mới, **Master's Focus** |
+| **Tackle Scrap** | 🔩 | Tách thẻ cũ khi mua bậc trên, rơi ra khi câu cá | Nâng cấp thẻ, **chế Chum Bucket / Lucky Charm Toss** |
+
+> **Mỗi tiền tệ phải có ít nhất một nguồn tiêu VÔ HẠN** — xem §4.7. Đây là bất biến được `audit_economy.js` canh, vi phạm là build đỏ.
 
 **Vì sao 2 tiền:** tách "thu nhập hằng ngày" (Coin — dễ kiếm, cho tiến trình đều) khỏi "phần thưởng thành tựu" (Trophy — hiếm, gate nội dung cao cấp). Tránh việc người chơi farm Coin vô hạn rồi mua hết đồ xịn ngay — Trophy làm cổng kiểm soát nhịp tiến trình.
 
 **Nguồn Trophy trong bản chưa có tournament.** Tài liệu ghi hai nguồn: thắng giải lớn *và* hoàn thành fish log. Bản `cozy_fishing_v17.html` chưa có giải nên **chỉ chạy nguồn thứ hai**:
 
-| Mốc sổ cá | trout | catfish | sturgeon | cá thần |
-|---|---|---|---|---|
-| Lần đầu bắt được loài này | 3 🏆 | 6 🏆 | 12 🏆 | 25 🏆 |
-| Mỗi 10 con cùng loài sau đó | 1 🏆 | 2 🏆 | 4 🏆 | 8 🏆 |
+| Mốc sổ cá | cá hồi | cá trê | cá tầm | cá thần | cá trăng |
+|---|---|---|---|---|---|
+| Lần đầu bắt được loài này | 3 🏆 | 6 🏆 | 12 🏆 | 25 🏆 | 40 🏆 |
+| Mỗi 10 con cùng loài sau đó | 1 🏆 | 2 🏆 | 4 🏆 | 8 🏆 | 12 🏆 |
 
-Bắt đủ bốn loài lần đầu cho **46 🏆** — vừa đủ mua một thẻ Legendary (32-40 🏆). Sau đó phải câu đều mới tích thêm được. Đây là **giải pháp tạm cho prototype**, không phải thiết kế cuối: khi có tournament, Trophy nên chủ yếu đến từ giải, còn fish log chỉ là nguồn phụ (nếu không, người chơi bị ép farm cá lặp lại — trái tinh thần cozy).
+Bốn loài đầu cho **46 🏆** — vừa đủ mua một thẻ Legendary (32-40 🏆). Sau đó phải câu đều mới tích thêm được. Đây là **giải pháp tạm cho prototype**, không phải thiết kế cuối: khi có tournament, Trophy nên chủ yếu đến từ giải, còn fish log chỉ là nguồn phụ (nếu không, người chơi bị ép farm cá lặp lại — trái tinh thần cozy).
 
-> **Đã kiểm tra không có deadlock:** cá thần cần Line Strength ≥ 20 mới kéo được, mà 25 🏆 của nó lại là nguồn Trophy lớn nhất. Nếu bắt buộc phải có thẻ Legendary mới đủ 20 thì người chơi kẹt vĩnh viễn. Thực tế deck **toàn Epic nâng hết Lv3** cho Line Strength 25 (Carbon Pro 8 + Fluorocarbon 14 + Baitcasting 3) — vượt ngưỡng mà không cần Legendary nào. Ràng buộc này phải giữ mỗi khi đổi số: **luôn phải tồn tại đường lên cá thần chỉ bằng Coin.**
+**Chuỗi tiến trình đã kiểm bằng script** (`audit_economy.js` mục 3). Ràng buộc thật **không phải** "mọi thứ phải mở được không cần Legendary" — mà là **không được có phụ thuộc vòng tròn**: một thẻ Legendary không được đòi chính con cá mà nó gate.
+
+```
+Chặng 1 — chỉ Coin, nâng Lv3        → Line 25 → cá hồi · cá trê · cá tầm · cá thần
+          Trophy kiếm được ở chặng này: 46 🏆
+Chặng 2 — mua Titanium Weave (36 🏆) → Line 33 → mở thêm cá trăng
+```
+
+Cá trăng (`line_req` 28) **cố ý nằm ngoài tầm deck toàn Epic** — đó là lý do thẻ Legendary tồn tại. Nhưng nó không khoá chết, vì cá thần (`line_req` 20) vẫn bắt được bằng Epic để kiếm đủ Trophy. **Mỗi khi đổi số phải chạy lại audit này** — chỉ cần nâng `line_req` của cá thần lên quá 25 là chuỗi đứt ngay.
 
 ### 5.2 Nguồn thu Coin (bán cá)
 
@@ -327,3 +383,6 @@ Kế hoạch mô phỏng chi tiết nằm ở `spec_fishing_onetap.md` §8. Riê
 7. **Giá nâng cấp Rare và Legendary** vừa được nội suy để bản dựng có số mà chạy (§5.4) — cần sim xác nhận, đặc biệt là câu hỏi cũ: nâng cấp có phải lựa chọn sống không, hay ai cũng chỉ dành tiền nhảy bậc?
 8. **Trophy chỉ đến từ sổ cá có ổn không?** Giải pháp tạm khi chưa có tournament (§5.1). Rủi ro: người chơi bị đẩy vào farm cá lặp lại để tích Trophy — trái tinh thần cozy. Khi làm tournament phải cân lại tỷ trọng hai nguồn.
 9. **Cân nặng cá chưa dùng vào việc gì** — đã hiện kg cho người chơi nhưng không ảnh hưởng giá. Cho kg vào công thức giá sẽ mở ra mục tiêu "câu con to nhất", rất hợp cozy; hoặc bỏ hiển thị. Xem `gdd_cozy_fishing.md` §11.5.
+10. **Four-Leaf Clover có quá yếu không?** "+5% cá hiếm ở đám sen" dịch ra chỉ **+1 điểm phần trăm** trên bảng cá thật (54.1% → 55.1%) cho một thẻ Epic giá 1050 🪙. Người chơi gần như không cảm nhận được. Ba hướng: nâng lên +15-20%, đổi thành hiệu ứng khác hẳn (vd "cá hiếm ở đám sen luôn có `window_mult` dễ hơn"), hoặc hạ giá.
+11. **Giá bốn thẻ tức thời có cân nhau không?** Chum Bucket 14 🔩 · Lucky Charm Toss 34 🔩 · Golden Hour 90 🪙 · Master's Focus 3 🏆 — bốn loại tiền khác nhau nên **không so trực tiếp được**. Cần sim đo "một giờ chơi mua được bao nhiêu thẻ mỗi loại" để biết cái nào đang rẻ giả tạo.
+12. **Master's Focus có phá cảm giác câu không?** Nó bỏ qua hoàn toàn vòng tròn giật — tức bỏ qua đúng cái cơ chế cốt lõi. Đắt (3 🏆) nên hiếm, nhưng cần playtest xem "được bỏ qua thử thách" là phần thưởng đã tay hay là hụt hẫng.

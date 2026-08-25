@@ -79,12 +79,39 @@ for (const k of cfg.consumables || []) {
   const row = start < 0 ? '' : consJs.slice(start, consJs.indexOf('}', start) + 1);
   if (!row) { bad(k.id, 'HTML không có thẻ này'); continue; }
   const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
+  const str = key => { const m = row.match(new RegExp(`\\b${key}:\\s*'([^']*)'`)); return m ? m[1] : undefined; };
+  const has = key => new RegExp(`\\b${key}:\\s*true`).test(row);
   const bads = [];
-  if (num('price')      !== k.price_coin)  bads.push(`price: HTML ${num('price')} ≠ ${k.price_coin}`);
-  if (num('dur')        !== k.duration)    bads.push(`dur: HTML ${num('dur')} ≠ ${k.duration}`);
-  if (num('catchRate')  !== k.catch_rate)  bads.push(`catchRate: HTML ${num('catchRate')} ≠ ${k.catch_rate}`);
-  if (num('starter')    !== k.starter_qty) bads.push(`starter: HTML ${num('starter')} ≠ ${k.starter_qty}`);
-  bads.length ? bad(k.id, bads.join(' · ')) : ok(k.id, '4 trường khớp');
+  const cmp = (label, got, want) => { if (got !== want) bads.push(`${label}: HTML ${got} ≠ ${want}`); };
+  cmp('price',     num('price'),  k.price);
+  cmp('currency',  str('cur'),    k.currency);
+  cmp('dur',       num('dur'),    k.duration);
+  // các trường hiệu ứng là tuỳ chọn — chỉ so khi config có khai báo
+  if (k.catch_rate !== undefined) cmp('catchRate', num('catchRate'), k.catch_rate);
+  if (k.lure_power !== undefined) cmp('lure',      num('lure'),      k.lure_power);
+  if (k.luck       !== undefined) cmp('luck',      num('luck'),      k.luck);
+  if (k.auto_hit   !== undefined) cmp('autoHit',   has('autoHit'),   k.auto_hit);
+  cmp('starter',   num('starter') || 0, k.starter_qty);
+  bads.length ? bad(k.id, bads.join(' · ')) : ok(k.id, `${k.currency} ${k.price} · ${k.duration}s`);
+}
+
+console.log('\n── Thời tiết ──');
+const wJs = js.match(/const WEATHER\s*=\s*\[([\s\S]*?)\n\];/);
+if (!wJs) bad('WEATHER', 'HTML không có bảng thời tiết');
+else for (const k of cfg.weather || []) {
+  const start = wJs[1].indexOf(`{id:'${k.id}'`);
+  const row = start < 0 ? '' : wJs[1].slice(start, wJs[1].indexOf('}', start) + 1);
+  if (!row) { bad(k.id, 'HTML không có kiểu thời tiết này'); continue; }
+  const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
+  const bads = [];
+  const cmp = (label, got, want) => { if (Math.abs(got - want) > 1e-9) bads.push(`${label}: HTML ${got} ≠ ${want}`); };
+  cmp('w',          num('w'),          k.weight);
+  cmp('windowMult', num('windowMult'), k.window_mult);
+  cmp('waitMult',   num('waitMult'),   k.wait_mult);
+  cmp('rareMult',   num('rareMult'),   k.rare_mult);
+  cmp('priceMult',  num('priceMult'),  k.price_mult);
+  if (k.moon_boost !== undefined) cmp('moonBoost', num('moonBoost'), k.moon_boost);
+  bads.length ? bad(k.id, bads.join(' · ')) : ok(k.id, `trọng số ${k.weight}`);
 }
 
 console.log(`\n${fail ? '❌' : '✅'} ${pass} khớp, ${fail} lệch\n`);

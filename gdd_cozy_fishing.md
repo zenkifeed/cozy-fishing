@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Tài liệu** | Game Design Document — bản prototype/MVP |
-| **Phiên bản** | v0.4 (draft) |
+| **Phiên bản** | v0.5 (draft) |
 | **Thể loại** | Cozy · Deck-building · Fishing · Casual |
 | **Nền tảng đề xuất** | Mobile (portrait), một tay |
 | **Tham chiếu** | The Derby At Stillwater Creek (bản gốc PC); Dredge, Dave The Diver (tham khảo tông) |
@@ -77,17 +77,52 @@ Catch Rate · Luck · Speed · Lure Power · Line Strength.
 
 Người chơi lái thuyền tới một vùng; đứng trong vùng nào thì trọng số ra cá của vùng đó được nhân lên. Vùng không nhân gì cho loài nào thì loài đó vẫn ra theo trọng số nền.
 
-| Vùng | Nhìn ra sao trong game | trout | catfish | sturgeon | cá thần |
-|---|---|---|---|---|---|
-| Mặt hồ trống | không có gì đặc biệt | — | — | — | — |
-| Bụi lau | đám cỏ lau mọc dày | **×2.6** | — | — | — |
-| Gỗ chìm | thân cây đổ nằm dưới nước | ×1.7 | ×2.0 | — | — |
-| Vùng nông | cỏ thấp, nước cạn | — | **×2.4** | — | — |
-| Đám sen | lá sen tròn nổi mặt nước | — | — | **×3.4** | **×2.6** |
+| Vùng | Nhìn ra sao trong game | cá hồi | cá trê | cá tầm | cá thần | cá trăng |
+|---|---|---|---|---|---|---|
+| Mặt hồ trống | không có gì đặc biệt | — | — | — | — | — |
+| Bụi lau | đám cỏ lau mọc dày | **×2.6** | — | — | — | — |
+| Gỗ chìm | thân cây đổ nằm dưới nước | ×1.7 | ×2.0 | — | — | — |
+| Vùng nông | cỏ thấp, nước cạn | — | **×2.4** | — | — | — |
+| Đám sen | lá sen tròn nổi mặt nước | — | — | **×3.4** | **×2.6** | **×3.0** |
 
-Trọng số nền của bốn loài là 60 · 25 · 12 · 3, và Luck cộng thêm vào hai loài hiếm (`+0.06` mỗi điểm Luck cho sturgeon và cá thần). Nghĩa là **đám sen là nơi duy nhất săn được cá hiếm một cách có chủ đích** — đây chính là chỗ "đọc khu vực" biến thành quyết định thật, chứ không phải trang trí.
+Trọng số nền của năm loài là 60 · 25 · 12 · 3 · 2, và Luck cộng thêm vào ba loài hiếm (`+0.06` cho cá tầm và cá thần, `+0.08` cho cá trăng). Nghĩa là **đám sen là nơi duy nhất săn được cá hiếm một cách có chủ đích** — đây chính là chỗ "đọc khu vực" biến thành quyết định thật, chứ không phải trang trí.
+
+**Vùng là một trong bốn trục quyết định bảng cá**, cả bốn nhân với nhau:
+
+| Trục | Người chơi điều khiển bằng | Trả lời câu hỏi |
+|---|---|---|
+| **Vùng** | lái thuyền | săn **ở đâu** |
+| **Mồi** | ô Mồi trong deck | săn **con gì** (`deckbuilding_detail.md` §4.4) |
+| **Bùa** | ô Bùa trong deck | luật riêng của thẻ (§4.6) |
+| **Thời tiết** | không điều khiển được — đổi mỗi ngày | §4.1 dưới đây |
+
+Ba trục đầu do người chơi chọn nên **chuyên hoá cộng dồn**: đúng mồi + đúng vùng đưa cá trê từ 17% lên 64%.
 
 > **Nguyên tắc khi thêm vùng/loài mới:** mỗi loài nên có **đúng một vùng là tốt nhất** cho nó, và ít nhất một vùng chia sẻ với loài khác (như Gỗ chìm ở trên). Nếu mọi loài đều có vùng riêng biệt hoàn toàn thì việc chọn vùng thành thao tác máy móc; nếu vùng nào cũng ra được mọi loài thì việc chọn vùng thành vô nghĩa.
+
+### 4.1 Thời tiết theo ngày
+
+Mỗi ngày trong game có một kiểu thời tiết, roll khi người chơi ngủ ở nhà. Đây là **lớp biến thiên của game**: cùng một vòng lặp câu cá, nhưng luật đổi mỗi ngày nên không ngày nào giống ngày nào.
+
+| Thời tiết | Tần suất | Cửa sổ giật | Thời gian chờ | Cá hiếm | Giá bán |
+|---|---|---|---|---|---|
+| ☀️ Trời quang | 34% | — | — | — | — |
+| 🌫️ Sương mù | 22% | **−12%** | — | **+75%** | — |
+| 🪷 Lặng gió | 20% | — | **+25%** | — | **+30%** |
+| 🌦️ Mưa phùn | 18% | — | **−28%** | **−45%** | **−15%** |
+| 🌕 Đêm trăng | 6% | **−10%** | +10% | +30% | +15% |
+
+🌕 Đêm trăng còn nhân riêng cá trăng **×4** — đây là ngày để săn loài khó nhất (3.5% → 13.6% ở đám sen).
+
+**Không kiểu nào thuần buff.** Mỗi kiểu vừa cho vừa lấy: sương mù cho nhiều cá hiếm nhưng bóp cửa sổ giật; mưa phùn cho cá cắn dồn dập nhưng toàn cá thường và bán rẻ. Đây là ràng buộc bắt buộc — nếu một kiểu chỉ toàn có lợi thì nó là power-creep chứ không phải chiều sâu, và người chơi sẽ chỉ chờ đúng ngày đó mới chơi.
+
+**Ngày 1 luôn là Trời quang** — không quăng luật lạ vào mặt người chơi mới ngay lượt đầu.
+
+> **Vì sao thời tiết chứ không phải thêm thao tác:** cách rẻ nhất để tạo biến thiên là đổi **luật của phiên chơi**, không phải thêm nút cho người chơi học. Người chơi vẫn làm đúng ba việc cũ (lái thuyền, chọn deck, bấm giật) — chỉ bối cảnh đổi. Thêm thao tác thì nâng sàn cho người mới và phình engine; thêm biến số thì không.
+>
+> Hạ tầng đã có sẵn từ trước (hệ thống ngày + giá chợ dao động) nên chi phí gần bằng không.
+
+**Thời tiết phải hiện rõ trên màn hình** — một luật đang đổi nhịp chơi mà người chơi không thấy thì họ chỉ cảm giác hôm nay "lạ lạ" chứ không rút ra được gì; như vậy nó thành nhiễu, không thành chiều sâu.
 
 **Nhịp câu — đã chốt: cơ chế one-tap, deck quyết định cửa sổ** (spec đầy đủ ở `spec_fishing_onetap.md`):
 
@@ -170,8 +205,8 @@ Vì đây là cozy, mô hình khác hẳn hybrid-casual:
 | # | Bước | Trạng thái |
 |---|---|---|
 | 1 | **Core câu cá 1 hồ:** thả câu → chờ → cá cắn → giật → nhận cá. Làm headless trước rồi mới gắn hình. | ✅ Xong (cả `stillwater-core/` lẫn bản HTML) |
-| 2 | **3-4 loại cá** với vùng tụ khác nhau | ✅ Xong — 4 loài, 5 vùng (§4) |
-| 3 | **Deck cơ bản:** thẻ trang bị tác động chỉ số | ✅ Xong — 24 thẻ, 6 ô, 3 cấp nâng |
+| 2 | **3-4 loại cá** với vùng tụ khác nhau | ✅ Xong — 5 loài, 5 vùng, 5 kiểu thời tiết (§4) |
+| 3 | **Deck cơ bản:** thẻ trang bị tác động chỉ số | ✅ Xong — 24 thẻ trang bị + 4 thẻ tức thời, 6 ô, 3 cấp nâng |
 | 4 | **Shop + bán cá:** vòng kinh tế tối thiểu | ✅ Xong — kèm chợ giá dao động theo ngày |
 | 5 | **Fish log:** sổ sưu tầm | ✅ Xong — và là nguồn Trophy duy nhất hiện nay |
 | 6 | **Tournament mode:** tính giờ + 1 giải đơn giản | ⬜ Chưa làm |
@@ -193,6 +228,10 @@ Bản dựng đã đi xa hơn danh sách trên ở vài chỗ. Ghi lại để t
 | **Thuyền lái được** | Cần điều khiển để tới đúng vùng tụ (§4) | Ngầm định trong "đọc khu vực", nay là thao tác thật |
 | **Trang trí nhà** | 8 món decor thuần cosmetic | `decor_system.md` §8 bước 1-3 |
 | **Cân nặng cá** | Mỗi con có kg ngẫu nhiên trong khoảng của loài | Mới — hiện chỉ để hiển thị, **chưa ảnh hưởng giá bán** |
+| **Thời tiết theo ngày** | 5 kiểu, đổi luật mỗi ngày | Mới ở v0.5 — §4.1 |
+| **Cá trăng** | Loài thứ 5, cửa sổ hẹp nhất, gate sau Legendary | Mới ở v0.5 — vá chỗ "vỏ kỹ năng sụp ở deck max" |
+| **Thẻ tức thời** | 4 thẻ, mỗi thẻ một loại tiền | `deckbuilding_detail.md` §4.7 |
+| **Rung (haptic)** | Kênh phản hồi thứ ba, tắt bật được | `spec_fishing_onetap.md` §5 đã yêu cầu từ v0.3 |
 
 > **Món "cân nặng cá" đang lửng lơ:** đã hiện số kg cho người chơi xem nhưng con 0.4kg và con 1.4kg bán giá y hệt nhau. Hoặc cho kg ảnh hưởng giá (và mở ra "câu được con to nhất" — rất hợp cozy), hoặc bỏ hiển thị đi. Để nguyên là hứa với người chơi một thứ rồi không thực hiện.
 

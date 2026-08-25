@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Tài liệu** | Spec chi tiết nhịp câu: State machine · Công thức · Config · Kế hoạch sim |
-| **Phiên bản** | v0.4 (draft) |
+| **Phiên bản** | v0.5 (draft) |
 | **Thuộc** | GDD Cozy Deck-Building Fishing — trả lời Open Question §11.2 của GDD |
 | **Trạng thái** | Số liệu là **giá trị khởi điểm để calibrate**, chưa qua playtest |
 | **Bản dựng đối chiếu** | `cozy_fishing_v17.html` — tài liệu này mô tả đúng những gì bản đó đang chạy |
@@ -117,9 +117,11 @@ CR_total = min( CR_deck + Σ(Catch Rate từ consumable đang bật), CR_CAP_TOT
 
 W_raw = W_MIN + (W_MAX − W_MIN) × (CR_total / CR_CAP_DECK)
 
-W = clamp( W_raw × fish.window_mult × (RETRY_SHRINK ^ số_lần_đã_hụt),
+W = clamp( W_raw × fish.window_mult × weather.window_mult × (RETRY_SHRINK ^ số_lần_đã_hụt),
            W_HARD_MIN, W_HARD_MAX )
 ```
+
+> **`weather.window_mult` thêm ở v0.5** — thời tiết của ngày (`gdd_cozy_fishing.md` §4.1) nhân thẳng vào cùng chỗ với `fish.window_mult`. Sương mù 0.88 · đêm trăng 0.90 · ba kiểu còn lại 1.00. **Mọi bảng số trong tài liệu này tính ở trời quang**; ngày sương mù hẹp hơn 12%.
 
 | Hằng số | Giá trị khởi điểm | Lý do |
 |---|---|---|
@@ -138,20 +140,32 @@ W = clamp( W_raw × fish.window_mult × (RETRY_SHRINK ^ số_lần_đã_hụt),
 
 | Loài | window_mult | Diễn giải |
 |---|---|---|
-| Cá phổ thông (trout) | 1.00 | Cắn hiền, dễ giật |
-| Cá trung bình (catfish) | 0.85 | Cắn nhấp nhả |
-| Cá hiếm (sturgeon) | 0.70 | Cắn nhanh, khó bắt nhịp |
-| Boss fish (Legendary) | 0.55 | Cắn chớp nhoáng |
+| Cá hồi (trout) | 1.00 | Cắn hiền, dễ giật |
+| Cá trê (catfish) | 0.85 | Cắn nhấp nhả |
+| Cá tầm (sturgeon) | 0.70 | Cắn nhanh, khó bắt nhịp |
+| Cá thần (boss_fish) | 0.55 | Cắn chớp nhoáng |
+| **Cá trăng (moonfish)** | **0.42** | Chạm mồi rồi buông ngay — loài cuối game |
 
 **Bảng cửa sổ thực tế (lần thử đầu tiên, chưa hụt):**
 
-| Deck | CR_deck | trout | catfish | sturgeon | boss |
-|---|---|---|---|---|---|
-| Khởi đầu (Wooden Rod + Rusty Hook) | 55 | 0.47 s | 0.40 s | 0.33 s | 0.26 s |
-| Giữa game (Fiberglass + Sharp Steel + Fluoro) | 68 | 0.54 s | 0.46 s | 0.38 s | 0.30 s |
-| Cận max (Carbon + Barbed + Fluoro) | 78 | 0.60 s | 0.51 s | 0.42 s | 0.33 s |
-| Max (Heritage + Golden Hook + Titanium + Precision) | 93 | 0.69 s | 0.59 s | 0.48 s | 0.38 s |
-| Max + Golden Hour | 115 | 0.82 s | 0.69 s | 0.57 s | 0.45 s |
+| Deck | CR_deck | cá hồi | cá trê | cá tầm | cá thần | cá trăng |
+|---|---|---|---|---|---|---|
+| Khởi đầu (Wooden Rod + Rusty Hook) | 55 | 0.47 s | 0.40 s | 0.33 s | 0.26 s | — |
+| Giữa game (Fiberglass + Sharp Steel + Fluoro) | 68 | 0.54 s | 0.46 s | 0.38 s | 0.30 s | — |
+| Cận max (Carbon + Barbed + Fluoro) | 78 | 0.60 s | 0.51 s | 0.42 s | 0.33 s | **0.25 s** |
+| Max (Heritage + Golden Hook + Titanium + Precision) | 93 | 0.69 s | 0.59 s | 0.48 s | 0.38 s | **0.29 s** |
+| Max + Golden Hour | 115 | 0.82 s | 0.69 s | 0.57 s | 0.45 s | **0.34 s** |
+
+Cá trăng để trống ở hai mốc đầu vì `line_req` 28 chặn — chưa kéo được thì cửa sổ giật không có ý nghĩa gì.
+
+**Cá trăng thêm ở v0.5 để vá một chỗ hỏng đo được.** Ở deck max, khoảng cách giữa người chơi vụng và người chơi giỏi khi bắt cá hồi chỉ còn **5.4 điểm phần trăm** (người giỏi đạt 100%) — bấm kiểu gì cũng trúng. Mà cá hồi chiếm trọng số nền lớn nhất, nên phần lớn thời gian cuối game là bấm vô nghĩa. Đây đúng là thứ mà bất biến *"vỏ kỹ năng không được sụp"* cấm.
+
+| Deck | Cá tầm: chênh lệch vụng ↔ giỏi | Cá hồi |
+|---|---|---|
+| Khởi đầu | 36.6 điểm | 24.3 điểm |
+| Max + Golden Hour | 16.8 điểm | **5.4 điểm** ⚠️ |
+
+Với `window_mult` 0.42, cá trăng giữ cửa sổ **0.29 s ở deck max** — hẹp hơn cả cá hồi ở deck khởi đầu (0.47 s). Cuối game vẫn còn thứ đáng bấm chuẩn.
 
 ### 3.2b Trình bày cửa sổ giật — vòng tròn mũi tên (đổi ở v0.4)
 
@@ -430,8 +444,12 @@ Mọi con số nằm ở đây. Logic đọc từ file này, tuyệt đối khô
     { "id": "trout",     "window_mult": 1.00, "weight_class": 1, "line_req": 0,  "pull_power": 0  },
     { "id": "catfish",   "window_mult": 0.85, "weight_class": 2, "line_req": 5,  "pull_power": 28 },
     { "id": "sturgeon",  "window_mult": 0.70, "weight_class": 3, "line_req": 12, "pull_power": 42 },
-    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60 }
+    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60 },
+    { "id": "moonfish",  "window_mult": 0.42, "weight_class": 4, "line_req": 28, "pull_power": 72 }
   ],
+
+  "consumables": [ /* 4 thẻ — xem deckbuilding_detail.md §4.7 */ ],
+  "weather":     [ /* 5 kiểu — xem gdd_cozy_fishing.md §4.1   */ ],
 
   "sim_skill_profiles": {
     "clumsy":   { "mu_r": 0.34, "sigma_r": 0.35 },
@@ -465,7 +483,20 @@ node check_sync.js
 | Hằng số | Toàn bộ `fishing_core` phải khớp khối `CFG` trong HTML |
 | Ràng buộc | `ARC_K = 1/ARROW_SWEEP` · `ZONE_MIN/MAX` = `W_HARD_MIN/MAX × ARC_K` · `CR_CAP_TOTAL > CR_CAP_DECK` |
 | Bảng cá | 7 trường mỗi loài |
-| Thẻ tức thời | Giá · thời lượng · chỉ số cộng · số thẻ tặng |
+| Thẻ tức thời | Giá · **loại tiền** · thời lượng · chỉ số cộng · số thẻ tặng |
+| Thời tiết | Trọng số · 4 hệ số nhân · `moon_boost` |
+
+### 4.2 Cổng kiểm kinh tế
+
+```
+node audit_economy.js
+```
+
+Ba bất biến, vi phạm là exit ≠ 0:
+
+1. **Mọi tiền tệ có ≥1 nguồn thu và ≥1 nguồn tiêu.**
+2. **Nguồn thu vô hạn phải đi kèm nguồn tiêu vô hạn.** Đây là biến thể tinh vi hơn của (1) và là chỗ v0.4 trượt: Trophy và Scrap đều *có* nguồn tiêu, nhưng tiêu hết 212 / 588 rồi thì thu vẫn chảy vào mãi — cuối game hai tiền tệ đó thành vô nghĩa. Vá bằng cách gán mỗi tiền tệ một thẻ tức thời mua được vô hạn.
+3. **Chuỗi tiến trình không có phụ thuộc vòng tròn.** Gate sau Legendary **không** phải lỗi; lỗi là khi thẻ Legendary lại đòi chính con cá mà nó gate. Script mô phỏng hai chặng (chỉ-Coin → mua Legendary bằng Trophy kiếm được ở chặng 1) và kiểm mọi loài đều tới được.
 
 Script đọc được cả biểu thức (`ARC_K:1/1.6`) chứ không chỉ số thập phân — vì viết dạng biểu thức là **cố ý**, nó giữ ràng buộc khỏi bị gõ lệch.
 
@@ -481,7 +512,7 @@ Công thức đúng mà feedback dở thì cơ chế vẫn hỏng. Đây là ph�
 
 **Tín hiệu cá cắn (`TELL` → `STRIKE`):** phải đọc được bằng **cả ba giác quan**, vì cozy hay chơi trong điều kiện không nhìn chăm chú:
 - **Âm thanh** — tiếng "tõm" + phao chìm. Đây là **tín hiệu chính**, phải đủ rõ để nghe mà bấm được kể cả không nhìn màn hình.
-- **Haptic** — một rung ngắn đúng thời điểm cửa sổ mở.
+- **Haptic** — một rung ngắn đúng thời điểm cửa sổ mở. ✅ **Đã làm ở v0.5** (trước đó không có dòng code nào, dù yêu cầu này có từ v0.3).
 - **Hình ảnh** — phao giật xuống + gợn nước lan.
 
 > **Đánh đổi đã chấp nhận ở v0.4.** Bản v0.3 viết ở đây: *"Tránh dùng thanh tiến trình / vòng tròn co lại: nó biến cozy thành game nhịp điệu."* Vòng tròn ở §3.2b **đi ngược lời cảnh báo đó** — đây là lựa chọn có ý thức, không phải sơ suất, nên ghi lại cho rõ:
@@ -499,6 +530,33 @@ Công thức đúng mà feedback dở thì cơ chế vẫn hỏng. Đây là ph�
 **Phản hồi khi hụt:** nước xao nhẹ, cá lượn lờ chưa đi. Thông điệp phải là *"nó vẫn còn đó"* chứ không phải *"bạn thất bại"*. Không hiện chữ "MISS", không hiện dấu X đỏ.
 
 **Hiện chỉ số trực quan:** ở màn chuẩn bị, hiển thị cửa sổ giật thành **thanh thời gian trực quan** (vd "0.47s — Hẹp" / "0.69s — Rất rộng") thay vì chỉ ghi "+15 Catch Rate". Người chơi phải **thấy được** deck đang mua cho mình cái gì, nếu không thì mọi công sức làm hệ deck-building đều vô hình.
+
+### 5.1 Ba kênh phản hồi — trạng thái thật
+
+Thiếu một kênh là đủ để một hành động đúng logic vẫn "thấy flat".
+
+| Kênh | Trạng thái | Ghi chú |
+|---|---|---|
+| Hình ảnh | ✅ | Vòng tròn, phao, gợn nước, thẻ nhận cá |
+| Âm thanh | ✅ | Synth WebAudio, **lệch cao độ ±3% mỗi lần phát** |
+| Haptic | ✅ **mới ở v0.5** | `navigator.vibrate`, tắt bật trong màn Chuẩn bị |
+
+**Mẫu rung theo khoảnh khắc** — độ mạnh tỉ lệ với độ quan trọng, không phải cái gì cũng rung như nhau:
+
+| Khoảnh khắc | Mẫu (ms) | Vì sao |
+|---|---|---|
+| Cá cắn (cửa sổ mở) | `28` | Một nhịp gọn, đúng lúc cần bấm |
+| Dính cá | `18-40-26` | Hai nhịp — cảm giác "mắc rồi" |
+| Bắt được | `22-50-22-50-44` | Ba nhịp tăng dần, khoảnh khắc thoả mãn nhất |
+| Bấm trượt | `14` | Rất nhẹ — hụt không phải là thất bại (§1.2) |
+| Cá quẫy | `40-30-40` | Giật cục, báo nguy |
+| Sổng mất | `60` | Một nhịp dài, trầm |
+
+> **Vì sao haptic quan trọng nhất với game này:** GDD định vị chơi **một tay, lúc nằm, không nhìn chăm chú**. Trong điều kiện đó, nghe tiếng và thấy rung là bấm được — không cần nhìn màn hình. Kênh hình ảnh mới là kênh dễ mất nhất.
+
+> **`prefers-reduced-motion`: làm nhẹ, KHÔNG tắt.** Rung giảm còn 50%. Người bật tuỳ chọn đó muốn bớt **chuyển động**, không phải bớt **thông tin** — tắt sạch phản hồi là hiểu sai ý họ.
+
+> **Lệch cao độ ±3%:** cozy là thể loại người chơi nghe cùng một âm hàng trăm lần một phiên. Phát y hệt nhau thì tai chai rất nhanh và âm thanh chuyển từ "dễ chịu" sang "khó chịu" — đúng thứ giết chất cozy. ±3% đủ để tai không nhận ra là ngẫu nhiên, nhưng đủ để không thấy lặp.
 
 ---
 
@@ -542,6 +600,19 @@ Cơ chế này thay đổi ngữ nghĩa một số thứ đã viết. Toàn bộ
 
 - **`ARC_K = 0.16` đáng lẽ phải là `0.625`.** Cửa sổ thật chỉ còn 20-35% của `W` — hẹp hơn cả sàn `W_HARD_MIN`, và gần như xoá sạch ảnh hưởng của deck lên cửa sổ. Chi tiết ở §3.2b.
 - **Relaxed tự bấm trượt.** Trout deck khởi đầu đạt 14.3% thay vì 80%; sturgeon còn 0.6%. Chi tiết ở §3.6.
+
+**Cập nhật v0.5 — vá bốn lỗ hổng do audit tìm ra.** Đợt này bắt đầu bằng việc soi bản dựng bằng ba bộ thước đo (audit kinh tế, bất biến chiều sâu, ba kênh phản hồi), rồi sửa đúng những chỗ trượt.
+
+| # | Chỗ trượt | Bằng chứng | Đã làm |
+|---|---|---|---|
+| 1 | **Mồi không thu hút loài cá** | 0/4 loại mồi có cơ chế, dù `deckbuilding_detail.md` §4.4 gọi đây là "điểm chiến thuật cốt lõi" và GDD §3 gọi là "chiều sâu ẩn khiến game không nhàm" | Thêm `attract`; cá trê đi từ 17% lên 64% khi đúng mồi + đúng vùng |
+| 2 | **24/24 thẻ là chỉ số phẳng** | 0 thẻ móc vào cơ chế — vi phạm bất biến "không cộng sức mạnh phẳng" | Hai thẻ Bùa lấy lại hiệu ứng riêng (`hook`), bốn loại mồi thành lựa chọn |
+| 3 | **Trophy và Scrap chết ở cuối game** | Thu vô hạn, tiêu chỉ 212 / 588 rồi hết | Mỗi tiền tệ được gán một thẻ tức thời mua vô hạn (§4.2) |
+| 4 | **Thiếu hẳn kênh haptic** | 0 dòng `vibrate` dù §5 yêu cầu từ v0.3 | §5.1 — 6 mẫu rung, tôn trọng `prefers-reduced-motion` |
+| 5 | **Vỏ kỹ năng sụp ở deck max** | Cá hồi chỉ còn cách 5.4 điểm giữa người vụng và người giỏi | Thêm **cá trăng** `window_mult` 0.42 (§3.2) |
+| 6 | **Mỗi ngày chơi giống hệt nhau** | Không có lớp biến thiên nào | **Thời tiết theo ngày** — 5 kiểu, `gdd_cozy_fishing.md` §4.1 |
+
+Ngoài ra: âm thanh nay **lệch cao độ ±3% mỗi lần phát** (trước đó phát y hệt nhau, chai tai rất nhanh với thể loại nghe hàng trăm lần một phiên).
 
 **Hai thay đổi số cần lưu ý** (không phải sửa chính tả, mà là quyết định cân bằng phát sinh khi đổi hệ đơn vị):
 
@@ -595,6 +666,9 @@ Chạy trên core headless ở giai đoạn A. Bốn câu hỏi cần trả lờ
 9. **`μ_r`/`σ_r` thật của tác vụ đón trước là bao nhiêu?** — bảng §3.3 đang dùng số của tác vụ phản xạ, gần như chắc chắn thấp hơn thực tế. Cần đo trong playtest D rồi chạy lại toàn bộ §8.
 10. **Golden Hour giá 90 🪙 có đúng không?** — con số tự đặt, chưa qua sim (§10.1). Quá rẻ thì người chơi bung mỗi lượt và cửa sổ giật mất ý nghĩa; quá đắt thì thành thẻ chết. Chỉ số cần theo dõi: **tỷ lệ lượt câu có bật thẻ** — nếu vượt ~30% là đang quá rẻ.
 11. **Thẻ tức thời có nên giới hạn số mang theo mỗi lượt không?** — `deckbuilding_detail.md` §2 nói "mang theo 3-5 thẻ consumable mỗi lượt", nhưng bản dựng hiện cho mua và mang **không giới hạn**. Có trần sẽ tạo thêm quyết định ở màn Chuẩn bị; không trần thì đơn giản hơn và ít ma sát hơn.
+12. **Master's Focus có phá cảm giác câu không?** Nó bỏ qua hoàn toàn vòng tròn giật — tức bỏ qua đúng cơ chế mà cả tài liệu này phục vụ. Giá 3 🏆 nên hiếm, nhưng playtest phải trả lời: "được bỏ qua thử thách" là phần thưởng đã tay, hay là hụt hẫng vì mất đi khoảnh khắc hay nhất?
+13. **Năm kiểu thời tiết có đủ để mỗi ngày thấy khác nhau không** — hay 34% ngày Trời quang (không đổi gì) là quá nhiều? Đòn bẩy dễ nhất là hạ trọng số của Trời quang, nhưng cần cẩn thận: luôn có luật lạ cũng mệt như không bao giờ có.
+14. **Thời tiết có nên báo trước không?** Hiện người chơi chỉ biết khi ngủ dậy. Cho xem trước thời tiết ngày mai sẽ tạo quyết định "hôm nay ngủ hay câu tiếp", nhưng cũng dễ thành tối ưu hoá lịch — ngược tinh thần cozy.
 
 ---
 
@@ -604,12 +678,14 @@ Ghi lại để không ai đọc spec rồi tưởng đã có sẵn:
 
 | Mục | Trạng thái trong `cozy_fishing_v17.html` |
 |---|---|
-| §3.5 — **Golden Hour** | ✅ **Đã làm** — xem §10.1 |
-| §3.5 — 6 thẻ consumable còn lại | ❌ Chưa làm (Chum Bucket · Lucky Charm Toss · Master's Focus · Sonar Ping · Net of Plenty · Legend Bait) |
+| §3.5 — 4 thẻ ở `deckbuilding_detail.md` §4.7 | ✅ **Đã làm cả bốn** (Chum Bucket · Lucky Charm Toss · Golden Hour · Master's Focus) |
+| §3.5 — 3 thẻ Rare Item ở §4.8 | ❌ Chưa làm (Sonar Ping · Net of Plenty · Legend Bait) |
 | `CR_CAP_TOTAL = 115` và cơ chế **trần đôi** | ✅ Đã chạy thật qua Golden Hour |
 | §3.3 cột "Max + Golden Hour" (CR 115) | ✅ Chơi được |
 | `MAX_ATTEMPTS_TOURNAMENT` | ❌ Chưa dùng (chưa có tournament) |
 | `R_FLOOR` | ⚠️ Còn trong config để khớp với `fishing_config.json`, nhưng sau khi sửa §3.6 thì không còn code nào đọc tới |
+
+**Master's Focus phá luật của chính §3.2b** — nó bỏ qua hoàn toàn vòng tròn giật, tức bỏ qua đúng cơ chế cốt lõi của tài liệu này. Cài đặt: kiểm tra `buff.autoHit` **trước** mọi tính toán `W`, vì không có cú bấm nào để canh cả. Đây là ngoại lệ có ý thức (tài liệu §4.7 đã thiết kế như vậy) nhưng cần playtest xem "được bỏ qua thử thách" là phần thưởng đã tay hay là hụt hẫng — xem §9.12.
 
 ### 10.1 Golden Hour — thẻ tức thời đầu tiên
 

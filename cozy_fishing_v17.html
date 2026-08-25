@@ -64,6 +64,18 @@
   .zonebar b{color:var(--sun)}
   .zonebar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
 
+  /* bảng thời tiết — ngay dưới bảng vùng câu, cùng ngôn ngữ hình ảnh */
+  .wbar{position:absolute;left:50%;top:74px;transform:translateX(-50%);pointer-events:none;
+    background:rgba(10,28,33,.72);backdrop-filter:blur(8px);border-radius:20px;padding:6px 15px;
+    font-size:11.5px;border:1px solid rgba(223,233,236,.16);text-align:center;max-width:78vw}
+  .wbar.special{border-color:rgba(240,192,99,.5);background:rgba(38,30,18,.78)}
+  .wbar b{color:var(--sun)}
+  .wbar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
+  .wbar .wfx{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .wbar .wfx i{font-style:normal;font-size:9px;letter-spacing:.03em;padding:1px 7px;border-radius:9px;
+    background:rgba(240,192,99,.18);color:var(--gold);border:1px solid rgba(240,192,99,.3)}
+  .wbar .wfx:empty{display:none}
+
   /* ============ BỘ THẺ Ở ĐÁY MÀN HÌNH ============ */
   .hand{position:absolute;left:0;right:0;bottom:0;pointer-events:auto;
     display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 8px 8px}
@@ -412,6 +424,7 @@
   </div>
 
   <div class="zonebar" id="zonebar"></div>
+  <div class="wbar" id="wbar"></div>
 
   <div class="uw" id="uw">
     <div class="uwFrame"><canvas id="uwc" width="440" height="620"></canvas></div>
@@ -503,6 +516,7 @@
       <button id="btnOversize" aria-pressed="false">Cá quá cỡ không cắn</button>
       <button id="btnPull" aria-pressed="false">Pha kéo: đề xuất mới</button>
       <button id="btnSound" aria-pressed="true">Âm thanh</button>
+      <button id="btnHaptic" aria-pressed="true">Rung</button>
     </div>
   </div>
 </div></div>
@@ -665,7 +679,16 @@ const FISH = [
   {id:'trout',    vi:'Cá hồi',  mult:1.00, wclass:1, line:0,  pull:0,  pull2:0,  w:60, luck:0,    price:15,  color:0xb9825a, size:0.34, kg:[0.4,1.4],  tier:'Thường',       trophyFirst:3,  trophyPer10:1, scrapDrop:1},
   {id:'catfish',  vi:'Cá trê',  mult:0.85, wclass:2, line:5,  pull:28, pull2:62, w:25, luck:0,    price:40,  color:0x5f6b58, size:0.46, kg:[1.5,4.5],  tier:'Khá',          trophyFirst:6,  trophyPer10:2, scrapDrop:2},
   {id:'sturgeon', vi:'Cá tầm',  mult:0.70, wclass:3, line:12, pull:42, pull2:80, w:12, luck:0.06, price:115, color:0x4b6f86, size:0.62, kg:[6,19],     tier:'Hiếm',         trophyFirst:12, trophyPer10:4, scrapDrop:5},
-  {id:'boss_fish',vi:'Cá thần', mult:0.55, wclass:4, line:20, pull:60, pull2:95, w:3,  luck:0.06, price:400, color:0xd7b25e, size:0.86, kg:[26,62],    tier:'Huyền thoại',  trophyFirst:25, trophyPer10:8, scrapDrop:12}
+  {id:'boss_fish',vi:'Cá thần', mult:0.55, wclass:4, line:20, pull:60, pull2:95, w:3,  luck:0.06, price:400, color:0xd7b25e, size:0.86, kg:[26,62],    tier:'Huyền thoại',  trophyFirst:25, trophyPer10:8, scrapDrop:12},
+  /* Cá trăng — loài CUỐI GAME, thêm ở v0.5 để vá chỗ "vỏ kỹ năng sụp".
+     Đo được: ở deck max, cá hồi chỉ còn cách nhau 5.4 điểm giữa người vụng và
+     người giỏi (bấm kiểu gì cũng trúng), mà cá hồi chiếm trọng số nền lớn nhất
+     nên phần lớn thời gian cuối game là bấm vô nghĩa. Loài này có cửa sổ hẹp
+     nhất bảng để cuối game vẫn còn thứ đáng bấm chuẩn.
+     line_req 28 CỐ Ý vượt tầm deck toàn Epic Lv3 (25) — đây là loài duy nhất
+     bắt buộc phải có Legendary, và không gây khoá chết vì cá thần (line 20)
+     vẫn bắt được bằng Epic để kiếm Trophy mua Legendary.                      */
+  {id:'moonfish', vi:'Cá trăng', mult:0.42, wclass:4, line:28, pull:72, pull2:110, w:2, luck:0.08, price:900, color:0xcfd8e8, size:0.95, kg:[34,80], tier:'Huyền thoại', trophyFirst:40, trophyPer10:12, scrapDrop:20}
 ];
 /* Deck ráp từ THẺ THẬT trong deckbuilding_detail.md §4 — tổng chỉ số được
    cộng ra từ thẻ, không gõ tay. Nhờ vậy màn Chuẩn bị hiển thị đúng cái
@@ -682,9 +705,41 @@ const ZONES=[
   mult:{trout:1.7, catfish:2.0}},
  {id:'shallow',vi:'Vùng nông',    x:13,  z:-17, r:6,  hint:'Cá trê kiếm ăn ở đáy nông',
   mult:{catfish:2.4}},
- {id:'lily',   vi:'Đám sen',      x:-8,  z:-20, r:6.5,hint:'Nơi duy nhất cá tầm và cá thần hay nổi',
-  mult:{sturgeon:3.4, boss_fish:2.6}}
+ {id:'lily',   vi:'Đám sen',      x:-8,  z:-20, r:6.5,hint:'Nơi duy nhất cá tầm, cá thần và cá trăng hay nổi',
+  mult:{sturgeon:3.4, boss_fish:2.6, moonfish:3.0}}
 ];
+
+/* ---------- Thời tiết theo ngày (v0.5) ----------
+   Đây là "affix" của game này: mỗi ngày một luật khác, DÙNG LẠI nguyên vòng lặp
+   câu cá, không thêm nút bấm nào cho người chơi — đúng nguyên tắc số một của
+   replayability-modes ("chiều sâu đến từ biến số của ván, không từ nút bấm").
+
+   Mỗi kiểu thời tiết đều VỪA CHO VỪA LẤY, không có cái nào thuần buff:
+   nếu chỉ cộng sức mạnh thì nó là power-creep, không phải chiều sâu.
+   Hạ tầng ngày (newDay + giá chợ dao động) đã có sẵn nên gần như miễn phí.   */
+const WEATHER=[
+  {id:'clear',   vi:'Trời quang',  art:'☀️', w:34,
+   hint:'Ngày bình thường — không có gì đặc biệt',
+   windowMult:1.00, waitMult:1.00, rareMult:1.00, priceMult:1.00},
+  {id:'fog',     vi:'Sương mù',    art:'🌫️', w:22,
+   hint:'Khó nhìn phao hơn, nhưng cá hiếm dạn hơn hẳn',
+   windowMult:0.88, waitMult:1.00, rareMult:1.75, priceMult:1.00},
+  {id:'calm',    vi:'Lặng gió',    art:'🪷', w:20,
+   hint:'Cá lâu cắn, bù lại con nào lên cũng được giá',
+   windowMult:1.00, waitMult:1.25, rareMult:1.00, priceMult:1.30},
+  {id:'drizzle', vi:'Mưa phùn',    art:'🌦️', w:18,
+   hint:'Cá cắn liên tục, nhưng toàn cá thường và bán rẻ',
+   windowMult:1.00, waitMult:0.72, rareMult:0.55, priceMult:0.85},
+  {id:'moonlit', vi:'Đêm trăng',   art:'🌕', w:6,
+   hint:'Hiếm gặp — cá trăng nổi lên, cửa sổ giật hẹp lại',
+   windowMult:0.90, waitMult:1.10, rareMult:1.30, priceMult:1.15, moonBoost:4.0}
+];
+function rollWeather(){
+  const tot=WEATHER.reduce((a,x)=>a+x.w,0);
+  let r=Math.random()*tot;
+  for(const x of WEATHER){ r-=x.w; if(r<=0) return x; }
+  return WEATHER[0];
+}
 function zoneAt(x,z){
   for(let i=ZONES.length-1;i>0;i--){
     const Z=ZONES[i];
@@ -741,19 +796,36 @@ const CARD_POOL=[
  {slot:'Lưỡi',n:'Sharp Steel Hook',    t:'Rare',      price:260,  CatchRate:10},
  {slot:'Lưỡi',n:'Barbed Hook',         t:'Epic',      price:1000, CatchRate:15, LurePower:2},
  {slot:'Lưỡi',n:'Golden Hook',         t:'Legendary', trophy:34,  CatchRate:20, Luck:3},
- {slot:'Mồi', n:'Breadcrumbs',         t:'Common',    price:0,    LurePower:2},
- {slot:'Mồi', n:'Shrimp Bait',         t:'Rare',      price:240,  LurePower:5},
- {slot:'Mồi', n:'Glow Lure',           t:'Epic',      price:950,  LurePower:8},
- {slot:'Mồi', n:'Mystic Roe',          t:'Legendary', trophy:32,  LurePower:12},
+ /* attract = nhân trọng số loài cá khi mang mồi này (deckbuilding_detail §4.4).
+    Tài liệu gọi đây là "điểm chiến thuật cốt lõi" và GDD §3 gọi là "chiều sâu ẩn
+    khiến game không nhàm" — trước v0.5 chưa hề được cài, ô Mồi chỉ là một con số
+    LurePower to hơn. Nay mồi quyết định SĂN CON GÌ, còn vùng câu quyết định
+    SĂN Ở ĐÂU; hai trục nhân nhau nên chuyên hoá mới thành lựa chọn thật.       */
+ {slot:'Mồi', n:'Breadcrumbs',         t:'Common',    price:0,    LurePower:2,  attract:{trout:1.6}},
+ {slot:'Mồi', n:'Shrimp Bait',         t:'Rare',      price:240,  LurePower:5,  attract:{catfish:2.4}},
+ {slot:'Mồi', n:'Glow Lure',           t:'Epic',      price:950,  LurePower:8,  attract:{sturgeon:2.6}},
+ {slot:'Mồi', n:'Mystic Roe',          t:'Legendary', trophy:32,  LurePower:12, attract:{sturgeon:1.5, boss_fish:2.2, moonfish:2.8}},
  {slot:'Reel',n:'Manual Reel',         t:'Common',    price:0,    SpeedPct:5},
  {slot:'Reel',n:'Spinning Reel',       t:'Rare',      price:250,  SpeedPct:12},
  {slot:'Reel',n:'Baitcasting Reel',    t:'Epic',      price:980,  SpeedPct:20, LineStrength:2},
  {slot:'Reel',n:'Precision Reel',      t:'Legendary', trophy:33,  SpeedPct:30, CatchRate:5},
  {slot:'Bùa', n:'Lucky Pebble',        t:'Common',    price:0,    Luck:2},
  {slot:'Bùa', n:"Rabbit's Foot",       t:'Rare',      price:270,  Luck:5},
- {slot:'Bùa', n:'Four-Leaf Clover',    t:'Epic',      price:1050, Luck:9},
- {slot:'Bùa', n:'Spirit Fish Totem',   t:'Legendary', trophy:37,  Luck:15}
+ /* Hai thẻ dưới đây có hiệu ứng RIÊNG ghi trong deckbuilding_detail §4.6 nhưng
+    trước v0.5 chỉ được cài phần Luck phẳng. `hook` là hiệu ứng móc vào cơ chế —
+    đúng bất biến "không cộng sức mạnh phẳng" của replayability-modes.          */
+ {slot:'Bùa', n:'Four-Leaf Clover',    t:'Epic',      price:1050, Luck:9,  hook:'lilyRare'},
+ {slot:'Bùa', n:'Spirit Fish Totem',   t:'Legendary', trophy:37,  Luck:15, hook:'bossAnywhere'}
 ];
+/* Hiệu ứng thẻ móc vào bảng roll cá. Nhận (trọng số hiện tại, loài, vùng) và
+   trả về trọng số mới — thuần hàm, test được, không đụng tới state.           */
+const CARD_HOOKS={
+  /* "+5% tỷ lệ cá hiếm ở đám sen" */
+  lilyRare:(w,f,Z)=> (Z.id==='lily' && f.luck>0) ? w*1.05 : w,
+  /* "Cá Legendary có thể xuất hiện ở mọi hồ" — bản một hồ đọc thành: cá
+     Huyền thoại giữ nguyên cơ hội ở MỌI vùng, không chỉ đám sen.              */
+  bossAnywhere:(w,f,Z)=> (f.wclass>=4 && Z.id!=='lily') ? w*(ZONES.find(z=>z.id==='lily').mult[f.id]||1) : w
+};
 /* Tách thẻ cũ khi mua bậc trên → Tackle Scrap (deckbuilding_detail.md §5.4:
    "thu được khi bán/tách thẻ trùng lặp"). Giải quyết đúng bài toán thẻ thừa. */
 const SCRAP_FROM_CARD={Common:2, Rare:6, Epic:15, Legendary:0};
@@ -769,17 +841,35 @@ const SCRAP_FROM_CARD={Common:2, Rare:6, Epic:15, Legendary:0};
    một chút, rẻ hơn hẳn cá thần (400). Nhờ vậy câu hỏi "con này có đáng một
    Golden Hour không?" có câu trả lời khác nhau tuỳ loài — đó chính là quyết
    định chiến thuật mà thẻ tức thời sinh ra để tạo. Cần sim xác nhận.        */
+/* Bốn thẻ của deckbuilding_detail §4.7. Mỗi thẻ mua bằng MỘT loại tiền khác
+   nhau — đây chính là cách vá lỗi audit "thu vô hạn, tiêu hữu hạn":
+     Coin   đã có nguồn tiêu vô hạn từ trước (Golden Hour)
+     Scrap  trước v0.5 chỉ tiêu được vào nâng cấp thẻ (tối đa 588 rồi hết)
+     Trophy trước v0.5 chỉ tiêu được vào 6 thẻ Legendary (212 rồi hết)
+   Nay cả ba đều có một thứ mua mãi mãi, nên không tiền tệ nào chết ở cuối game. */
 const CONSUMABLES=[
- {id:'golden_hour', n:'Golden Hour', vi:'Giờ Vàng', t:'Epic', price:90, art:'🌅',
+ {id:'chum_bucket',  n:'Chum Bucket',      vi:'Xô Mồi Bả',  t:'Common', cur:'scrap',  price:14, art:'🪣',
+  dur:20, lure:5,
+  desc:'+5 Lure Power trong 20 giây — cá cắn dồn dập',
+  tip:'Hợp lúc muốn câu nhanh lấy số lượng'},
+ {id:'lucky_toss',   n:'Lucky Charm Toss', vi:'Ném Bùa May', t:'Rare',  cur:'scrap',  price:34, art:'🍀',
+  dur:15, luck:8,
+  desc:'+8 Luck trong 15 giây — cá hiếm dễ tới hơn',
+  tip:'Bung trước khi thả câu ở đám sen'},
+ {id:'golden_hour',  n:'Golden Hour',      vi:'Giờ Vàng',   t:'Epic',   cur:'coin',   price:90, art:'🌅',
   dur:10, catchRate:25, starter:1,
-  tip:'Dùng lúc thấy cá hiếm tới thì lợi nhất'}
+  desc:'+25 Catch Rate trong 10 giây — cung xanh nở rộng thấy rõ',
+  tip:'Dùng lúc thấy cá hiếm tới thì lợi nhất'},
+ {id:'masters_focus',n:"Master's Focus",   vi:'Tâm Bất Loạn',t:'Legendary',cur:'trophy',price:3, art:'🎯',
+  dur:12, autoHit:true,
+  desc:'Cửa sổ giật tiếp theo TỰ ĐỘNG trúng — không cần bấm',
+  tip:'Để dành cho con cá trăng khó nhất'}
 ];
-/* Mô tả sinh từ chính con số, không gõ tay — gõ tay là kiểu để lệch khi
-   chỉnh cân bằng: sửa catchRate mà quên sửa dòng chữ mô tả.            */
-CONSUMABLES.forEach(c=>{
-  c.desc=`+${c.catchRate} Catch Rate trong ${c.dur} giây — cung xanh nở rộng thấy rõ`;
-});
 const consumById=id=>CONSUMABLES.find(c=>c.id===id);
+const CUR_ART={coin:'🪙', trophy:'🏆', scrap:'🔩'};
+const CUR_VI ={coin:'Coin', trophy:'Trophy', scrap:'Scrap'};
+const curOf   =(c)=>c.cur||'coin';
+const canAfford=(c)=>game[curOf(c)]>=c.price;
 const TIER_ORDER={Common:0,Rare:1,Epic:2,Legendary:3};
 /* Nâng cấp thẻ — deckbuilding_detail.md §5.4: Lv2 = +20%, Lv3 = +40% so với gốc */
 const LV_MULT=[1,1,1.2,1.4];
@@ -819,7 +909,12 @@ const STARTER_CONSUM=Object.fromEntries(
 
 /* ---------------- công thức (spec §3) ---------------- */
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
-const waitTime=d=>clamp(CFG.T_BASE/((1+d.LurePower*CFG.K_LURE)*(1+d.SpeedPct/100)),CFG.T_WAIT_MIN,CFG.T_WAIT_MAX);
+/* Lure Power hiệu dụng = deck + buff đang bật (Chum Bucket).
+   Thời tiết nhân vào KẾT QUẢ chứ không vào chỉ số, để không làm méo
+   ý nghĩa của Lure Power trên màn Chuẩn bị.                        */
+const waitTime=(d,bonusLure=0,wMult=1)=>clamp(
+  CFG.T_BASE/((1+(d.LurePower+bonusLure)*CFG.K_LURE)*(1+d.SpeedPct/100))*wMult,
+  CFG.T_WAIT_MIN,CFG.T_WAIT_MAX);
 const crDeck  =d=>Math.min(CFG.CR_BASE+d.CatchRate,CFG.CR_CAP_DECK);
 const crTotal =(d,c=0)=>Math.min(crDeck(d)+c,CFG.CR_CAP_TOTAL);
 const strikeWindow=(cr,mult,miss)=>clamp(
@@ -845,10 +940,17 @@ const relaxedHitChance=W=>Phi((W-CFG.RELAXED_MU_REF)/CFG.RELAXED_SIGMA_REF);
    GDD §7: "âm thanh là linh hồn của cozy". Đây là bản nháp để nghiệm thu nhịp,
    không phải audio thật — bản thật cần thu tiếng nước/chim.                     */
 let AC=null;
+/* Lệch cao độ ±3% mỗi lần phát. Cozy là thể loại người chơi nghe cùng một âm
+   hàng trăm lần một phiên — phát y hệt nhau thì tai chai rất nhanh và âm thanh
+   chuyển từ "dễ chịu" thành "khó chịu". Đây là mức lệch đủ để tai không nhận ra
+   là ngẫu nhiên, nhưng đủ để không thấy lặp.                                  */
+const PITCH_JITTER=0.03;
 function tone(freq,dur,type='sine',vol=0.13,slideTo=null,delay=0){
   if(!game.sound) return;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const j=1+(Math.random()*2-1)*PITCH_JITTER;
+    freq*=j; if(slideTo) slideTo*=j;
     const t0=AC.currentTime+delay;
     const o=AC.createOscillator(),g=AC.createGain();
     o.type=type; o.frequency.setValueAtTime(freq,t0);
@@ -859,6 +961,25 @@ function tone(freq,dur,type='sine',vol=0.13,slideTo=null,delay=0){
     o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+dur+0.05);
   }catch(e){}
 }
+/* ---------------- HAPTIC — kênh phản hồi thứ ba ----------------
+   spec §5 yêu cầu "một rung ngắn đúng thời điểm cửa sổ mở" nhưng trước v0.5
+   không có dòng nào. Với game chơi một tay, lúc nằm, không nhìn chăm chú thì
+   đây là kênh QUAN TRỌNG NHẤT — nghe tiếng và thấy rung là bấm được, không
+   cần nhìn màn hình.
+   prefers-reduced-motion: làm nhẹ đi chứ KHÔNG tắt hẳn — người bật tuỳ chọn đó
+   muốn bớt chuyển động, không phải bớt thông tin.                            */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+function haptic(pat){
+  if(!game.haptic || !navigator.vibrate || pat==null) return;
+  const soften = v => Math.max(1,Math.round(v*0.5));
+  const p = REDUCED.matches
+    ? (Array.isArray(pat) ? pat.map(soften) : soften(pat))
+    : pat;
+  try{ navigator.vibrate(p); }catch(e){}
+}
+const HAPTIC={ bite:[0,28], hook:[0,18,40,26], land:[0,22,50,22,50,44],
+               miss:14, thrash:[0,40,30,40], escape:[0,60], buff:[0,16,40,16] };
+
 const sfx={
   cast(){ tone(320,0.22,'sine',0.09,140); },
   bite(){ tone(880,0.09,'triangle',0.16); tone(1180,0.07,'triangle',0.1,null,0.07); },
@@ -884,19 +1005,42 @@ const game={
   zone:null, moving:false,
   deck:null, prog:0, tens:0, thrash:0, holding:false,
   coin:0, trophy:0, scrap:0, caught:0, casts:0, gateLoss:0, sessionTime:0,
-  consum:Object.assign({},STARTER_CONSUM), buff:{cr:0, t:0, name:null},
-  fishLog:{}, cardOpen:false, sound:true,
+  consum:Object.assign({},STARTER_CONSUM),
+  buff:{cr:0, lure:0, luck:0, autoHit:false, t:0, dur:0, name:null},
+  weather:null,
+  fishLog:{}, cardOpen:false, sound:true, haptic:true,
   basket:{}, basketMax:24, day:1, prices:{}, hotFish:null,
   decorOwned:{}, hub:null
 };
 const tooBig = f => game.deck.LineStrength < f.line;
 
+/* Trọng số ra cá — bốn trục nhân nhau, mỗi trục là một quyết định khác nhau:
+     Luck   (deck + buff)  → chất lượng chung
+     Vùng   (lái thuyền)   → SĂN Ở ĐÂU
+     Mồi    (ô Mồi)        → SĂN CON GÌ          ← thêm ở v0.5
+     Bùa    (hook thẻ)     → luật riêng của thẻ  ← thêm ở v0.5
+   cộng thời tiết của ngày nhân lên loài hiếm.
+   Tách rời như vậy nên chuyên hoá mới cộng dồn: đúng mồi + đúng vùng + đúng
+   bùa cho ra tỉ lệ khác hẳn, thay vì mọi deck đều câu ra cùng một bảng cá.  */
+function fishWeights(d,list,Z,W){
+  const bait  = d.cards && d.cards.find(c=>c.slot==='Mồi');
+  const charm = d.cards && d.cards.find(c=>c.slot==='Bùa');
+  const luck  = d.Luck + (game.buff.luck||0);
+  return list.map(f=>{
+    let w = f.w * (1+luck*f.luck) * (Z.mult[f.id]||1);
+    if(bait && bait.attract)      w *= (bait.attract[f.id]||1);
+    if(charm && charm.hook && CARD_HOOKS[charm.hook]) w = CARD_HOOKS[charm.hook](w,f,Z);
+    if(W && f.luck>0)             w *= W.rareMult;          // thời tiết chỉ đụng loài hiếm
+    if(W && W.moonBoost && f.id==='moonfish') w *= W.moonBoost;
+    return w;
+  });
+}
 function rollFish(d){
   // Tuỳ chọn thử nghiệm: cá quá cỡ không xuất hiện thay vì cắn rồi sổng
   const pool = game.oversizeNoBite ? FISH.filter(f=>d.LineStrength>=f.line) : FISH;
   const list = pool.length ? pool : [FISH[0]];
   const Z = game.zone || ZONES[0];
-  const ws = list.map(f=>f.w*(1+d.Luck*f.luck)*(Z.mult[f.id]||1));
+  const ws = fishWeights(d,list,Z,game.weather);
   let r = Math.random()*ws.reduce((a,b)=>a+b,0);
   for(let i=0;i<list.length;i++){ r-=ws[i]; if(r<=0) return list[i]; }
   return list[list.length-1];
@@ -913,10 +1057,19 @@ function cast(){
 }
 
 function openWindow(){
+  /* Master's Focus: cửa sổ tiếp theo tự trúng, bỏ qua luôn vòng tròn.
+     Đặt TRƯỚC mọi tính toán W vì không có cú bấm nào để canh cả.        */
+  if(game.buff.autoHit){
+    game.buff.autoHit=false;                      // dùng một lần rồi thôi
+    ui.log('<b>Tâm Bất Loạn</b> — giật trúng không cần bấm','hit');
+    ui.consumBar(); hook(); return;
+  }
   /* game.buff.cr là chỗ DUY NHẤT vượt được CR_CAP_DECK — xem crTotal().
+     Thời tiết nhân thêm vào window_mult của loài cá (§3.2b).
      W chốt tại đây và giữ nguyên tới hết lượt: nếu buff hết giữa chừng mà
      cung xanh co lại thì người chơi đang canh sẽ bị hụt một cách vô lý.   */
-  const W=strikeWindow(crTotal(game.deck,game.buff.cr),game.fish.mult,game.miss);
+  const wx=game.weather?game.weather.windowMult:1;
+  const W=strikeWindow(crTotal(game.deck,game.buff.cr),game.fish.mult*wx,game.miss);
   game.window=W;
   game.strike.buffed = game.buff.cr>0;
 
@@ -932,7 +1085,7 @@ function openWindow(){
 
   game.state=S.WINDOW;
   game.timer=CFG.BAR_TIME;
-  view.onWindowOpen(W); sfx.bite();
+  view.onWindowOpen(W); sfx.bite(); haptic(HAPTIC.bite);
   ui.prompt('','','Bấm khi mũi tên trùng cung xanh');
   ui.sync();
 }
@@ -975,7 +1128,7 @@ function strikeNow(){
   if(inTarget()){ hook(); return; }
   game.timer-=CFG.BAR_TIME*CFG.MISCLICK_COST;
   game.strike.bar=clamp(game.timer/CFG.BAR_TIME,0,1);
-  sfx.miss(); view.onMiss();
+  sfx.miss(); haptic(HAPTIC.miss); view.onMiss();
   ui.log('Bấm trượt — cá vùng vẫy','bad');
   if(game.timer<=0) escape('cá vùng vẫy thoát mất');
 }
@@ -1004,12 +1157,22 @@ function useConsum(id){
   const c=consumById(id); if(!c) return false;
 
   game.consum[id]--;
-  game.buff={cr:c.catchRate, t:c.dur, name:c.vi};
+  /* Một thẻ chỉ mang MỘT loại hiệu ứng, nhưng buff giữ đủ bốn ô để thẻ sau
+     ghi đè sạch thẻ trước — không cộng dồn hai thẻ cùng lúc, tránh combo
+     ngoài tầm kiểm soát khi sau này có thêm thẻ.                          */
+  game.buff={ cr:c.catchRate||0, lure:c.lure||0, luck:c.luck||0,
+              autoHit:!!c.autoHit, t:c.dur, dur:c.dur, name:c.vi };
 
-  sfx.buff();
-  ui.log(`Dùng <b>${c.vi}</b> · +${c.catchRate} Catch Rate trong ${c.dur}s`,'hit');
-  ui.warn(`${c.vi} đang bật`,
-          `Catch Rate ${crDeck(game.deck)} → <b>${crTotal(game.deck,c.catchRate)}</b> · còn ${c.dur}s`, 2600);
+  sfx.buff(); haptic(HAPTIC.buff);
+  ui.log(`Dùng <b>${c.vi}</b> · ${c.desc}`,'hit');
+  // dòng chi tiết đổi theo loại hiệu ứng, để người chơi thấy đúng con số vừa đổi
+  const d=game.deck;
+  let detail;
+  if(c.catchRate) detail=`Catch Rate ${crDeck(d)} → <b>${crTotal(d,c.catchRate)}</b>`;
+  else if(c.lure) detail=`Chờ ${waitTime(d).toFixed(1)}s → <b>${waitTime(d,c.lure).toFixed(1)}s</b>`;
+  else if(c.luck) detail=`Luck ${d.Luck} → <b>${d.Luck+c.luck}</b>`;
+  else if(c.autoHit) detail=`Cửa sổ giật tiếp theo <b>tự trúng</b>`;
+  ui.warn(`${c.vi} đang bật`, `${detail} · còn ${c.dur}s`, 2600);
   ui.sync();                     // sync() đã dựng lại thanh thẻ
   return true;
 }
@@ -1022,7 +1185,7 @@ function tickBuff(dt){
     /* Không tắt giữa lúc đang giật: W đã chốt ở openWindow() nên cung xanh
        vẫn giữ bề rộng cũ tới hết lượt, chỉ là lượt SAU không còn buff.    */
     ui.log(`<b>${b.name}</b> đã hết`,'');
-    game.buff={cr:0,t:0,name:null};
+    game.buff={cr:0,lure:0,luck:0,autoHit:false,t:0,dur:0,name:null};
     ui.consumBar();               // dựng lại: bỏ ô đếm ngược
     return;
   }
@@ -1030,7 +1193,7 @@ function tickBuff(dt){
 }
 
 function registerMiss(){
-  game.miss++; view.onMiss(); sfx.miss();
+  game.miss++; view.onMiss(); sfx.miss(); haptic(HAPTIC.miss);
   if(game.miss>=CFG.MAX_ATTEMPTS_FREE){ escape('hết lượt giật'); return; }
   ui.log(`Hụt lần ${game.miss} — cá vẫn còn đó`);
   game.state=S.TELL; game.timer=0.45;
@@ -1050,7 +1213,7 @@ function hook(){
   game.state=S.LAND; game.prog=0; game.tens=0; game.thrash=0;
   ui.warn(null);
   ui.prompt(f.vi,'','Giữ ngón để cuốn dây');
-  ui.landUI(true); view.onHooked(f); sfx.hook(); ui.sync();
+  ui.landUI(true); view.onHooked(f); sfx.hook(); haptic(HAPTIC.hook); ui.sync();
 }
 
 function basketCount(){ return Object.values(game.basket).reduce((a,b)=>a+b,0); }
@@ -1063,11 +1226,15 @@ function rollPrices(){
   game.hotFish=FISH[Math.floor(Math.random()*FISH.length)].id;
   game.prices[game.hotFish]=Math.round(game.prices[game.hotFish]*1.35*100)/100;
 }
-function unitPrice(f){ return Math.round(f.price*(game.prices[f.id]||1)); }
+function unitPrice(f){
+  const wx=game.weather?game.weather.priceMult:1;
+  return Math.round(f.price*(game.prices[f.id]||1)*wx);
+}
 
 function newDay(){
-  game.day++; rollPrices();
-  ui.log(`<b>Ngày ${game.day}</b> — giá chợ đã đổi`);
+  game.day++; rollPrices(); game.weather=rollWeather();
+  ui.log(`<b>Ngày ${game.day}</b> · ${game.weather.art} ${game.weather.vi} — giá chợ đã đổi`);
+  ui.weather();
 }
 
 /* Mốc sổ cá → Trophy. Đây là nguồn Trophy DUY NHẤT của prototype, thay cho
@@ -1090,7 +1257,7 @@ function land(){
   const kg=(f.kg[0]+Math.random()*(f.kg[1]-f.kg[0]));
 
   ui.landUI(false); ui.warn(null); ui.prompt('','','');
-  view.onLanded(); sfx.catch_(isNew);
+  view.onLanded(); sfx.catch_(isNew); haptic(HAPTIC.land);
   ui.log(`Bắt được <b>${f.vi}</b> ${kg.toFixed(1)}kg · vào giỏ${f.scrapDrop?` · +${f.scrapDrop} scrap`:''}`,'hit');
   awardFishLog(f,isNew);
   if(basketCount()>=game.basketMax)
@@ -1104,7 +1271,7 @@ function escape(reason,detail){
   ui.prompt('Sổng mất','bad',reason);
   if(detail) ui.warn(reason, detail, 3200);
   ui.log(detail?`<b>${reason}</b>`:`Sổng mất (${reason})`,'bad');
-  view.onEscaped(); sfx.escape(); ui.stats(); ui.sync();
+  view.onEscaped(); sfx.escape(); haptic(HAPTIC.escape); ui.stats(); ui.sync();
   setTimeout(()=>{ if(game.state===S.DONE){ui.prompt('','','Chạm để thả câu tiếp');ui.sync();} },1900);
 }
 
@@ -1116,7 +1283,7 @@ function step(dt){
     case S.CAST:
       if((game.timer-=dt)<=0){
         game.state=S.WAIT;
-        game.timer=waitTime(game.deck)*(CFG.WAIT_JITTER_MIN+Math.random()*(CFG.WAIT_JITTER_MAX-CFG.WAIT_JITTER_MIN));
+        game.timer=waitTime(game.deck,game.buff.lure,game.weather?game.weather.waitMult:1)*(CFG.WAIT_JITTER_MIN+Math.random()*(CFG.WAIT_JITTER_MAX-CFG.WAIT_JITTER_MIN));
         game.fish=rollFish(game.deck);
         ui.prompt('','','Chờ cá cắn…'); ui.sync();
       } break;
@@ -1151,7 +1318,7 @@ function tickLand(dt){
   }
   if(game.tens>=100){
     game.prog=Math.max(0,game.prog-CFG.THRASH_PROGRESS_LOSS); game.tens=50; game.thrash++;
-    view.onThrash(); sfx.thrash(); ui.log(`Cá quẫy! tụt ${CFG.THRASH_PROGRESS_LOSS}% tiến độ`,'bad');
+    view.onThrash(); sfx.thrash(); haptic(HAPTIC.thrash); ui.log(`Cá quẫy! tụt ${CFG.THRASH_PROGRESS_LOSS}% tiến độ`,'bad');
     ui.warn('Cá quẫy — nhả dây sớm hơn',
             `Còn ${CFG.MAX_THRASH-game.thrash} lần trước khi sổng`, 2200);
     if(game.thrash>=CFG.MAX_THRASH){ escape('cá quẫy quá nhiều'); return; }
@@ -1658,7 +1825,7 @@ function drawUW(t,dt){
     const near=0.5+ (f.size*0.16);
     if(st===S.CAST){ tx=1.35; ty=0.68; alpha=0.18; }
     else if(st===S.WAIT){
-      const p=1-clamp(game.timer/Math.max(0.001,waitTime(game.deck)),0,1);
+      const p=1-clamp(game.timer/Math.max(0.001,waitTime(game.deck,game.buff.lure,game.weather?game.weather.waitMult:1)),0,1);
       tx=1.32-p*0.66; ty=0.66-p*0.1; alpha=0.2+p*0.55;
     }
     else if(st===S.TELL){ tx=near+0.09; ty=0.545; alpha=0.9; }
@@ -1804,6 +1971,23 @@ const ui={
   zone(){
     const z=game.zone; if(!z) return;
     $('zonebar').innerHTML=`<b>${z.vi}</b><small>${z.hint}</small>`;
+  },
+
+  /* Thời tiết phải HIỆN RÕ, không chỉ nằm trong công thức. Một luật đang
+     đổi nhịp chơi mà người chơi không thấy thì họ chỉ cảm giác game hôm
+     nay "lạ lạ" chứ không rút ra được gì — thành nhiễu, không thành chiều sâu. */
+  weather(){
+    const w=game.weather, el=$('wbar'); if(!w||!el) return;
+    const chip=(cond,txt)=>cond?`<i>${txt}</i>`:'';
+    el.innerHTML=`<b>${w.art} ${w.vi}</b><small>${w.hint}</small>`+
+      `<div class="wfx">
+        ${chip(w.windowMult!==1, (w.windowMult<1?'Cửa sổ hẹp ':'Cửa sổ rộng ')+Math.round(Math.abs(1-w.windowMult)*100)+'%')}
+        ${chip(w.waitMult!==1,   (w.waitMult<1?'Cá cắn nhanh ':'Chờ lâu ')+Math.round(Math.abs(1-w.waitMult)*100)+'%')}
+        ${chip(w.rareMult!==1,   (w.rareMult<1?'Ít cá hiếm ':'Nhiều cá hiếm ')+Math.round(Math.abs(1-w.rareMult)*100)+'%')}
+        ${chip(w.priceMult!==1,  (w.priceMult<1?'Giá thấp ':'Giá cao ')+Math.round(Math.abs(1-w.priceMult)*100)+'%')}
+        ${chip(!!w.moonBoost,    'Cá trăng nổi')}
+      </div>`;
+    el.classList.toggle('special', w.id!=='clear');
   },
 
   warn(title,detail,ms){
@@ -1960,6 +2144,14 @@ $('btnRelaxed').onclick=e=>{ game.relaxed=!game.relaxed; e.currentTarget.setAttr
 $('btnOversize').onclick=e=>{ game.oversizeNoBite=!game.oversizeNoBite; e.currentTarget.setAttribute('aria-pressed',game.oversizeNoBite); };
 $('btnPull').onclick=e=>{ game.strongPull=!game.strongPull; e.currentTarget.setAttribute('aria-pressed',game.strongPull); };
 $('btnSound').onclick=e=>{ game.sound=!game.sound; e.currentTarget.setAttribute('aria-pressed',game.sound); };
+$('btnHaptic').onclick=e=>{
+  game.haptic=!game.haptic; e.currentTarget.setAttribute('aria-pressed',game.haptic);
+  if(game.haptic) haptic(HAPTIC.bite);           // rung thử ngay để người chơi biết máy có hỗ trợ không
+};
+if(!navigator.vibrate){                          // desktop / iOS Safari không có API này
+  $('btnHaptic').disabled=true;
+  $('btnHaptic').title='Thiết bị này không hỗ trợ rung';
+}
 
 /* ---------------- input ---------------- */
 $('bigbtn').onpointerdown=e=>{
@@ -2062,7 +2254,11 @@ setInterval(()=>{
   game.stick.x=m?x/m:0; game.stick.z=m?z/m:0;
 },33);
 
-rollPrices(); renderPrep(0); ui.stats(); ui.fishlog(); ui.sync();
+/* Ngày 1 cố định Trời quang — không quăng luật lạ vào mặt người chơi mới
+   ngay lượt đầu. Từ ngày 2 mới roll (bất biến "một trục quyết định mới
+   mỗi mốc" của replayability-modes).                                    */
+game.weather=WEATHER[0];
+rollPrices(); renderPrep(0); ui.stats(); ui.fishlog(); ui.weather(); ui.sync();
 
 /* ============================================================
    BẾN LÀNG — Shop (nâng deck) · Chợ (bán cá) · Nhà (decor)
@@ -2198,19 +2394,24 @@ const hub={
         <b>đang chờ</b> hoặc <b>cá đang rỉa mồi</b> — không bấm được giữa lúc giật.</p>
       <div class="shopList">`;
     html+=CONSUMABLES.map(c=>{
-      const have=game.consum[c.id]||0;
-      const crNow=crDeck(playerDeck), crBuff=crTotal(playerDeck,c.catchRate);
-      const wNow=strikeWindow(crNow,1,0), wBuff=strikeWindow(crBuff,1,0);
+      const have=game.consum[c.id]||0, d=playerDeck, cur=curOf(c);
+      /* Hiện THẲNG con số sẽ đổi với deck hiện tại, không chỉ ghi "+25 Catch Rate".
+         Người chơi phải thấy thẻ mua cho mình cái gì (spec §5).                  */
+      let effect='';
+      if(c.catchRate) effect=`Catch Rate ${crDeck(d)} → <b>${crTotal(d,c.catchRate)}</b> · `+
+        `cửa sổ cá hồi ${strikeWindow(crDeck(d),1,0).toFixed(2)}s → <b>${strikeWindow(crTotal(d,c.catchRate),1,0).toFixed(2)}s</b>`;
+      else if(c.lure) effect=`Chờ cá cắn ${waitTime(d).toFixed(1)}s → <b>${waitTime(d,c.lure).toFixed(1)}s</b>`;
+      else if(c.luck) effect=`Luck ${d.Luck} → <b>${d.Luck+c.luck}</b> — cá hiếm tới dày hơn`;
+      else if(c.autoHit) effect=`Bỏ qua vòng tròn giật <b>một lần</b> — chắc chắn dính cá`;
       return `<div class="shopRow" style="--tier:${TIER_COLOR[c.t]}">
         <div class="srHead"><span class="srSlot">${c.art}</span>
           <span class="srName">${c.vi} <em style="opacity:.6">${c.n}</em></span>
           <span class="srLv">đang có ${have}</span></div>
         <div class="srStat">${c.desc}</div>
-        <div class="srNext">Với deck hiện tại: Catch Rate ${crNow} → <b>${crBuff}</b> ·
-          cửa sổ cá hồi ${wNow.toFixed(2)}s → <b>${wBuff.toFixed(2)}s</b></div>
+        <div class="srNext">Với deck hiện tại: ${effect}</div>
         <div class="srBtns">
-          <button class="buy" data-consum="${c.id}" ${game.coin<c.price?'disabled':''}>
-            Mua 1 · ${c.price}🪙</button>
+          <button class="buy" data-consum="${c.id}" ${canAfford(c)?'':'disabled'}>
+            Mua 1 · ${c.price}${CUR_ART[cur]}</button>
         </div></div>`;
     }).join('');
     return html+'</div>';
@@ -2318,10 +2519,11 @@ const hub={
     };
     body.querySelectorAll('[data-consum]').forEach(b=>b.onclick=()=>{
       const c=consumById(b.dataset.consum);
-      if(!c||game.coin<c.price) return;
-      game.coin-=c.price;
+      if(!c||!canAfford(c)) return;
+      const cur=curOf(c);
+      game[cur]-=c.price;
       game.consum[c.id]=(game.consum[c.id]||0)+1;
-      sfx.buff(); ui.log(`Mua <b>${c.vi}</b> · −${c.price}🪙`,'hit');
+      sfx.buff(); ui.log(`Mua <b>${c.vi}</b> · −${c.price}${CUR_ART[cur]}`,'hit');
       ui.stats(); ui.consumBar(); hub.render();
     });
     body.querySelectorAll('[data-decor]').forEach(b=>b.onclick=()=>{

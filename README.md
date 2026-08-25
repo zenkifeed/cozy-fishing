@@ -17,10 +17,11 @@ Mở thẳng `cozy_fishing_v17.html` bằng trình duyệt. Không cần build, 
 npx serve .
 ```
 
-Kiểm tra bản dựng có lệch khỏi config không:
+Hai cổng kiểm tra, chạy sau mỗi lần đụng vào số cân bằng:
 
 ```
-node check_sync.js
+node check_sync.js       # bản dựng có lệch khỏi fishing_config.json không
+node audit_economy.js    # mọi tiền tệ có nguồn thu + nguồn tiêu vô hạn không
 ```
 
 ---
@@ -33,6 +34,7 @@ node check_sync.js
 | `stillwater-core/` | Core headless C# cho Unity — logic thuần, không đồ hoạ |
 | `stillwater-core/Assets/StreamingAssets/fishing_config.json` | **Nguồn chuẩn cho mọi hằng số** |
 | `check_sync.js` | Đối chiếu HTML với config, bắt lệch số |
+| `audit_economy.js` | Cổng kiểm kinh tế — nguồn thu/tiêu, chuỗi tiến trình |
 
 Hai bản dựng **không dùng chung code** — bản HTML tự cài lại công thức bằng JavaScript.
 Bản HTML hiện đi trước; xem `stillwater-core/Assets/Stillwater/README.md`.
@@ -72,19 +74,33 @@ Cả hai chỉ lộ ra khi đối chiếu code với tài liệu.
 **Một chạm, deck quyết định cửa sổ.** Cá cắn → hiện vòng tròn có mũi tên quét và cung
 xanh → bấm khi mũi tên trùng cung. Bề rộng cung tỉ lệ với chỉ số **Catch Rate** của deck:
 
-| Deck | Cửa sổ giật (cá hồi) |
-|---|---|
-| Khởi đầu | 0.47 s |
-| Giữa game | 0.54 s |
-| Max | 0.69 s |
-| Max + Golden Hour | 0.82 s |
+| Deck | Cá hồi | Cá trăng (cuối game) |
+|---|---|---|
+| Khởi đầu | 0.47 s | — |
+| Giữa game | 0.54 s | — |
+| Max | 0.69 s | 0.29 s |
+| Max + Golden Hour | 0.82 s | 0.34 s |
 
 Deck kém phải bấm chuẩn; deck xịn bấm thoải mái cũng trúng. Nhờ vậy vừa giữ cảm giác
 "tôi câu được con này", vừa không làm deck-building mất giá trị — đo được: deck quyết
 định **×5.3** so với **×1.1** của kỹ năng người chơi (`spec_fishing_onetap.md` §3.3b).
 
+**Bốn trục quyết định bảng cá**, nhân với nhau nên chuyên hoá cộng dồn:
+
+| Trục | Chọn bằng | Trả lời |
+|---|---|---|
+| Vùng câu | lái thuyền | săn **ở đâu** |
+| Mồi | ô Mồi | săn **con gì** |
+| Bùa | ô Bùa | luật riêng của thẻ |
+| Thời tiết | đổi mỗi ngày, không chọn được | luật của hôm nay |
+
+Đúng mồi + đúng vùng đưa cá trê từ 17% lên **64%**.
+
 **Không trừng phạt:** giật hụt không mất mồi, không mất tiền, không mất tiến trình.
 Kéo cá to không có đứt dây — cá chỉ quẫy làm tụt tiến độ.
+
+**Ba kênh phản hồi:** hình ảnh + âm thanh (lệch cao độ mỗi lần phát) + rung.
+Game định vị chơi một tay, lúc nằm — nghe và cảm là bấm được, không cần nhìn.
 
 ---
 
