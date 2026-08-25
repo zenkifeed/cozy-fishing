@@ -1,0 +1,45 @@
+# --- Obsidian (cấu hình trình soạn thảo cá nhân, không thuộc dự án) ---
+.obsidian/
+
+# --- Unity ---
+# Thư mục Unity sinh ra khi mở project. stillwater-core/Assets là thứ duy nhất
+# cần theo dõi; phần còn lại Unity tự tạo lại được.
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.booproj
+*.pidb
+*.svd
+*.userprefs
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# --- Hệ điều hành ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Tạm ---
+*.tmp
+*.bak
+*.swp
+*~

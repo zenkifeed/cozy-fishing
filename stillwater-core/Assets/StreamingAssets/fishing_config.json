@@ -1,0 +1,73 @@
+{
+  "fishing_core": {
+    "T_BASE": 8.0,
+    "K_LURE": 0.05,
+    "T_WAIT_MIN": 2.5,
+    "T_WAIT_MAX": 12.0,
+    "WAIT_JITTER_MIN": 0.85,
+    "WAIT_JITTER_MAX": 1.15,
+    "TELL_DURATION": 0.6,
+    "CAST_DURATION": 0.8,
+
+    "CR_BASE": 45,
+    "CR_CAP_DECK": 95,
+    "CR_CAP_TOTAL": 115,
+    "W_MIN": 0.15,
+    "W_MAX": 0.70,
+    "W_HARD_MIN": 0.12,
+    "W_HARD_MAX": 1.00,
+
+    "MAX_ATTEMPTS_FREE": 3,
+    "MAX_ATTEMPTS_TOURNAMENT": 2,
+    "RETRY_SHRINK": 0.85,
+    "EARLY_TAP_COUNTS_AS_MISS": true,
+
+    "_comment_dial": "Vòng tròn giật (spec §3.2b). ARC_K phải luôn = 1/ARROW_SWEEP; ZONE_MIN/MAX là W_HARD_MIN/MAX quy đổi sang bề rộng cung. Core headless chưa dùng nhóm này — chỉ lớp hiển thị dùng.",
+    "ARROW_SWEEP": 1.6,
+    "GREEN_SPIN": 6.0,
+    "BAR_TIME": 3.5,
+    "MISCLICK_COST": 0.25,
+    "ARC_K": 0.625,
+    "ZONE_MIN": 0.075,
+    "ZONE_MAX": 0.625,
+
+    "REEL_BASE": 22.0,
+    "K_LINE": 1.5,
+    "TENSION_RECOVER": 35.0,
+    "MAX_THRASH": 3,
+    "THRASH_PROGRESS_LOSS": 25.0,
+
+    "R_FLOOR": 0.15,
+    "RELAXED_MU_REF": 0.28,
+    "RELAXED_SIGMA_REF": 0.22
+  },
+
+  "fish": [
+    { "id": "trout",     "window_mult": 1.00, "weight_class": 1, "line_req": 0,  "pull_power": 0,  "base_weight": 60, "luck_weight_per_point": 0.00, "price": 15 },
+    { "id": "catfish",   "window_mult": 0.85, "weight_class": 2, "line_req": 5,  "pull_power": 28, "base_weight": 25, "luck_weight_per_point": 0.00, "price": 40 },
+    { "id": "sturgeon",  "window_mult": 0.70, "weight_class": 3, "line_req": 12, "pull_power": 42, "base_weight": 12, "luck_weight_per_point": 0.06, "price": 115 },
+    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60, "base_weight": 3,  "luck_weight_per_point": 0.06, "price": 400 }
+  ],
+
+  "_comment_consumables": "Thẻ tức thời (spec §3.5, §10.1). catch_rate cộng thẳng vào CR_total nên vượt được CR_CAP_DECK, chặn ở CR_CAP_TOTAL — đây là chỗ DUY NHẤT trần đôi có tác dụng. use_states: chỉ dùng được ở các trạng thái này.",
+  "consumables": [
+    {
+      "id": "golden_hour",
+      "name": "Golden Hour",
+      "name_vi": "Giờ Vàng",
+      "tier": "Epic",
+      "price_coin": 90,
+      "duration": 10.0,
+      "catch_rate": 25,
+      "use_states": ["WAITING", "TELL"],
+      "starter_qty": 1
+    }
+  ],
+
+  "sim_skill_profiles": [
+    { "id": "clumsy",     "mu_r": 0.34, "sigma_r": 0.35 },
+    { "id": "average",    "mu_r": 0.28, "sigma_r": 0.22 },
+    { "id": "skilled",    "mu_r": 0.24, "sigma_r": 0.14 },
+    { "id": "distracted", "mu_r": 0.45, "sigma_r": 0.40 }
+  ]
+}

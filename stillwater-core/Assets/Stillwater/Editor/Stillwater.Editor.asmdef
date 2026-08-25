@@ -1,0 +1,14 @@
+{
+    "name": "Stillwater.Editor",
+    "rootNamespace": "Stillwater.EditorTools",
+    "references": ["Stillwater.Core", "Stillwater.Unity"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

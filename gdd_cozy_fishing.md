@@ -1,0 +1,220 @@
+# GDD — Cozy Deck-Building Fishing (Working Title: "Stillwater")
+
+| | |
+|---|---|
+| **Tài liệu** | Game Design Document — bản prototype/MVP |
+| **Phiên bản** | v0.4 (draft) |
+| **Thể loại** | Cozy · Deck-building · Fishing · Casual |
+| **Nền tảng đề xuất** | Mobile (portrait), một tay |
+| **Tham chiếu** | The Derby At Stillwater Creek (bản gốc PC); Dredge, Dave The Diver (tham khảo tông) |
+| **Đối tượng làm** | Prototype cho 1 người / nhóm nhỏ, dựng bằng Unity + Claude Code |
+| **Tài liệu con** | `spec_fishing_onetap.md` (nhịp câu) · `deckbuilding_detail.md` · `decor_system.md` |
+| **Bản dựng** | `cozy_fishing_v17.html` — prototype chơi được (Three.js). `stillwater-core/` — core headless C# cho Unity |
+
+> **Ghi chú nguồn:** Bản gốc "The Derby At Stillwater Creek" là game PC. GDD này **thích nghi lại cho mobile + nguồn lực nhỏ**, không sao chép nguyên bản — giữ ý tưởng cốt lõi (cozy + deck-building + câu cá), điều chỉnh scope cho khả thi.
+
+---
+
+## 1. Tầm nhìn (Vision)
+
+Một game câu cá **thư giãn** nơi người chơi xây "bộ bài" trang bị (cần, dây, lưỡi, mồi, thẻ đặc biệt), ra hồ câu cá, và tham gia giải Stillwater Cup — hoặc chỉ câu cho vui. Tinh thần cốt lõi: **low-stakes, không áp lực, câu vì yêu thích**, đúng chất cozy đang được thị trường ưa chuộng.
+
+**Hai chế độ chơi song song** (đây là điểm hay nhất của game gốc, nên giữ):
+- **Tournament (giải đấu):** có tính giờ, có đối thủ, có giải thưởng — cho người thích thử thách nhẹ.
+- **Free Fishing (câu tự do):** không giờ, không áp lực, câu thư giãn rồi bán cá — cho người chỉ muốn chill.
+
+Việc có cả 2 chế độ giúp game vừa giữ được tệp cozy thuần (chỉ chơi free) vừa có lớp "mục tiêu" cho người thích tiến trình (tournament) — mà không ép ai vào cạnh tranh.
+
+---
+
+## 2. Core Loop
+
+```
+Chuẩn bị (build deck + trang bị thuyền)
+        ↓
+Ra hồ → Đọc khu vực (cá ở đâu?) → Chọn trang bị đúng lúc → Câu
+        ↓
+Nhận cá (thường + hiếm) → Bán ở bến / hoàn thành vòng giải
+        ↓
+Kiếm tiền + thẻ trang bị mới → Nâng cấp deck
+        ↓
+        ⟲ quay lại chuẩn bị, hồ khó hơn / giải cao hơn
+```
+
+**Vòng lặp cảm xúc:** hồi hộp nhẹ khi chờ cá cắn câu → thỏa mãn khi kéo được cá hiếm → hài lòng khi deck mạnh dần lên. Không có "thua đau" — kể cả tournament thua vẫn được giữ cá đã câu.
+
+---
+
+## 3. Hệ thống Deck-Building (lõi chiến thuật)
+
+Đây là phần bạn có lợi thế nhất (kinh nghiệm deck-building từ Project A).
+
+**Thẻ trang bị (Equipment Cards)** — mỗi thẻ buff/debuff một chỉ số câu:
+- **Cần câu (Rod):** chỉ số nền.
+- **Dây (Line):** ảnh hưởng độ bền / cá lớn.
+- **Lưỡi (Hook):** Catch Rate — độ rộng cửa sổ giật.
+- **Mồi (Bait):** thu hút loại cá cụ thể.
+- **Reel:** tốc độ kéo.
+- **Thẻ đặc biệt (instant-effect):** dùng 1 lần trong lượt (vd "tăng may mắn 10s").
+- **Thẻ vật phẩm hiếm (rare item):** hiệu ứng mạnh, khó kiếm.
+
+**Chỉ số chính mà deck tác động — 5 chỉ số** (định nghĩa đầy đủ ở `deckbuilding_detail.md` §1):
+Catch Rate · Luck · Speed · Lure Power · Line Strength.
+
+**Nguồn thẻ:** mua ở shop (bằng tiền bán cá) hoặc rơi ra khi câu được cá. Càng chơi càng mở rộng "hộp đồ nghề".
+
+**Chiến thuật cốt lõi:** mỗi loại cá có **khu vực yêu thích + lưỡi/mồi ưa thích** riêng. Người chơi phải build deck và chọn trang bị đúng lúc theo loại cá muốn săn. Đây là "chiều sâu ẩn" khiến game không nhàm dù nhịp chậm.
+
+> **Lưu ý scope cho MVP:** bản prototype đầu tiên chỉ cần **1 loại mỗi category** (1 rod, 2-3 hook, 2-3 bait) + 3-4 loại cá. Không cần cả "hộp đồ nghề khổng lồ" như bản full ngay từ đầu.
+
+---
+
+## 4. Hệ thống Câu cá (Fishing)
+
+**Đọc khu vực (Read the area):** khi ra hồ, người chơi quan sát để đoán cá ẩn ở đâu — bụi lau, gỗ chìm, vùng nông, vùng sâu, đám sen. Mỗi loại cá có "vùng tụ" riêng.
+
+**Bảng vùng tụ — số liệu thật đang chạy trong `cozy_fishing_v17.html`:**
+
+Người chơi lái thuyền tới một vùng; đứng trong vùng nào thì trọng số ra cá của vùng đó được nhân lên. Vùng không nhân gì cho loài nào thì loài đó vẫn ra theo trọng số nền.
+
+| Vùng | Nhìn ra sao trong game | trout | catfish | sturgeon | cá thần |
+|---|---|---|---|---|---|
+| Mặt hồ trống | không có gì đặc biệt | — | — | — | — |
+| Bụi lau | đám cỏ lau mọc dày | **×2.6** | — | — | — |
+| Gỗ chìm | thân cây đổ nằm dưới nước | ×1.7 | ×2.0 | — | — |
+| Vùng nông | cỏ thấp, nước cạn | — | **×2.4** | — | — |
+| Đám sen | lá sen tròn nổi mặt nước | — | — | **×3.4** | **×2.6** |
+
+Trọng số nền của bốn loài là 60 · 25 · 12 · 3, và Luck cộng thêm vào hai loài hiếm (`+0.06` mỗi điểm Luck cho sturgeon và cá thần). Nghĩa là **đám sen là nơi duy nhất săn được cá hiếm một cách có chủ đích** — đây chính là chỗ "đọc khu vực" biến thành quyết định thật, chứ không phải trang trí.
+
+> **Nguyên tắc khi thêm vùng/loài mới:** mỗi loài nên có **đúng một vùng là tốt nhất** cho nó, và ít nhất một vùng chia sẻ với loài khác (như Gỗ chìm ở trên). Nếu mọi loài đều có vùng riêng biệt hoàn toàn thì việc chọn vùng thành thao tác máy móc; nếu vùng nào cũng ra được mọi loài thì việc chọn vùng thành vô nghĩa.
+
+**Nhịp câu — đã chốt: cơ chế one-tap, deck quyết định cửa sổ** (spec đầy đủ ở `spec_fishing_onetap.md`):
+
+```
+thả câu → chờ → cá cắn (dấu hiệu) → GIẬT (bấm 1 lần trong cửa sổ)
+                                        ↓
+                        cá nhỏ → bắt được ngay
+                        cá to  → KÉO (giữ–nhả, dùng Line Strength)
+```
+
+Điểm cốt lõi: người chơi bấm một lần, nhưng **độ rộng cửa sổ giật do chỉ số Catch Rate của deck quyết định** (0.47s với deck khởi đầu → 0.69s với deck max). Deck kém phải bấm chuẩn; deck xịn bấm thoải mái cũng trúng. Nhờ vậy vừa giữ được cảm giác "tôi câu được con này", vừa không làm deck-building mất giá trị.
+
+Trong tournament có tính giờ; free mode thì không.
+
+**Chế độ Relaxed:** bật trong Settings để game tự giật hộ (kết quả bằng đúng kỳ vọng của người chơi trung bình, không thiệt không lợi) — phục vụ người chơi cozy thuần hoặc chơi một tay lúc nằm.
+
+**Nguyên tắc cozy:** không có "game over" khi tuột cá — giật hụt được thử lại 3 lần, hụt hết cũng không mất mồi, không mất tiền, chỉ mất thời gian. Kéo cá to cũng không có "đứt dây" — cá chỉ quẫy làm tụt tiến độ. Không trừng phạt, đúng tinh thần low-consequence.
+
+---
+
+## 5. Cấu trúc tiến trình (Progression)
+
+**Giải Stillwater Cup:** giải đấu thường niên qua **10 vòng, 10+ địa điểm (hồ)**, tổng giải thưởng lớn (trong game gốc là ~100 nghìn tiền thưởng). Mỗi hồ mở dần theo tiến trình.
+
+**Đường tiến trình mềm (không ép):**
+- Thắng vòng giải → mở hồ mới + tiền thưởng → mua thẻ tốt hơn → đủ sức săn cá hiếm hơn ở hồ khó hơn.
+- Người không thích đua vẫn chơi free fishing ở các hồ đã mở, bán cá, sưu tầm.
+
+**Yếu tố sưu tầm (collectathon):** sổ tay cá (fish log) — ghi lại từng loài đã câu được. Đây là **meta-goal cozy** rất hợp: người chơi quay lại để "câu đủ bộ" mà không cần cạnh tranh với ai.
+
+---
+
+## 6. Kinh tế trong game (Economy)
+
+Đơn giản, một chiều, không gacha (đúng tinh thần cozy):
+- **Thu:** bán cá ở bến (cá hiếm bán cao hơn) + tiền thưởng giải.
+- **Chi:** mua thẻ trang bị mới ở shop, nâng cấp thẻ, mua decor.
+
+**Không nên có ở bản cozy này:** không ép chi, không FOMO, không energy/stamina chặn chơi, không loot box ngẫu nhiên kiểu gacha. Đây là điểm mình lưu ý riêng cho bạn — vì nó **ngược với tư duy monetization ở BD**, nhưng đúng với thể loại cozy.
+
+### 6.1 Giỏ cá — ngoại lệ duy nhất của luật "không chặn chơi"
+
+Bản dựng hiện tại có **giỏ cá sức chứa 24 con**; đầy giỏ thì không thả câu được nữa, phải về bến bán. Nhìn qua thì đây đúng là thứ vừa bị cấm ở trên, nên cần phân định rõ:
+
+| | Energy gate (thứ bị cấm) | Giỏ cá (thứ được giữ) |
+|---|---|---|
+| Mở khoá lại bằng | **Chờ thời gian thực** hoặc trả tiền | Một thao tác trong game, làm ngay được |
+| Người chơi mất gì | Phiên chơi bị cắt ngang, phải quay lại sau | Không mất gì — bán cá là bước họ muốn làm sẵn rồi |
+| Mục đích thiết kế | Kéo dài retention, tạo áp lực chi | Tạo **nhịp ra hồ ↔ về bến**, để bến làng có lý do tồn tại |
+
+Điểm mấu chốt: giỏ đầy **không bao giờ bắt người chơi chờ**. Nó chỉ nói "đã đến lúc về nhà" — một nhịp nghỉ tự nhiên của chính hoạt động câu cá, giống như giỏ đầy ngoài đời. Nếu bỏ hẳn, cả bến làng (shop, chợ, nhà) sẽ thành nơi người chơi không có lý do ghé.
+
+> **Ranh giới cần giữ:** ngày nào giỏ cá đi kèm "chờ 30 phút để giỏ tự rỗng" hoặc "trả 50🪙 để mở rộng giỏ ngay", nó đã thành energy gate và phải bỏ. Sức chứa có thể bán bằng Coin như một nâng cấp **vĩnh viễn**, nhưng không bao giờ bán theo lượt.
+
+---
+
+## 7. Nghệ thuật & Âm thanh (Art & Audio Direction)
+
+- **Art:** 3D stylized hoặc 2.5D, màu sắc ấm, tông thư giãn (nước trong, ánh nắng dịu, bến cá bình yên). Bản gốc dùng 3D cute.
+- **Âm thanh:** tiếng nước, tiếng chim, nhạc nền nhẹ nhàng lặp êm — âm thanh là **linh hồn của cozy**, đầu tư kỹ dù art có thể đơn giản.
+- **UI:** tối giản, portrait, thao tác một tay, ít popup — đúng nguyên tắc "giảm ma sát vào gameplay" của mobile 2026.
+
+> **Scope art cho MVP:** dùng asset đơn giản/mua sẵn để test gameplay trước. Cozy có thể thành công với art tối giản nếu **cảm giác (feel) và âm thanh** tốt.
+
+---
+
+## 8. Monetization (nếu định thương mại hóa)
+
+Vì đây là cozy, mô hình khác hẳn hybrid-casual:
+- **Ưu tiên: Premium (bán đứt)** hoặc **free + DLC nội dung** (thêm hồ, thêm loài cá, thêm cosmetic thuyền/cần) — khán giả cozy/indie chuộng bản mở rộng có ý nghĩa hơn vật phẩm tiêu hao.
+- **Cosmetic DLC:** skin thuyền, skin cần câu, trang trí bến — bán cosmetic thuần, không ảnh hưởng gameplay (không pay-to-win, đúng tinh thần cozy).
+- **Tránh:** ads xen ngang (phá cảm giác thư giãn), gacha, energy gate.
+
+---
+
+## 9. Scope MVP (thứ tự làm cho prototype)
+
+Ưu tiên từ trên xuống — làm được tới đâu chơi được tới đó:
+
+| # | Bước | Trạng thái |
+|---|---|---|
+| 1 | **Core câu cá 1 hồ:** thả câu → chờ → cá cắn → giật → nhận cá. Làm headless trước rồi mới gắn hình. | ✅ Xong (cả `stillwater-core/` lẫn bản HTML) |
+| 2 | **3-4 loại cá** với vùng tụ khác nhau | ✅ Xong — 4 loài, 5 vùng (§4) |
+| 3 | **Deck cơ bản:** thẻ trang bị tác động chỉ số | ✅ Xong — 24 thẻ, 6 ô, 3 cấp nâng |
+| 4 | **Shop + bán cá:** vòng kinh tế tối thiểu | ✅ Xong — kèm chợ giá dao động theo ngày |
+| 5 | **Fish log:** sổ sưu tầm | ✅ Xong — và là nguồn Trophy duy nhất hiện nay |
+| 6 | **Tournament mode:** tính giờ + 1 giải đơn giản | ⬜ Chưa làm |
+| 7 | **Mở rộng:** thêm hồ, cá, thẻ, polish art/audio | ⬜ Chưa làm |
+
+**Nguyên tắc:** làm xong bước 1-4 là đã có một game chơi được (playable loop). Đừng làm bước 6-7 trước khi 1-4 thấy "vui".
+
+**Bước 1-5 đã xong ⇒ việc kế tiếp không phải bước 6, mà là PLAYTEST.** Đây đúng là chỗ nguyên tắc trên nhắc tới: đã có playable loop nhưng **chưa ai chơi thử để biết nó có vui không**. Cụ thể cần trả lời `spec_fishing_onetap.md` §9.8 (vòng tròn giật có hợp cozy không) và §9.9 (đo lại `μ_r`/`σ_r` thật). Làm tournament trước khi biết nhịp câu có vui là đúng cái bẫy đoạn này cảnh báo.
+
+### 9.1 Những thứ đã làm ngoài kế hoạch ban đầu
+
+Bản dựng đã đi xa hơn danh sách trên ở vài chỗ. Ghi lại để tài liệu không tụt hậu:
+
+| Hệ thống | Mô tả | Thuộc về |
+|---|---|---|
+| **Pha kéo cá lớn (LANDING)** | Giữ–nhả để cuốn dây, cá quẫy tụt tiến độ | `spec_fishing_onetap.md` §3.4 — kế hoạch xếp sau MVP, thực tế làm sớm |
+| **Bến làng** | 4 khu: bản đồ · cửa hàng · chợ cá · nhà | Mới — GDD cũ chỉ nói "bán ở bến" |
+| **Ngày & giá chợ** | Giá mỗi loài dao động 0.72–1.50 mỗi ngày, một loài "được giá" ×1.35. Ngủ ở nhà để sang ngày mới | Mới |
+| **Thuyền lái được** | Cần điều khiển để tới đúng vùng tụ (§4) | Ngầm định trong "đọc khu vực", nay là thao tác thật |
+| **Trang trí nhà** | 8 món decor thuần cosmetic | `decor_system.md` §8 bước 1-3 |
+| **Cân nặng cá** | Mỗi con có kg ngẫu nhiên trong khoảng của loài | Mới — hiện chỉ để hiển thị, **chưa ảnh hưởng giá bán** |
+
+> **Món "cân nặng cá" đang lửng lơ:** đã hiện số kg cho người chơi xem nhưng con 0.4kg và con 1.4kg bán giá y hệt nhau. Hoặc cho kg ảnh hưởng giá (và mở ra "câu được con to nhất" — rất hợp cozy), hoặc bỏ hiển thị đi. Để nguyên là hứa với người chơi một thứ rồi không thực hiện.
+
+---
+
+## 10. Rủi ro & Lưu ý cho người ít nguồn lực
+
+| Rủi ro | Ghi chú |
+|---|---|
+| Content-heavy | Cozy cần nhiều nội dung (nhiều hồ, nhiều cá) để đủ "đầy". Bắt đầu nhỏ, mở rộng dần qua update. |
+| Feel khó làm đúng | "Cảm giác câu cá" (chờ, giật, kéo) phải đã tay — cần iterate nhiều lần, đây là phần khó nhất về game feel. |
+| Tệp người chơi mới | Cozy có ~70% khán giả nữ, khác tệp TD-merge — cần nghiên cứu thị hiếu, không áp tư duy cũ. |
+| Monetization khác | Premium/DLC cần đủ content trước khi bán, khó "ra bản nhỏ kiếm tiền dần" như hybrid-casual. |
+| Tận dụng thế mạnh | Deck-building là chỗ bạn có kinh nghiệm (Project A) — đây là đòn bẩy, tập trung làm phần này chắc. |
+
+---
+
+## 11. Câu hỏi mở (cần chốt trước khi làm sâu)
+
+1. Prototype này bạn làm để **học/luyện tay** (không cần thương mại) hay **định ship thật**? — quyết định mức đầu tư art/content.
+2. ~~Nhịp câu: timing minigame hay tự động theo chỉ số deck?~~ — **ĐÃ CHỐT:** cơ chế lai "one-tap, deck quyết định cửa sổ", kèm chế độ Relaxed cho người muốn chơi tự động. Xem `spec_fishing_onetap.md`. Các câu hỏi còn mở của cơ chế này nằm ở §9 của tài liệu đó.
+3. ~~Có giữ cả 2 chế độ (tournament + free) ngay từ MVP, hay làm free mode trước cho đơn giản?~~ — **ĐÃ CHỐT trên thực tế: free mode trước.** Bản v17 chỉ có free fishing. Câu hỏi còn mở đã chuyển thành mục 4.
+4. **Tournament nên khác free ở chỗ nào?** Ban đầu định phân biệt bằng `MAX_ATTEMPTS` (3 vs 2), nhưng hằng số đó đã đổi nghĩa sau khi làm vòng tròn giật nên không còn đủ sức — chi tiết và các phương án ở `spec_fishing_onetap.md` §9.7.
+5. **Cân nặng cá có ảnh hưởng giá bán không?** Hiện đã hiện kg cho người chơi xem nhưng không dùng vào việc gì (§9.1).
+6. **Hai tiền tệ có đúng cho bản không tournament không?** Trophy đang chỉ đến từ mốc sổ cá vì chưa có giải đấu — xem `deckbuilding_detail.md` §5.1.

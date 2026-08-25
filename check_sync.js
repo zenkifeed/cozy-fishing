@@ -1,0 +1,94 @@
+/* ============================================================
+   check_sync.js — đối chiếu bản dựng HTML với fishing_config.json
+   Chạy:  node check_sync.js
+   ------------------------------------------------------------
+   Vì sao cần: `cozy_fishing_v17.html` tự cài lại công thức bằng
+   JavaScript, không dùng chung code với `stillwater-core/`. Hai bên
+   lệch nhau là chuyện đã xảy ra thật (ARC_K, Relaxed mode) và chỉ
+   lộ ra khi đối chiếu. Script này biến việc đối chiếu đó thành
+   một lệnh chạy được, thay vì phải rà bằng mắt.
+
+   Nguyên tắc: `fishing_config.json` là NGUỒN CHUẨN. HTML lệch thì
+   sửa HTML, không sửa ngược lại.
+   ============================================================ */
+const fs = require('fs');
+const path = require('path');
+
+const HTML = path.join(__dirname, 'cozy_fishing_v17.html');
+const JSONP = path.join(__dirname, 'stillwater-core/Assets/StreamingAssets/fishing_config.json');
+
+const cfg = JSON.parse(fs.readFileSync(JSONP, 'utf8'));
+const core = cfg.fishing_core;
+const js = fs.readFileSync(HTML, 'utf8').match(/<script>([\s\S]*)<\/script>/)[1];
+
+let pass = 0, fail = 0;
+const ok  = (m, d) => { pass++; console.log(`  ✓ ${m}${d ? '  — ' + d : ''}`); };
+const bad = (m, d) => { fail++; console.log(`  ✗ ${m}${d ? '  — ' + d : ''}`); };
+
+/* Lấy giá trị một hằng số trong khối CFG của HTML. Chấp nhận cả biểu thức
+   (vd ARC_K:1/1.6) — eval để so bằng số, vì viết dạng biểu thức là CỐ Ý:
+   nó giữ ràng buộc ARC_K = 1/ARROW_SWEEP không bị gõ lệch.               */
+function htmlConst(name) {
+  const m = js.match(new RegExp(`\\b${name}\\s*:\\s*([^,}\\n]+)`));
+  if (!m) return undefined;
+  try { return Function(`"use strict";return (${m[1].trim()})`)(); }
+  catch { return m[1].trim(); }
+}
+
+console.log('\n── Hằng số fishing_core ──');
+const SKIP = new Set(Object.keys(core).filter(k => k.startsWith('_')));
+for (const [k, want] of Object.entries(core)) {
+  if (SKIP.has(k)) continue;
+  const got = htmlConst(k);
+  if (got === undefined)                    bad(k, 'HTML không có hằng số này');
+  else if (typeof want === 'boolean')       (got === want ? ok : bad)(k, `${got}`);
+  else if (Math.abs(got - want) < 1e-9)     ok(k, `${want}`);
+  else                                      bad(k, `HTML ${got} ≠ config ${want}`);
+}
+
+console.log('\n── Ràng buộc nội tại (spec §4) ──');
+const c = n => htmlConst(n);
+Math.abs(c('ARC_K')    - 1 / c('ARROW_SWEEP'))       < 1e-9
+  ? ok('ARC_K = 1/ARROW_SWEEP')    : bad('ARC_K = 1/ARROW_SWEEP', `${c('ARC_K')} ≠ ${1 / c('ARROW_SWEEP')}`);
+Math.abs(c('ZONE_MIN') - c('W_HARD_MIN') * c('ARC_K')) < 1e-9
+  ? ok('ZONE_MIN = W_HARD_MIN × ARC_K') : bad('ZONE_MIN = W_HARD_MIN × ARC_K');
+Math.abs(c('ZONE_MAX') - c('W_HARD_MAX') * c('ARC_K')) < 1e-9
+  ? ok('ZONE_MAX = W_HARD_MAX × ARC_K') : bad('ZONE_MAX = W_HARD_MAX × ARC_K');
+c('CR_CAP_TOTAL') > c('CR_CAP_DECK')
+  ? ok('CR_CAP_TOTAL > CR_CAP_DECK', 'trần đôi còn hiệu lực') : bad('CR_CAP_TOTAL > CR_CAP_DECK');
+
+console.log('\n── Bảng cá ──');
+const fishJs = js.match(/const FISH\s*=\s*\[([\s\S]*?)\n\];/)[1];
+for (const f of cfg.fish) {
+  const row = fishJs.split('\n').find(l => l.includes(`id:'${f.id}'`));
+  if (!row) { bad(f.id, 'HTML không có loài này'); continue; }
+  const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
+  const cmp = [['window_mult', 'mult'], ['weight_class', 'wclass'], ['line_req', 'line'],
+               ['pull_power', 'pull'], ['base_weight', 'w'], ['luck_weight_per_point', 'luck'], ['price', 'price']];
+  const badKeys = cmp.filter(([j, h]) => Math.abs(num(h) - f[j]) > 1e-9)
+                     .map(([j, h]) => `${j}: HTML ${num(h)} ≠ ${f[j]}`);
+  badKeys.length ? bad(f.id, badKeys.join(' · ')) : ok(f.id, '7 trường khớp');
+}
+
+console.log('\n── Thẻ tức thời ──');
+const consJs = js.match(/const CONSUMABLES\s*=\s*\[([\s\S]*?)\n\];/)[1];
+for (const k of cfg.consumables || []) {
+  /* Object thẻ trải nhiều dòng nên phải cắt từ `{id:'…'` tới dấu `}` đóng,
+     không đọc theo dòng như bảng cá.                                      */
+  const start = consJs.indexOf(`{id:'${k.id}'`);
+  const row = start < 0 ? '' : consJs.slice(start, consJs.indexOf('}', start) + 1);
+  if (!row) { bad(k.id, 'HTML không có thẻ này'); continue; }
+  const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
+  const bads = [];
+  if (num('price')      !== k.price_coin)  bads.push(`price: HTML ${num('price')} ≠ ${k.price_coin}`);
+  if (num('dur')        !== k.duration)    bads.push(`dur: HTML ${num('dur')} ≠ ${k.duration}`);
+  if (num('catchRate')  !== k.catch_rate)  bads.push(`catchRate: HTML ${num('catchRate')} ≠ ${k.catch_rate}`);
+  if (num('starter')    !== k.starter_qty) bads.push(`starter: HTML ${num('starter')} ≠ ${k.starter_qty}`);
+  bads.length ? bad(k.id, bads.join(' · ')) : ok(k.id, '4 trường khớp');
+}
+
+console.log(`\n${fail ? '❌' : '✅'} ${pass} khớp, ${fail} lệch\n`);
+if (fail) {
+  console.log('fishing_config.json là nguồn chuẩn — sửa HTML cho khớp, không sửa ngược.\n');
+  process.exit(1);
+}

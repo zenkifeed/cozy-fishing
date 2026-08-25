@@ -1,0 +1,18 @@
+# Chuẩn hoá xuống dòng: lưu LF trong repo, checkout theo hệ điều hành.
+# Không có file này thì mỗi lần sửa trên Windows sẽ hiện diff toàn file.
+* text=auto eol=lf
+
+*.cs      text eol=lf
+*.js      text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.html    text eol=lf
+*.py      text eol=lf
+*.asmdef  text eol=lf
+
+# File nhị phân — đừng đụng vào
+*.png  binary
+*.jpg  binary
+*.mp3  binary
+*.wav  binary
+*.ogg  binary
