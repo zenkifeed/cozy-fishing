@@ -95,6 +95,43 @@ for (const k of cfg.consumables || []) {
   bads.length ? bad(k.id, bads.join(' · ')) : ok(k.id, `${k.currency} ${k.price} · ${k.duration}s`);
 }
 
+/* Vùng câu: từ v0.6.1 bảng này hiện THƯỜNG TRỰC trên HUD, nên nó không còn là
+   số nội bộ — người chơi đọc thẳng nó để quyết định lái thuyền đi đâu. Lệch
+   giữa config và HTML lúc này là nói dối người chơi, không chỉ là lệch cân
+   bằng, nên nó phải có cổng kiểm như bảng cá và bảng thời tiết.            */
+console.log('\n── Vùng câu ──');
+const zJs = js.match(/const ZONES\s*=\s*\[([\s\S]*?)\n\];/);
+if (!zJs) bad('ZONES', 'HTML không có bảng vùng câu');
+else for (const k of cfg.zones || []) {
+  const start = zJs[1].indexOf(`{id:'${k.id}'`);
+  /* Object vùng trải hai dòng và có `mult:{…}` lồng bên trong, nên phải cắt
+     tới `}}` (đóng mult rồi đóng vùng) chứ không phải dấu `}` đầu tiên.
+     Vùng 'open' có mult rỗng `mult:{}` nên `}}` vẫn đúng.                  */
+  const end = zJs[1].indexOf('}}', start);
+  const row = start < 0 || end < 0 ? '' : zJs[1].slice(start, end + 2);
+  if (!row) { bad(k.id, 'HTML không có vùng này'); continue; }
+  const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
+  const bads = [];
+  const cmp = (label, got, want) => { if (Math.abs(got - want) > 1e-9) bads.push(`${label}: HTML ${got} ≠ ${want}`); };
+  cmp('x', num('x'), k.x); cmp('z', num('z'), k.z); cmp('r', num('r'), k.r);
+  const mJs = row.match(/mult:\s*\{([^}]*)\}/);
+  const got = {};
+  (mJs ? mJs[1] : '').split(',').forEach(p => {
+    const m = p.match(/([a-z_]+)\s*:\s*([-\d.]+)/);
+    if (m) got[m[1]] = +m[2];
+  });
+  // so cả hai chiều: HTML thừa một loài cũng là lệch, không chỉ thiếu
+  for (const id of new Set([...Object.keys(got), ...Object.keys(k.mult)])) {
+    if (got[id] === undefined)         bads.push(`mult.${id}: HTML thiếu (config ${k.mult[id]})`);
+    else if (k.mult[id] === undefined) bads.push(`mult.${id}: HTML có ×${got[id]} nhưng config không có`);
+    else cmp(`mult.${id}`, got[id], k.mult[id]);
+  }
+  bads.length ? bad(k.id, bads.join(' · '))
+              : ok(k.id, Object.keys(k.mult).length
+                    ? Object.entries(k.mult).map(([i, v]) => `${i} ×${v}`).join(' · ')
+                    : 'vùng nền — không nhân loài nào');
+}
+
 console.log('\n── Thời tiết ──');
 const wJs = js.match(/const WEATHER\s*=\s*\[([\s\S]*?)\n\];/);
 if (!wJs) bad('WEATHER', 'HTML không có bảng thời tiết');

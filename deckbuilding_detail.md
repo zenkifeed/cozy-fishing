@@ -156,6 +156,10 @@ Bảng cá thực tế (deck Luck 5, trời quang, đo bằng mô phỏng):
 
 Cá trê đi từ 17% lên 64% khi chọn đúng cả mồi lẫn vùng. **Chuyên hoá cộng dồn** — đó là lý do hai trục phải tách rời chứ không gộp làm một.
 
+> **Vá ở v0.6.1 — deck mẫu không có `attract`/`hook`.** Bốn deck mẫu (`DECK_DEFS`: Khởi đầu · Giữa game · Cận max · Max) chép sang phần **chỉ số** của thẻ nhưng không chép `attract` (§4.4) và `hook` (§4.6). Hậu quả: chọn một deck mẫu ở màn Chuẩn bị thì mồi mất hiệu ứng hút loài và bùa mất luật riêng — bảng cá ra y hệt nhau dù đổi mồi, đúng cái lỗi mà v0.5 đã vá cho deck thật. Không ai thấy vì chưa có chỗ nào hiện tỉ lệ ra cá; **ô vùng câu ở `gdd_cozy_fishing.md` §4.2 hiện nó ra ngay**.
+>
+> Nay `sumDeck()` nối thẻ mẫu với `CARD_POOL` **theo tên thẻ**, nên hiệu ứng chỉ có một nguồn duy nhất. Đo lại deck mẫu "Giữa game" (Shrimp Bait) ở Vùng nông: cá trê **42.2% → 63.6%** — khớp đúng bảng ngay trên đây, thứ mà trước bản vá không cách nào dựng lại được bằng deck mẫu.
+
 ### 4.5 Reel — Speed
 
 | Tên thẻ | Tier | Speed | Phụ |

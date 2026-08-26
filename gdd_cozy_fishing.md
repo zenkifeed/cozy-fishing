@@ -143,6 +143,39 @@ Trong tournament có tính giờ; free mode thì không.
 
 ---
 
+### 4.2 Bảng vùng câu luôn hiện trên HUD (v0.6.1)
+
+Vào một vùng thì ô góc trên trái **luôn** nói hai điều: **đang ở vùng nào**, và **ở đây câu được con gì, tỉ lệ bao nhiêu**. Không giấu sau nút bấm, không chỉ chớp lên lúc vừa vào vùng.
+
+| Ô hiển thị | Nội dung |
+|---|---|
+| Tên vùng | "Đám sen" — cùng tên với bảng ở đầu §4 |
+| Dòng gợi ý | "Nơi duy nhất cá tầm, cá thần và cá trăng hay nổi" (ẩn trên màn thấp) |
+| Mỗi loài một dòng | chấm màu loài · tên · thanh tỉ lệ · **% thật** · chip **×N** nếu vùng có nhân loài đó |
+| Loài ngoài tầm dây | dòng mờ đi, % màu cảnh báo, kèm chú thích "cắn cũng sổng" |
+
+**Vì sao phải hiện thường trực.** GDD gọi "đọc khu vực" là một trong bốn trục quyết định, nhưng ba trục kia đều **đọc được**: mồi và bùa nằm trên thẻ trong tay, thời tiết có ô riêng với chip hệ số. Riêng trục vùng, trước v0.6.1 chỉ có một dòng chữ nói bóng gió ("Cá hồi rất thích nấp ở đây") — người chơi không có cách nào biết lái sang đám sen thì cá tầm đi từ 9.6% lên 25.1%. Một trục quyết định mà không đọc được kết quả thì nó không phải quyết định, nó là mê tín.
+
+**Bảng cá thật theo vùng** (deck khởi đầu, trời quang — đo bằng `zoneOdds()`, chính hàm trọng số của vòng roll):
+
+| Vùng | cá hồi | cá trê | cá tầm | cá thần | cá trăng |
+|---|---|---|---|---|---|
+| Mặt hồ trống | 68.5% | 17.8% | 9.6% | 2.4% | 1.7% |
+| Bụi lau | **85.0%** | 8.5% | 4.6% | 1.1% | 0.8% |
+| Gỗ chìm | 70.2% | 21.5% | 5.8% | 1.4% | 1.0% |
+| Vùng nông | 54.8% | **34.3%** | 7.7% | 1.9% | 1.3% |
+| Đám sen | 52.6% | 13.7% | **25.1%** | **4.8%** | **3.8%** |
+
+> **Số trên HUD lấy từ chính hàm roll, không phải bảng chép tay.** Ô này gọi `zoneOdds()` → `fishWeights()` — đúng hàm mà `rollFish()` dùng. Nhờ vậy mọi thứ đụng tới tỉ lệ (mồi hút loài, hook bùa, thời tiết trong ngày, Luck từ thẻ tức thời, tuỳ chọn "cá quá cỡ không cắn") đều tự động phản ánh, và **không tồn tại đường nào** để số hiện ra lệch với số thật. Chép bảng phần trăm sang UI là cách chắc chắn sẽ lệch sau vài lần chỉnh cân bằng.
+
+> **Hệ số vùng đã vào `fishing_config.json`.** Trước v0.6.1 bảng nhân của vùng chỉ nằm trong HTML và trong tài liệu này. Nay nó là mục `zones` của config và có cổng kiểm trong `check_sync.js` — vì từ lúc bảng hiện lên HUD, lệch số không còn là lệch cân bằng nội bộ nữa mà là **nói dối người chơi**.
+
+**Loài ngoài tầm dây vẫn được liệt kê** (mờ đi), không ẩn đi. Ẩn thì người chơi mới — deck khởi đầu không kéo nổi bốn trên năm loài — sẽ thấy đám sen chẳng khác gì bụi lau, và mất luôn lý do để nâng Line Strength. Nhìn thấy "cá tầm 25.1% nhưng dây yếu" chính là câu quảng cáo cho ô Dây trong Shop.
+
+**Chỗ khác cùng nói một dữ liệu:** nút **Vùng câu** trên HUD liệt kê cả hồ (vùng nào nhân loài nào ×bao nhiêu) để xem mà không phải lái tới từng chỗ; vào vùng mới thì ô nháy viền một cái và log ghi một dòng.
+
+---
+
 ## 5. Cấu trúc tiến trình (Progression)
 
 **Giải Stillwater Cup:** giải đấu thường niên qua **10 vòng, 10+ địa điểm (hồ)**, tổng giải thưởng lớn (trong game gốc là ~100 nghìn tiền thưởng). Mỗi hồ mở dần theo tiến trình.

@@ -146,6 +146,35 @@
     border:1px solid rgba(223,233,236,.16);text-align:left;max-width:100%}
   .zonebar b{color:var(--sun)}
   .zonebar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
+  /* ---- Bảng cá của vùng ----
+     Lái thuyền đi đâu là MỘT trong ba trục quyết định (vùng · mồi · bùa),
+     nhưng trước bản này ô vùng chỉ có một dòng gợi ý chữ, nên người chơi
+     không bao giờ thấy vùng mình đang đứng thật sự cho ra bảng cá nào.
+     Danh sách hiện thường trực: đây là dữ kiện để quyết định, không phải
+     thông tin phụ giấu sau một nút bấm. */
+  .zonebar{min-width:168px;max-width:min(100%,244px)}
+  .zfish{margin-top:5px;display:flex;flex-direction:column;gap:2px}
+  .zf{display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.25}
+  .zfDot{width:13px;height:7px;border-radius:50% 40% 40% 50%;flex:none}
+  .zfName{width:34px;flex:none;color:rgba(223,233,236,.82)}
+  .zfBar{flex:1;min-width:22px;height:5px;border-radius:3px;
+    background:rgba(223,233,236,.13);overflow:hidden}
+  .zfBar i{display:block;height:100%;border-radius:3px;background:currentColor;
+    transition:width .35s var(--ease-out)}
+  .zfPct{width:27px;flex:none;text-align:right;font-variant-numeric:tabular-nums;
+    color:var(--paper);font-weight:700}
+  .zf.up .zfPct{color:var(--sun)}
+  .zfTag{flex:none;font-size:8.5px;padding:0 4px;border-radius:7px;
+    background:rgba(240,192,99,.18);color:var(--gold);border:1px solid rgba(240,192,99,.3)}
+  /* Loài quá cỡ dây vẫn được liệt kê, chỉ mờ đi: giấu hẳn thì người chơi
+     không biết vùng này có gì để nhắm tới khi nâng dây. */
+  .zf.weak{opacity:.6}
+  .zf.weak .zfPct{color:var(--alert)}
+  .zfNote{display:block;font-size:9px;color:rgba(224,116,92,.9);margin-top:4px}
+  /* Vào vùng mới: viền nháy một cái để mắt bắt được là bối cảnh vừa đổi. */
+  .zonebar.enter{animation:zoneIn .55s var(--ease-out)}
+  @keyframes zoneIn{from{box-shadow:0 0 0 0 rgba(240,192,99,.55)}
+                    to{box-shadow:0 0 0 11px rgba(240,192,99,0)}}
   .wbar.special{border-color:rgba(240,192,99,.5);background:rgba(38,30,18,.78)}
   .wbar b{color:var(--sun)}
   .wbar small{display:block;font-size:10px;color:rgba(223,233,236,.6);margin-top:1px}
@@ -276,8 +305,9 @@
      và bảng ví thì cao ~200px nên hai thứ luôn đè nhau mỗi khi ô này bật.
      Bên trái từ dưới cột vùng/thời tiết xuống tới minimap là khoảng trống,
      và đặt cạnh minimap cũng hợp lý hơn: cả hai đều là thông tin không gian. */
-  .uw{position:absolute;left:calc(12px + var(--sal));top:calc(196px + var(--sat));
-    width:min(230px,34vw);pointer-events:none;
+  /* Nằm TRONG cột .topmid (không còn top cắm cứng): bảng vùng giờ cao thấp
+     tuỳ số loài nên mọi giá trị top cố định đều sẽ có lúc đè lên nó. */
+  .uw{width:min(230px,34vw);max-width:100%;margin-top:2px;pointer-events:none;
     opacity:0;transform:translateX(-14px);
     transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
   .uw.on{opacity:1;transform:none}
@@ -449,7 +479,7 @@
        chuyển động, không phải bớt thông tin.
        Làm ở đây thay vì nhét var() vào keyframes — var() trong transform
        làm hoạt ảnh mất quyền chạy trên compositor.                       */
-    .cons.ready::after,.bar.tens.danger,.bigbtn.strike{animation:none}
+    .cons.ready::after,.bar.tens.danger,.bigbtn.strike,.zonebar.enter{animation:none}
     .hcard.hot{transform:translateY(-4px)}
     .log>div{animation:none}
     .sheetCard,.catchCard{animation-duration:.14s}
@@ -579,7 +609,23 @@
   @media(max-width:449px){
     .topright{top:calc(68px + var(--sat))}
     .topmid{top:calc(68px + var(--sat));right:calc(184px + var(--sar))}
-    .uw{top:calc(252px + var(--sat))}
+  }
+
+  /* ---- Màn thấp (360×640, iPhone SE…) ----
+     Cột trái giờ có bốn tầng: vùng câu + thời tiết + ô nhìn dưới nước, và
+     phải nằm gọn phía trên minimap. Đo ở 360×640 sau khi thêm danh sách cá:
+     ô nhìn dưới nước tràn xuống đè minimap 52px.
+     Cắt theo thứ tự mất mát ít nhất: hai dòng gợi ý bằng CHỮ (danh sách cá
+     và các chip thời tiết đã nói đúng điều đó bằng SỐ), khoảng cách dòng,
+     rồi thu nhỏ ô nhìn dưới nước — thứ duy nhất trong ba cái chỉ để ngắm.
+     Danh sách cá không bị đụng tới: nó là thông tin để quyết định.
+     Selector phải là .zonebar .zfHint chứ không phải .zfHint — .zonebar small
+     ở trên có độ ưu tiên cao hơn class trần nên .zfHint đơn độc thua.     */
+  @media(max-height:700px){
+    .zonebar .zfHint{display:none}
+    .wbar small{display:none}
+    .zfish{gap:1px}
+    .uw{width:min(124px,22vw)}
   }
 
   @media(max-width:560px){
@@ -624,11 +670,10 @@
   <div class="topmid">
     <div class="zonebar" id="zonebar"></div>
     <div class="wbar" id="wbar"></div>
-  </div>
-
-  <div class="uw" id="uw">
-    <div class="uwFrame"><canvas id="uwc" width="440" height="620"></canvas></div>
-    <div class="uwCap" id="uwCap">Dưới mặt nước</div>
+    <div class="uw" id="uw">
+      <div class="uwFrame"><canvas id="uwc" width="440" height="620"></canvas></div>
+      <div class="uwCap" id="uwCap">Dưới mặt nước</div>
+    </div>
   </div>
 
   <div class="mapwrap"><canvas id="mini" width="264" height="264"></canvas>
@@ -1125,8 +1170,18 @@ const STAT_KEYS=['CatchRate','Luck','LurePower','LineStrength','SpeedPct'];
 const STAT_VI={CatchRate:'Catch Rate',Luck:'Luck',LurePower:'Lure Power',
                LineStrength:'Line Strength',SpeedPct:'Speed'};
 function sumDeck(def){
-  const d={name:def.name,desc:def.desc,cards:def.cards};
-  STAT_KEYS.forEach(k=>d[k]=def.cards.reduce((a,c)=>a+(c[k]||0),0));
+  /* Thẻ trong DECK_DEFS chỉ chép phần CHỈ SỐ, không chép attract/hook — nên
+     trước bản này chọn một deck mẫu là mồi mất hiệu ứng "hút loài" và bùa mất
+     luật riêng, dù cùng tên thẻ với kho CARD_POOL. Không thấy được vì chưa có
+     chỗ nào hiện tỉ lệ ra cá; bảng vùng câu hiện nó ngay.
+     Nối lại theo tên thẻ để hiệu ứng chỉ có MỘT nguồn (CARD_POOL). */
+  const cards=def.cards.map(c=>{
+    const src=CARD_POOL.find(p=>p.n===c.n);
+    return src && (src.attract||src.hook) ? Object.assign({},c,
+      src.attract?{attract:src.attract}:{}, src.hook?{hook:src.hook}:{}) : c;
+  });
+  const d={name:def.name,desc:def.desc,cards};
+  STAT_KEYS.forEach(k=>d[k]=cards.reduce((a,c)=>a+(c[k]||0),0));
   return d;
 }
 const DECKS = DECK_DEFS.map(sumDeck);
@@ -1267,6 +1322,35 @@ function fishWeights(d,list,Z,W){
     if(W && f.luck>0)             w *= W.rareMult;          // thời tiết chỉ đụng loài hiếm
     if(W && W.moonBoost && f.id==='moonfish') w *= W.moonBoost;
     return w;
+  });
+}
+/* f.color là màu của mô hình 3D dưới ánh sáng cảnh, nên nhiều loài rất tối
+   (cá trê 0x5f6b58, cá tầm 0x4b6f86). Đặt nguyên màu đó lên panel nền tối thì
+   chấm và thanh gần như tàng hình — đo trên ảnh chụp: thanh của cá trê không
+   phân biệt được với nền. Pha sáng lên cho các chi tiết nhỏ, vẫn giữ sắc để
+   nhận ra loài. Mảng màu LỚN (thẻ nhận cá, cá bơi dưới nước) giữ màu gốc —
+   ở kích thước đó màu gốc đọc được và giống con cá thật hơn.               */
+function fishTint(f,k){
+  const c=f.color, m=v=>Math.round(v+(255-v)*(k===undefined?0.42:k));
+  return '#'+(((m((c>>16)&255)<<16)|(m((c>>8)&255)<<8)|m(c&255))>>>0)
+    .toString(16).padStart(6,'0');
+}
+/* Bảng cá của một vùng để HIỂN THỊ. Cố ý gọi lại fishWeights() — cùng hàm mà
+   rollFish() dùng — thay vì chép một bảng phần trăm sang UI: mọi thứ đụng tới
+   tỉ lệ (mồi attract, hook bùa, thời tiết, Luck từ buff, tuỳ chọn cá quá cỡ)
+   đều tự động phản ánh, và không có cách nào để số trên HUD lệch với số thật.
+     absent = loài bị lọc khỏi bể roll vì bật "cá quá cỡ không cắn"
+     tooBig = dây hiện tại yếu hơn line của loài (cắn cũng sổng)            */
+function zoneOdds(Z,deck){
+  const d = deck || game.deck || playerDeck;
+  const pool = game.oversizeNoBite ? FISH.filter(f=>d.LineStrength>=f.line) : FISH;
+  const list = pool.length ? pool : [FISH[0]];
+  const ws  = fishWeights(d,list,Z,game.weather);
+  const tot = ws.reduce((a,b)=>a+b,0) || 1;
+  return FISH.map(f=>{
+    const i=list.indexOf(f);
+    return {f, pct: i<0?0:ws[i]/tot*100, boost: Z.mult[f.id]||1,
+            tooBig: d.LineStrength<f.line, absent: i<0};
   });
 }
 function rollFish(d){
@@ -1468,7 +1552,7 @@ function unitPrice(f){
 function newDay(){
   game.day++; rollPrices(); game.weather=rollWeather();
   ui.log(`<b>Ngày ${game.day}</b> · ${game.weather.art} ${game.weather.vi} — giá chợ đã đổi`);
-  ui.weather();
+  ui.weather(); ui.zone();   // thời tiết nhân vào loài hiếm → bảng cá đổi theo
 }
 
 /* Mốc sổ cá → Trophy. Đây là nguồn Trophy DUY NHẤT của prototype, thay cho
@@ -1808,7 +1892,11 @@ function frame(now){
 
   // đổi vùng thì báo ngay, không đợi dừng hẳn
   const zNow=zoneAt(B.x,B.z);
-  if(!game.zone||game.zone.id!==zNow.id){ game.zone=zNow; ui.zone(); }
+  if(!game.zone||game.zone.id!==zNow.id){
+    const first=!game.zone;                 // lần đầu chỉ dựng bảng, không báo
+    game.zone=zNow; ui.zone();
+    if(!first) ui.zoneEnter(zNow);
+  }
 
   const spdK=B.speed/MAX_SPD;
   const bob=Math.sin(t*1.7)*0.05+ spdK*Math.sin(t*9)*0.06;
@@ -2209,11 +2297,52 @@ const ui={
     $('tip').innerHTML=b.tip;
     ui.handHighlight();
     ui.consumBar();
+    ui.zone();          // deck / buff / tuỳ chọn vừa đổi thì tỉ lệ cũng đổi
   },
 
+  /* Ô vùng câu LUÔN trả lời hai câu: đang ở vùng nào, và ở đây câu được con
+     gì với tỉ lệ bao nhiêu. Trước bản này ô chỉ có một dòng gợi ý chữ, nên
+     trục "lái thuyền đi đâu" — một trong ba trục quyết định của game — là
+     trục duy nhất người chơi không đọc được kết quả.
+     Chỉ dựng lại DOM khi chữ ký đổi: hàm này được gọi trong ui.sync() (để
+     bắt kịp đổi deck / đổi thời tiết / uống buff), dựng vô điều kiện sẽ
+     reset hoạt ảnh thanh % mỗi lần đổi trạng thái.                        */
   zone(){
-    const z=game.zone; if(!z) return;
-    $('zonebar').innerHTML=`<b>${z.vi}</b><small>${z.hint}</small>`;
+    const z=game.zone, el=$('zonebar'); if(!z||!el) return;
+    const odds=zoneOdds(z);
+    const sig=z.id+'|'+odds.map(o=>o.pct.toFixed(1)+(o.tooBig?'!':'')+(o.absent?'x':'')).join(',');
+    if(el._sig===sig) return;
+    el._sig=sig;
+    const rows=odds.map(o=>{
+      const hex=fishTint(o.f);
+      const cls='zf'+(o.boost>1?' up':'')+(o.tooBig?' weak':'');
+      // <1% vẫn phải hiện: cá thần ở đám sen chỉ 4.8% (deck khởi đầu) mà là
+      // cả mục tiêu của buổi câu — làm tròn xuống 0% sẽ đọc thành "không có".
+      const pct=o.absent?'—':(o.pct>0&&o.pct<1?'<1%':Math.round(o.pct)+'%');
+      const w=o.absent?0:Math.max(2,Math.min(100,o.pct));
+      return `<div class="${cls}" style="color:${hex}">`+
+        `<i class="zfDot" style="background:${hex}"></i>`+
+        `<span class="zfName">${o.f.vi.replace('Cá ','')}</span>`+
+        `<span class="zfBar"><i style="width:${w}%"></i></span>`+
+        `<span class="zfPct">${pct}</span>`+
+        (o.boost>1?`<span class="zfTag">×${o.boost}</span>`:'')+
+        `</div>`;
+    }).join('');
+    const weak=odds.some(o=>o.tooBig);
+    el.innerHTML=`<b>${z.vi}</b><small class="zfHint">${z.hint}</small>`+
+      `<div class="zfish">${rows}</div>`+
+      (weak?`<small class="zfNote">${game.oversizeNoBite
+        ? '— : quá cỡ dây nên không cắn'
+        : 'Mờ: quá cỡ dây — cắn cũng sổng'}</small>`:'');
+  },
+  /* Vào vùng mới thì báo một lần vào log; bảng bên trên nháy viền cùng lúc
+     để hai kênh (chữ + hình) cùng chỉ về một sự kiện. */
+  zoneEnter(z){
+    const el=$('zonebar'); if(!el) return;
+    el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
+    const top=zoneOdds(z).filter(o=>o.boost>1)
+      .map(o=>`<b>${o.f.vi}</b> ×${o.boost}`).join(' · ');
+    ui.log(`Vào <b>${z.vi}</b>${top?' — '+top:' — '+z.hint}`);
   },
 
   /* Thời tiết phải HIỆN RÕ, không chỉ nằm trong công thức. Một luật đang
@@ -2297,7 +2426,7 @@ const ui={
     const wrap=$('fishlog'); wrap.innerHTML=''; let seen=0;
     FISH.forEach(f=>{
       const n=game.fishLog[f.id]||0; if(n) seen++;
-      const hex='#'+f.color.toString(16).padStart(6,'0');
+      const hex=fishTint(f);
       const d=document.createElement('div');
       d.className='flItem'+(n?' has':'');
       d.innerHTML=`<div class="flDot" style="background:${hex}"></div>`+
@@ -2406,8 +2535,13 @@ function closePrep(){
 $('prepGo').onclick=closePrep;
 $('orbDeck').onclick=openPrep;
 $('orbMap').onclick=()=>{
+  /* Xem cả hồ mà không phải lái tới từng chỗ. Liệt kê thẳng hệ số nhân theo
+     loài — cùng dữ liệu với bảng trên HUD, chỉ khác góc nhìn. */
   ui.warn('Vùng câu trên hồ',
-    ZONES.filter(z=>z.id!=='open').map(z=>`${z.vi}: ${z.hint}`).join(' · '), 6000);
+    ZONES.filter(z=>z.id!=='open').map(z=>
+      `<b>${z.vi}</b> — `+Object.keys(z.mult)
+        .map(id=>`${FISH.find(f=>f.id===id).vi} ×${z.mult[id]}`).join(', ')
+    ).join('<br>'), 7000);
 };
 $('tutGo').onclick=()=>{ $('tut').classList.add('hide'); openPrep(); };
 $('splashGo').onclick=()=>{
@@ -2747,7 +2881,7 @@ const hub={
       const trend=mult>=1.18?'up':(mult<=0.88?'down':'flat');
       const arrow={up:'▲',down:'▼',flat:'—'}[trend];
       rows+=`<div class="mkRow${q?'':' dim'}">
-        <div class="mkDot" style="background:#${f.color.toString(16).padStart(6,'0')}"></div>
+        <div class="mkDot" style="background:${fishTint(f)}"></div>
         <div class="mkName">${f.vi}${game.hotFish===f.id?'<em>được giá hôm nay</em>':''}</div>
         <div class="mkPrice ${trend}">${p}🪙 <span>${arrow} ${Math.round(mult*100)}%</span></div>
         <div class="mkQty">×${q}</div>

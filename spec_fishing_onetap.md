@@ -483,6 +483,7 @@ node check_sync.js
 | Hằng số | Toàn bộ `fishing_core` phải khớp khối `CFG` trong HTML |
 | Ràng buộc | `ARC_K = 1/ARROW_SWEEP` · `ZONE_MIN/MAX` = `W_HARD_MIN/MAX × ARC_K` · `CR_CAP_TOTAL > CR_CAP_DECK` |
 | Bảng cá | 7 trường mỗi loài |
+| Vùng câu | Toạ độ · bán kính · toàn bộ hệ số nhân theo loài (mới ở v0.6.1) |
 | Thẻ tức thời | Giá · **loại tiền** · thời lượng · chỉ số cộng · số thẻ tặng |
 | Thời tiết | Trọng số · 4 hệ số nhân · `moon_boost` |
 
@@ -530,6 +531,10 @@ Công thức đúng mà feedback dở thì cơ chế vẫn hỏng. Đây là ph�
 **Phản hồi khi hụt:** nước xao nhẹ, cá lượn lờ chưa đi. Thông điệp phải là *"nó vẫn còn đó"* chứ không phải *"bạn thất bại"*. Không hiện chữ "MISS", không hiện dấu X đỏ.
 
 **Hiện chỉ số trực quan:** ở màn chuẩn bị, hiển thị cửa sổ giật thành **thanh thời gian trực quan** (vd "0.47s — Hẹp" / "0.69s — Rất rộng") thay vì chỉ ghi "+15 Catch Rate". Người chơi phải **thấy được** deck đang mua cho mình cái gì, nếu không thì mọi công sức làm hệ deck-building đều vô hình.
+
+**Hiện tỉ lệ ra cá của vùng đang đứng (v0.6.1).** Cùng một lý lẽ, áp cho trục "săn ở đâu": ô vùng câu liệt kê thường trực từng loài với **phần trăm thật**, chip ×N của vùng, và làm mờ loài mà dây hiện tại chưa kéo nổi. Con số đó lấy từ `zoneOdds()` — gọi lại đúng `fishWeights()` của vòng roll — nên nó không thể lệch với tỉ lệ thật, kể cả khi mồi, bùa, thời tiết hay thẻ tức thời đang đổi bảng cá. Chi tiết và bảng số ở `gdd_cozy_fishing.md` §4.2.
+
+> **Ranh giới của "hiện rõ":** hiện **kết quả** của quyết định (vùng này cho ra bảng cá nào), không hiện **công thức** (trọng số nền, số mũ Luck). Người chơi cần biết lái sang đám sen thì cá tầm gấp ba, không cần biết `w × (1 + Luck × luck_weight)`. Hiện công thức mới là biến game cozy thành bảng tính.
 
 ### 5.1 Ba kênh phản hồi — trạng thái thật
 

@@ -96,6 +96,8 @@ Deck kém phải bấm chuẩn; deck xịn bấm thoải mái cũng trúng. Nh�
 
 Đúng mồi + đúng vùng đưa cá trê từ 17% lên **64%**.
 
+**Vùng câu hiện thường trực.** Vào vùng nào thì ô góc trên trái nói luôn tên vùng và **từng loài câu được ở đó kèm phần trăm thật** (loài ngoài tầm dây thì mờ đi). Phần trăm gọi lại đúng hàm trọng số của vòng roll, nên không có đường nào để số hiện ra lệch với số thật; hệ số nhân của vùng nằm trong `fishing_config.json` và có cổng kiểm trong `check_sync.js`. Chi tiết: `gdd_cozy_fishing.md` §4.2.
+
 **Không trừng phạt:** giật hụt không mất mồi, không mất tiền, không mất tiến trình.
 Kéo cá to không có đứt dây — cá chỉ quẫy làm tụt tiến độ.
 
