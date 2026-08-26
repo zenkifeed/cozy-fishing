@@ -111,7 +111,7 @@
     { "id": "moonlit", "weight": 6,  "window_mult": 0.90, "wait_mult": 1.10, "rare_mult": 1.30, "price_mult": 1.15, "moon_boost": 4.0 }
   ],
 
-  "_comment_zones": "Vùng câu (GDD §4 'đọc khu vực') — trục 'săn Ở ĐÂU'. mult = nhân trọng số loài khi thuyền đứng trong vùng; loài không có tên ở đây vẫn ra theo trọng số nền. x/z/r là toạ độ và bán kính trên mặt hồ (đơn vị cảnh 3D, tâm hồ ở 0/-14, bán kính hồ 26). 'open' là vùng nền phủ cả hồ, luôn xét CUỐI nên vùng nhỏ đè lên nó. Bảng này hiện thường trực trên HUD (ô vùng câu), nên số ở đây là số người chơi ĐỌC ĐƯỢC — lệch là lừa người chơi, không chỉ là lệch cân bằng.",
+  "_comment_zones": "Vùng câu (GDD §4 'đọc khu vực') — trục 'săn Ở ĐÂU'. mult = nhân trọng số loài khi thuyền đứng trong vùng; loài không có tên ở đây vẫn ra theo trọng số nền. x/z/r là toạ độ và bán kính trên mặt hồ (đơn vị cảnh 3D, tâm hồ ở 0/-14, bán kính lái thuyền LAKE = 64). 'open' là vùng nền phủ cả hồ, luôn xét CUỐI nên vùng nhỏ đè lên nó. Bảng này hiện thường trực trên HUD (ô vùng câu), nên số ở đây là số người chơi ĐỌC ĐƯỢC — lệch là lừa người chơi, không chỉ là lệch cân bằng.",
   "zones": [
     { "id": "open",    "x": 0,   "z": 0,   "r": 99,  "mult": {} },
     { "id": "reeds",   "x": -11, "z": -7,  "r": 6,   "mult": { "trout": 2.6 } },
