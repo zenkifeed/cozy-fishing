@@ -128,21 +128,28 @@ const reach1 = FISH.filter(f => f.line <= lineStage1);
 // Trophy kiếm được CHỈ từ những loài ở chặng 1
 const trophyStage1 = reach1.reduce((a, f) => a + f.trophyFirst, 0);
 
-// Chặng 2: mua thêm thẻ Legendary bằng số Trophy đó
-const legLine = CARD_POOL.filter(c => c.trophy && c.LineStrength)
-                         .sort((a, b) => a.trophy - b.trophy);
-let budget = trophyStage1, bought = [];
-for (const c of legLine) { if (budget >= c.trophy) { budget -= c.trophy; bought.push(c); } }
-const best2 = SLOTS_ALL.map(s => {
-  const leg = bought.find(c => c.slot === s);
-  return leg || coinOnly[SLOTS_ALL.indexOf(s)];
-});
-const lineStage2 = lineOf(best2);
+/* Chặng 2: với ngần ấy Trophy, CÓ CÁCH NÀO mua thẻ Legendary để đủ dây không?
+   Duyệt hết 2^6 tổ hợp thay-thế thay vì mua tham lam theo giá rẻ nhất. Câu hỏi
+   của cổng này là "có tồn tại đường đi", còn mua tham lam chỉ trả lời được "một
+   đường đi tuỳ ý có tới không" — hai câu khác nhau, và sự khác nhau đó đã báo
+   động giả một lần: khi Precision Reel được thêm +2 Line Strength (v0.6.2) nó
+   thành thẻ Legendary rẻ nhất-có-dây, nên bản tham lam đốt sạch ngân sách vào
+   cái +2 thay vì cuộn dây +16, rồi kết luận cá trăng bị khoá chết. Không hề:
+   mua Titanium Weave Line (36🏆 trong ngân sách 46🏆) là đủ 28 ngay từ Lv2.  */
+const legBySlot = SLOTS_ALL.map(s => CARD_POOL.find(c => c.slot === s && c.trophy));
+let lineStage2 = lineOf(coinOnly), best2 = coinOnly, bought = [];
+for (let mask = 0; mask < (1 << SLOTS_ALL.length); mask++) {
+  const pick = SLOTS_ALL.map((s, i) => ((mask >> i) & 1) && legBySlot[i] ? legBySlot[i] : coinOnly[i]);
+  const cost = pick.filter(c => c.trophy).reduce((a, c) => a + c.trophy, 0);
+  if (cost > trophyStage1) continue;
+  const ln = lineOf(pick);
+  if (ln > lineStage2) { lineStage2 = ln; best2 = pick; bought = pick.filter(c => c.trophy); }
+}
 const reach2 = FISH.filter(f => f.line <= lineStage2);
 
 line(`   Chặng 1 (chỉ Coin, Lv3):     Line ${lineStage1} → ${reach1.map(f => f.vi).join(', ')}`);
 line(`   Trophy kiếm được ở chặng 1:  ${trophyStage1} 🏆`);
-line(`   Chặng 2 (mua ${bought.map(c => c.n).join('+') || '—'}): Line ${lineStage2} → ${reach2.map(f => f.vi).join(', ')}\n`);
+line(`   Chặng 2 (cách tốt nhất trong ngân sách: mua ${bought.map(c => c.n).join(' + ') || '—'}): Line ${lineStage2} → ${reach2.map(f => f.vi).join(', ')}\n`);
 
 reach2.length === FISH.length
   ? PASS('Mọi loài cá đều tới được', `${reach2.length}/${FISH.length} loài`)

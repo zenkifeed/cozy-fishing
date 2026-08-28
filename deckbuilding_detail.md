@@ -167,7 +167,14 @@ Cá trê đi từ 17% lên 64% khi chọn đúng cả mồi lẫn vùng. **Chuy�
 | Manual Reel | Common | +5% | — |
 | Spinning Reel | Rare | +12% | — |
 | Baitcasting Reel | Epic | +20% | +2 Line Str |
-| Precision Reel | Legendary | +30% | +5 Catch Rate |
+| Precision Reel | Legendary | +30% | +5 Catch Rate, +2 Line Str |
+
+> **Precision Reel được thêm +2 Line Strength ở v0.6.2 — trước đó nó là một cái bẫy.** `Baitcasting Reel` (Epic) cho +2 Line Str, `Precision Reel` (Legendary, 33🏆) thì không. Mà deck toàn Legendary chỉ có Cần (+10) và Dây (+16) mang Line Strength, tổng **26** — trong khi cá trăng cần **28**. Nên đường đi thật là: lắp Legendary Cần + Dây mà **giữ lại reel Epic** thì đủ 28 và bắt được cá trăng; mua nốt reel Legendary thì tụt về 26 và **mất quyền bắt loài cuối game**. Mô phỏng tiến trình dựng lại đúng chuỗi đó: bắt được cá trăng ở giờ 0.92, mất lại ở giờ 1.49 vì mua reel.
+>
+> Nâng bậc mà yếu đi là thứ người chơi không có cách nào lường trước, và nó phá đúng chỗ đau nhất — món cuối cùng, đắt nhất, mua bằng tiền tệ không farm được. Nay Precision Reel mang +2 Line Str như bậc dưới, deck Max đạt LS 28 và bắt đủ cả năm loài.
+>
+> **Kèm theo là một cổng kiểm mới.** `DECK_DEFS` (bốn deck mẫu ở màn Chuẩn bị) gõ lại chỉ số của từng thẻ, nên khi `CARD_POOL` đổi thì bản chép tay đó nói dối — đúng cùng một họ lỗi mà v0.6.1 đã vá cho `attract`/`hook`. Nay `sumDeck()` dựng deck **hoàn toàn từ `CARD_POOL` theo tên thẻ**, và `check_sync.js` có mục "Deck mẫu vs kho thẻ" đối chiếu từng chỉ số. Cổng này bắt được lỗi ngay lần chạy đầu.
+
 
 ### 4.6 Charm (Bùa) — Luck
 

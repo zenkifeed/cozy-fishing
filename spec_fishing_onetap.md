@@ -49,7 +49,8 @@ Bốn ràng buộc mà mọi con số dưới đây phải phục vụ. Nếu m�
       │
       ├── bấm khi mũi tên TRONG cung ─► [HOOKED]
       ├── bấm khi mũi tên NGOÀI cung ─► thanh cam −MISCLICK_COST, vòng tròn chạy tiếp
-      └── thanh cam cạn ──────────────► [ESCAPED] → về IDLE, không mất gì
+      └── thanh cam cạn ──────────────► một lần hụt → quay lại [TELL]
+                                        (đủ MAX_ATTEMPTS_FREE lần hụt → [ESCAPED])
       ▼
    [HOOKED]
       │
@@ -75,6 +76,19 @@ Bốn ràng buộc mà mọi con số dưới đây phải phục vụ. Nếu m�
 | `MISCLICK_COST` | *(chưa có)* | Phần thanh cam mất khi bấm trượt trong vòng tròn |
 
 Đổi này khiến hình phạt cho việc bấm trượt **nhẹ đi và liền mạch hơn** (mất một phần thời gian thay vì mất trọn một lượt thử), đúng tinh thần §1.2. Nhưng nó cũng có nghĩa: **`MAX_ATTEMPTS_TOURNAMENT` hiện chưa có tác dụng gì** vì chưa có tournament, và khi làm tournament phải chốt lại xem "khó hơn" nên thể hiện bằng thanh cam ngắn hơn hay `MISCLICK_COST` cao hơn — xem §9.
+
+**Đổi lại lần nữa ở v0.6.2 — "3 lần thử" quay về đúng nghĩa gốc.** Cách đọc v0.4 ở trên dựa trên một giả định: vòng tròn cho nhiều cơ hội trong cùng một `BAR_TIME` nên không cần mở lại cửa sổ. Đo lại thì giả định đó đúng tới mức phá hỏng chính công thức: với `BAR_TIME = 3.5s`, mũi tên quét vào cung xanh **trung bình 2.18 lần**, và chỉ **0.15–0.65%** số vòng là không có cơ hội nào — nên người chơi canh chuẩn trúng **99.3–100% ở mọi deck × mọi loài**, tức `W` (thứ mà Catch Rate mua) gần như không quyết định gì.
+
+Nay `BAR_TIME = 1.8s` (khoảng một cơ hội mỗi vòng) và **cạn vòng cam = một lần hụt**, không mất cá ngay:
+
+| Hằng số | Ý nghĩa hiện tại (v0.6.2) |
+|---|---|
+| `MAX_ATTEMPTS_FREE` | Số lần hụt trước khi cá bỏ đi. Ba đường vào đều tính: giật non lúc `WAITING`/`TELL`, bấm trượt tới cạn vòng cam, hoặc để vòng cam chạy hết |
+| `RETRY_SHRINK` | Co cung xanh sau mỗi lần hụt — nay chạy thật, vì cửa sổ có mở lại |
+| `MISCLICK_COST` | Phần thanh cam mất khi bấm trượt. Bốn cú trượt là cạn một vòng |
+
+Cả ba đường hụt đi qua cùng một hàm `registerMiss()` trong bản dựng, nên không còn đường nào lách được bộ đếm.
+
 
 ---
 
@@ -204,6 +218,27 @@ arc   = clamp( W × ARC_K, ZONE_MIN, ZONE_MAX )
 
 Biên độ ±35% này là **cố ý** — nó khiến mỗi lượt hơi khác nhau, giữ được sự hồi hộp mà một cung đứng yên không có. Nhưng cần nhớ khi calibrate: `W` là **giá trị trung bình**, không phải giá trị chính xác từng lượt.
 
+**Số cơ hội mỗi vòng cam mới là thứ quyết định, không phải bề rộng cung (đo ở v0.6.2).** `ARC_K` chỉ bảo đảm mũi tên nằm trong cung đúng `W` giây **mỗi lần quét qua**. Bao nhiêu lần quét thì `BAR_TIME` quyết định — và nhân lên thì `W` bị nuốt mất:
+
+| `BAR_TIME` | Số lần mũi tên vào cung | % vòng không có cơ hội nào | Canh chuẩn trúng |
+|---|---|---|---|
+| 3.5s (tới v0.6.1) | 2.18 | 0.15–0.65% | 99.3–100% |
+| 1.8s (từ v0.6.2) | ~1.1 | — | 90.5–99.7% |
+
+Với 3.5s, một người biết luật "đợi mũi tên vào xanh rồi bấm" gần như không bao giờ trượt, ở **mọi** deck và **mọi** loài — nghĩa là Catch Rate, chỉ số đắt nhất game, không mua được gì cho họ. Với 1.8s thì một vòng cam là một cơ hội thật, và `W` quay lại làm đúng việc của nó.
+
+Tỷ lệ bắt được cả lượt (tối đa 3 vòng, cung co `RETRY_SHRINK` mỗi lần hụt), người chơi phản xạ trung bình `μ=0.28 σ=0.22`:
+
+| Loài | Deck khởi đầu | Deck Max | Catch Rate mua thêm |
+|---|---|---|---|
+| Cá hồi | 92.0% | 98.4% | +6.3 điểm |
+| Cá trê | 88.1% | 96.1% | +8.0 điểm |
+| Cá tầm | 86.0% (deck giữa game) | 92.7% | +6.8 điểm |
+| Cá trăng | — (ngoài tầm dây) | 74.6% | — |
+
+Và bấm loạn **luôn thua** canh nhịp ở mọi tổ hợp deck × loài bắt được (ví dụ cá hồi deck khởi đầu: 81.2% so với 92.0%) — trước v0.6.2, ở những cửa sổ hẹp nhất thì bấm loạn còn nhỉnh hơn.
+
+
 ### 3.3 Model kỹ năng người chơi (chỉ dùng cho mô phỏng)
 
 Đây là **phần cho phép cân bằng bằng toán** — cam kết ở §1.4. Trong game thật không có công thức này, chỉ có input thật của người chơi. Trong sim, ta thay người chơi bằng phân phối thời gian phản ứng.
@@ -330,7 +365,30 @@ mỗi tick (dt):
 | `K_LINE` | 1.5 |
 | `TENSION_RECOVER` | 35 /s |
 | `MAX_THRASH` | 3 |
-| `fish.pull_power` | catfish 28 · sturgeon 42 · boss 60 |
+| `fish.pull_power` | catfish 62 · sturgeon 80 · boss 95 · moonfish 110 |
+
+**Bảng `pull_power` đổi ở v0.6.2 — trước đó pha kéo không chứa quyết định nào.** Với bảng cũ (catfish 28 · sturgeon 42 · boss 60 · moonfish 72), mô phỏng lại chính `tickLand()` cho kết quả: **giữ ngón suốt là thắng ở cả 8 tổ hợp deck × loài bắt được**. Tiến độ luôn chạm 100 trước khi thanh căng chạm 100 — có tổ hợp còn không bao giờ căng nổi (deck Cận max kéo cá trê: xong ở 3.5s, thanh căng cần 100s). Nghĩa là `TENSION_RECOVER`, `MAX_THRASH`, `THRASH_PROGRESS_LOSS`, cú quẫy và cả thao tác nhả dây **chưa bao giờ được người chơi chạm tới**: giai đoạn LANDING là 3.3–4.3 giây giữ nút.
+
+Bảng mới lấy đúng cột `pull2` vốn đã nằm sẵn trong dữ liệu:
+
+| Loài | `pull_power` (dùng) | `pull_power_soft` (bảng cũ) |
+|---|---|---|
+| Cá trê | 62 | 28 |
+| Cá tầm | 80 | 42 |
+| Cá thần | 95 | 60 |
+| Cá trăng | 110 | 72 |
+
+Đo lại sau khi đổi: **8/9 tổ hợp bắt buộc phải nhả dây** (ngoại lệ duy nhất là deck Max kéo cá trê — deck cuối game nên tầm thường hoá con cá đầu game). Thời lượng pha kéo 3.3–8.8 giây, và chơi đúng nhịp **nhanh hơn 0.7–1.9 giây** so với nhả bừa:
+
+| deck / loài | nhả đúng nhịp (95/80) | nhả bừa (60/10) |
+|---|---|---|
+| Khởi đầu / Cá trê | 8.8s | 10.3s |
+| Giữa game / Cá tầm | 8.1s | 9.9s |
+| Max / Cá thần | 6.0s | 7.3s |
+| Max / Cá trăng | 7.4s | 9.3s |
+
+Thưởng cho tay nghề ở đây là **tốc độ, không phải sống sót** — đúng nguyên tắc không trừng phạt ở dưới. Bảng cũ vẫn giữ trong config dưới tên `pull_power_soft` và bật lại được bằng tuỳ chọn "Pha kéo nhẹ" trong bản HTML.
+
 
 > **Vì sao không cho đứt dây:** đứt dây là fail-state cứng, mất cá đã cắn — cảm giác mất mát mạnh nhất trong game câu cá. Cozy không cần cảm giác đó. "Cá quẫy tụt tiến độ" tạo đủ căng thẳng mà vẫn cho người chơi cảm giác kiểm soát.
 

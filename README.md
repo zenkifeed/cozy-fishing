@@ -98,6 +98,9 @@ Deck kém phải bấm chuẩn; deck xịn bấm thoải mái cũng trúng. Nh�
 
 **Vùng câu hiện thường trực.** Vào vùng nào thì ô góc trên trái nói luôn tên vùng và **từng loài câu được ở đó kèm phần trăm thật** (loài ngoài tầm dây thì mờ đi). Phần trăm gọi lại đúng hàm trọng số của vòng roll, nên không có đường nào để số hiện ra lệch với số thật; hệ số nhân của vùng nằm trong `fishing_config.json` và có cổng kiểm trong `check_sync.js`. Chi tiết: `gdd_cozy_fishing.md` §4.2.
 
+**Ba thao tác, ba quyết định (siết ở v0.6.2).** Review vòng lặp bằng mô phỏng phát hiện hai trong ba thao tác đang không chứa quyết định nào: giữ ngón suốt là thắng ở **cả 8** tổ hợp deck × loài của pha kéo, và vòng cam 3.5 giây cho tới 2.18 cơ hội nên canh chuẩn trúng **99.3–100%** ở mọi deck. Đã đổi bảng `pull_power` sang cột mạnh (nay 8/9 tổ hợp bắt buộc phải nhả dây) và rút vòng cam còn 1.8 giây với luật "cạn vòng = một lần hụt" (nay Catch Rate mua thêm 6.3–8.0 điểm phần trăm, và bấm loạn luôn thua canh nhịp). Cùng lúc: `Precision Reel` được thêm +2 Line Strength — thiếu nó thì mua reel Legendary làm người chơi **mất quyền bắt cá trăng**, và ngủ nay đòi 3 con cá nên thời tiết với giá chợ không còn reroll miễn phí. Số đo ở `gdd_cozy_fishing.md` §4.3–4.4.
+
+
 **Không trừng phạt:** giật hụt không mất mồi, không mất tiền, không mất tiến trình.
 Kéo cá to không có đứt dây — cá chỉ quẫy làm tụt tiến độ.
 

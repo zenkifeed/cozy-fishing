@@ -25,11 +25,15 @@
     "_comment_dial": "Vòng tròn giật (spec §3.2b). ARC_K phải luôn = 1/ARROW_SWEEP; ZONE_MIN/MAX là W_HARD_MIN/MAX quy đổi sang bề rộng cung. Core headless chưa dùng nhóm này — chỉ lớp hiển thị dùng.",
     "ARROW_SWEEP": 1.6,
     "GREEN_SPIN": 6.0,
-    "BAR_TIME": 3.5,
+    "BAR_TIME": 1.8,
     "MISCLICK_COST": 0.25,
     "ARC_K": 0.625,
     "ZONE_MIN": 0.075,
     "ZONE_MAX": 0.625,
+
+    "_comment_day": "Nhịp ngày. Ngủ là thứ reroll thời tiết + giá chợ; không có DAY_MIN_CATCH thì nút ngủ là một máy quay số miễn phí (Đêm trăng trọng số 6%, hệ số giá 0.72-1.50 và hot fish x1.35 đều bấm lại được vô hạn). Core headless chưa dùng nhóm này — nó thuộc lớp meta của bản chơi được.",
+    "DAY_MIN_CATCH": 3,
+
 
     "REEL_BASE": 22.0,
     "K_LINE": 1.5,
@@ -42,12 +46,13 @@
     "RELAXED_SIGMA_REF": 0.22
   },
 
+  "_comment_fish": "pull_power = bảng lực kéo ĐANG DÙNG (v0.6.2). pull_power_soft là bảng cũ của spec v0.3, chỉ còn dùng cho tuỳ chọn 'Pha kéo nhẹ' trong bản HTML. Lý do đổi: với bảng cũ, giữ ngón suốt là thắng ở cả 8 tổ hợp deck x loài bắt được, nên thanh căng và cú quẫy chưa bao giờ được chạm tới.",
   "fish": [
-    { "id": "trout",     "window_mult": 1.00, "weight_class": 1, "line_req": 0,  "pull_power": 0,  "base_weight": 60, "luck_weight_per_point": 0.00, "price": 15 },
-    { "id": "catfish",   "window_mult": 0.85, "weight_class": 2, "line_req": 5,  "pull_power": 28, "base_weight": 25, "luck_weight_per_point": 0.00, "price": 40 },
-    { "id": "sturgeon",  "window_mult": 0.70, "weight_class": 3, "line_req": 12, "pull_power": 42, "base_weight": 12, "luck_weight_per_point": 0.06, "price": 115 },
-    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 60, "base_weight": 3,  "luck_weight_per_point": 0.06, "price": 400 },
-    { "id": "moonfish",  "window_mult": 0.42, "weight_class": 4, "line_req": 28, "pull_power": 72, "base_weight": 2,  "luck_weight_per_point": 0.08, "price": 900 }
+    { "id": "trout",     "window_mult": 1.00, "weight_class": 1, "line_req": 0,  "pull_power": 0,   "pull_power_soft": 0,  "base_weight": 60, "luck_weight_per_point": 0.00, "price": 15 },
+    { "id": "catfish",   "window_mult": 0.85, "weight_class": 2, "line_req": 5,  "pull_power": 62,  "pull_power_soft": 28, "base_weight": 25, "luck_weight_per_point": 0.00, "price": 40 },
+    { "id": "sturgeon",  "window_mult": 0.70, "weight_class": 3, "line_req": 12, "pull_power": 80,  "pull_power_soft": 42, "base_weight": 12, "luck_weight_per_point": 0.06, "price": 115 },
+    { "id": "boss_fish", "window_mult": 0.55, "weight_class": 4, "line_req": 20, "pull_power": 95,  "pull_power_soft": 60, "base_weight": 3,  "luck_weight_per_point": 0.06, "price": 400 },
+    { "id": "moonfish",  "window_mult": 0.42, "weight_class": 4, "line_req": 28, "pull_power": 110, "pull_power_soft": 72, "base_weight": 2,  "luck_weight_per_point": 0.08, "price": 900 }
   ],
 
   "_comment_consumables": "Thẻ tức thời (spec §3.5, §10.1). catch_rate cộng thẳng vào CR_total nên vượt được CR_CAP_DECK, chặn ở CR_CAP_TOTAL — đây là chỗ DUY NHẤT trần đôi có tác dụng. use_states: chỉ dùng được ở các trạng thái này. currency khác nhau giữa các thẻ là CỐ Ý: mỗi tiền tệ cần một nguồn tiêu vô hạn, nếu không sẽ chết ở cuối game (xem audit_economy.js).",

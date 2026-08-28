@@ -176,6 +176,35 @@ Vào một vùng thì ô góc trên trái **luôn** nói hai điều: **đang �
 
 ---
 
+### 4.3 Ba chỗ có quyết định — và ba lần chúng suýt biến mất (v0.6.2)
+
+Bản review vòng lặp ở v0.6.2 mô phỏng lại chính code của bản dựng và tìm ra là **hai trong ba thao tác của người chơi đang không chứa quyết định nào**. Cả hai đều không phải lỗi lập trình — cơ chế chạy đúng như viết, chỉ là các con số làm nó vô hiệu.
+
+**Pha kéo cá.** Giữ ngón suốt là thắng ở cả 8 tổ hợp deck × loài bắt được. Thanh căng, cú quẫy, thao tác nhả dây: chưa ai từng chạm tới. Đã đổi bảng `pull_power` sang cột đề xuất mạnh hơn (`spec_fishing_onetap.md` §3.4) — nay **8/9 tổ hợp bắt buộc phải nhả dây**, và chơi đúng nhịp nhanh hơn 0.7–1.9 giây.
+
+**Vòng giật.** Vòng cam 3.5 giây cho mũi tên quét vào cung xanh trung bình 2.18 lần, nên ai biết đợi thì trúng 99.3–100% ở mọi deck × mọi loài — Catch Rate, chỉ số đắt nhất game, không mua được gì. Đã rút vòng cam còn 1.8 giây và cho **cạn vòng cam = một lần hụt** thay vì mất cá ngay (§3.2b). Nay Catch Rate mua thêm 6.3–8.0 điểm phần trăm, và bấm loạn luôn thua canh nhịp.
+
+**Ngưỡng dây của cá trăng.** `line_req 28` được đặt để "bắt buộc phải có Legendary", nhưng deck toàn Legendary Lv1 chỉ đạt **LS 26** — thiếu đúng 2 điểm. Tệ hơn: `Precision Reel` (Legendary, 33🏆) không có Line Strength trong khi `Baitcasting Reel` (Epic) có +2, nên **mua cái reel xịn nhất làm người chơi mất quyền bắt loài cuối game**. Mô phỏng tiến trình bắt được cá trăng ở giờ thứ 0.92 rồi mất lại ở giờ 1.49 đúng vì mua reel. Đã cho Precision Reel +2 Line Strength: deck Max nay LS 28, bắt đủ cả năm loài.
+
+> **Bài học chung của ba chỗ:** cả ba đều là cơ chế viết đúng nhưng bị con số làm vô hiệu, và **không cái nào lộ ra khi chơi thử** — chơi thấy vẫn "ổn", chỉ là ổn vì không có gì để làm sai. Chúng chỉ lộ khi mô phỏng đặt câu hỏi "chiến thuật ngu nhất có thắng không?". Đây là câu hỏi nên hỏi mỗi lần thêm cơ chế mới.
+
+### 4.4 Nhịp ngày — ngủ phải đổi bằng một buổi câu (v0.6.2)
+
+`newDay()` reroll **cả thời tiết lẫn giá chợ**, mà nút "Ngủ tới sáng mai" trước v0.6.2 không tốn gì và không chặn gì. Hệ quả: hai hệ thống dựng ra để làm **ràng buộc phải thích nghi** lại chạy như máy quay số — bấm vài chục lần là ra Đêm trăng (trọng số 6%, `moonBoost` ×4), hoặc ra đúng hệ số giá 1.35× cho loài đang đầy giỏ.
+
+Nay `CFG.DAY_MIN_CATCH = 3`: phải bắt ít nhất 3 con trong ngày mới ngủ được. Đo ra:
+
+| Deck | Thời gian câu cho mỗi lần ngủ | Săn được Đêm trăng (6%) tốn |
+|---|---|---|
+| Khởi đầu | ≈ 69s | ≈ 19 phút |
+| Giữa game | ≈ 56s | ≈ 16 phút |
+| Max | ≈ 44s | ≈ 12 phút |
+
+Ba con cá không cản người chơi bình thường — một ngày chơi bắt trên hai chục con — nhưng biến việc farm thời tiết từ "mười giây bấm nút" thành "hơn mười phút câu thật". Đúng tinh thần §6: không chặn chơi, chỉ **đòi chơi**.
+
+
+---
+
 ## 5. Cấu trúc tiến trình (Progression)
 
 **Giải Stillwater Cup:** giải đấu thường niên qua **10 vòng, 10+ địa điểm (hồ)**, tổng giải thưởng lớn (trong game gốc là ~100 nghìn tiền thưởng). Mỗi hồ mở dần theo tiến trình.

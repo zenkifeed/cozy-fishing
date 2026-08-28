@@ -64,10 +64,11 @@ for (const f of cfg.fish) {
   if (!row) { bad(f.id, 'HTML không có loài này'); continue; }
   const num = key => { const m = row.match(new RegExp(`\\b${key}:\\s*([-\\d.]+)`)); return m ? +m[1] : undefined; };
   const cmp = [['window_mult', 'mult'], ['weight_class', 'wclass'], ['line_req', 'line'],
-               ['pull_power', 'pull'], ['base_weight', 'w'], ['luck_weight_per_point', 'luck'], ['price', 'price']];
+               ['pull_power', 'pull'], ['pull_power_soft', 'pullSoft'],
+               ['base_weight', 'w'], ['luck_weight_per_point', 'luck'], ['price', 'price']];
   const badKeys = cmp.filter(([j, h]) => Math.abs(num(h) - f[j]) > 1e-9)
                      .map(([j, h]) => `${j}: HTML ${num(h)} ≠ ${f[j]}`);
-  badKeys.length ? bad(f.id, badKeys.join(' · ')) : ok(f.id, '7 trường khớp');
+  badKeys.length ? bad(f.id, badKeys.join(' · ')) : ok(f.id, cmp.length + ' trường khớp');
 }
 
 console.log('\n── Thẻ tức thời ──');
@@ -130,6 +131,27 @@ else for (const k of cfg.zones || []) {
               : ok(k.id, Object.keys(k.mult).length
                     ? Object.entries(k.mult).map(([i, v]) => `${i} ×${v}`).join(' · ')
                     : 'vùng nền — không nhân loài nào');
+}
+
+console.log('\n── Deck mẫu vs kho thẻ ──');
+/* DECK_DEFS gõ lại chỉ số của từng thẻ cho dễ đọc, nhưng sumDeck() dựng deck
+   từ CARD_POOL. Nếu hai bên lệch thì bảng trên màn Chuẩn bị nói một đằng, số
+   thật một nẻo — đã xảy ra thật với LineStrength của Precision Reel.        */
+{
+  const lit = n => Function('"use strict";return (' + js.match(new RegExp('const ' + n + '\\s*=\\s*(\\[[\\s\\S]*?\\n\\]);'))[1] + ')')();
+  const defs = lit('DECK_DEFS'), pool = lit('CARD_POOL');
+  const STATS = ['CatchRate', 'Luck', 'LurePower', 'LineStrength', 'SpeedPct'];
+  for (const d of defs) {
+    const errs = [];
+    for (const c of d.cards) {
+      const p = pool.find(x => x.n === c.n);
+      if (!p) { errs.push(c.n + ': không có trong CARD_POOL'); continue; }
+      if (p.slot !== c.slot) errs.push(c.n + ': ô ' + c.slot + ' ≠ ' + p.slot);
+      for (const st of STATS)
+        if ((c[st] || 0) !== (p[st] || 0)) errs.push(c.n + ' ' + st + ': deck ' + (c[st] || 0) + ' ≠ kho ' + (p[st] || 0));
+    }
+    errs.length ? bad('deck "' + d.name + '"', errs.join(' · ')) : ok('deck "' + d.name + '"', d.cards.length + ' thẻ khớp kho');
+  }
 }
 
 console.log('\n── Thời tiết ──');
